@@ -96,9 +96,10 @@ export function calcWeaponDamage(
   // Solo el atributo principal de la subclase suma daño (las flechas dan Destreza)
   const bonusStat = (getWeaponAttributes(weapon)[mainStat] || 0) + (arrows?.bonusStat || 0);
 
-  // Antes de Paso 1: Sumar bonus de stats de joyería (STR/DXT/INT + Atributo de Clase) al stat principal
+  // Antes de Paso 1: el % de Atributo de Clase sube solo el stat base del personaje.
+  // Lo que da la joyería (STR/DXT/INT + Atributo de Clase plano) se suma después, sin el %, igual que el stat del arma.
   const statBonus = (jBonus[mainStat] || 0) + (jBonus.classAttribute || 0);
-  const mainStatValue = (character.stats[mainStat] + statBonus) * (1 + atributoClasePct / 100);
+  const mainStatValue = character.stats[mainStat] * (1 + atributoClasePct / 100) + statBonus;
 
   // Paso 1a: Daño del arma por tipo, con las líneas "Daño [tipo] +X" del arma y de las flechas.
   // Según Formulas.md se suman acá, así que pasan por los % y cuentan para repartir el bonus.
