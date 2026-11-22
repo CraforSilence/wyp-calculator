@@ -422,7 +422,6 @@ export const DEFAULT_ARMOR_SETS: DefaultArmorSet[] = [
       tunica: { slot: 'tunica', pba: 220, bcmt: 7, protectionFactors: { cortante: 'Normal', punzante: 'Normal', aplastante: 'Normal', fuego: 'Normal', hielo: 'Normal', electrico: 'Normal' }, bonusProteccionPct: {}, bonuses: [], upgrades: [] },
       casco: { slot: 'casco', pba: 220, bcmt: 7, protectionFactors: { cortante: 'Normal', punzante: 'Normal', aplastante: 'Normal', fuego: 'Normal', hielo: 'Normal', electrico: 'Normal' }, bonusProteccionPct: {}, bonuses: [], upgrades: [] },
       guanteletes: { slot: 'guanteletes', pba: 220, bcmt: 7, protectionFactors: { cortante: 'Normal', punzante: 'Normal', aplastante: 'Normal', fuego: 'Normal', hielo: 'Normal', electrico: 'Normal' }, bonusProteccionPct: {}, bonuses: [], upgrades: [] },
-      brazalete: { slot: 'brazalete', pba: 220, bcmt: 7, protectionFactors: { cortante: 'Normal', punzante: 'Normal', aplastante: 'Normal', fuego: 'Normal', hielo: 'Normal', electrico: 'Normal' }, bonusProteccionPct: {}, bonuses: [], upgrades: [] },
     },
     bonusConjunto: [],
     bonusConjuntoPorSubclase: {

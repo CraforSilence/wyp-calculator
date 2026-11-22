@@ -18,7 +18,7 @@ import { ArmorPicker } from '@/components/comparison/ArmorPicker';
 import { ArmorCompareCard, type ArmorBestFlags } from '@/components/comparison/ArmorCompareCard';
 import { ArmorHitsChart } from '@/components/comparison/ArmorHitsChart';
 import { ArmorComparison } from '@/components/armor/ArmorComparison';
-import { ShieldEditor, DEFAULT_COMPARE_SHIELD } from '@/components/comparison/ShieldEditor';
+import { ExtraPieceEditor, EXTRA_SLOTS, DEFAULT_COMPARE_SHIELD, DEFAULT_COMPARE_BRACER, type ExtraSlot } from '@/components/comparison/ExtraPieceEditor';
 import { getTotalBonuses, setProtection } from '@/components/armor/ArmorSetTable';
 import type { ArmorPiece, ArmorSet, CatalogArmorSet } from '@/types/armor';
 import type { Subclase } from '@/types/character';
@@ -46,11 +46,26 @@ function subclaseVariants(set: CatalogArmorSet): CatalogArmorSet[] {
   return CLASE_SUBCLASES[set.clase].map((sub) => ({ ...set, id: `${set.id}|${sub}`, subclase: sub, nombre: `${set.nombre} · ${sub}` }));
 }
 
-/** Si la subclase usa escudo y el set no trae uno (ej. Dragón de Caballero), se le pone el escudo elegido. */
-function needsShield(set: CatalogArmorSet): boolean {
+/**
+ * Piezas que la subclase usa pero el set no trae: el escudo del Caballero en Dragón, el brazalete
+ * del mago en Dragón de Mago. Se completan con la pieza elegida en la comparación.
+ */
+function missingExtras(set: CatalogArmorSet): ExtraSlot[] {
   const allowed = ARMOR_SLOTS_POR_SUBCLASE[set.subclase as Subclase];
-  return !!allowed?.includes('escudo') && !set.pieces.escudo;
+  return EXTRA_SLOTS.filter((slot) => !!allowed?.includes(slot) && !set.pieces[slot]);
 }
+
+/** Textos de cada pieza extra (se traducen al mostrarlos). */
+const EXTRA_TEXTS: Record<ExtraSlot, { title: string; help: string }> = {
+  escudo: {
+    title: 'Tu escudo',
+    help: 'Estos sets no traen escudo, pero un Caballero igual lleva uno. Cargá el tuyo para que la comparación sea justa contra los sets que sí traen.',
+  },
+  brazalete: {
+    title: 'Tu brazalete',
+    help: 'Estos sets no traen brazalete, pero un mago igual lleva uno. Por defecto es uno genérico sin bonus: cargá el tuyo para que la comparación sea justa contra los sets que sí traen.',
+  },
+};
 
 /** El set del catálogo como armadura puesta, sin buffs ni joyería del defensor. */
 function toArmorSet(set: CatalogArmorSet, defender: Subclase): ArmorSet {
@@ -72,16 +87,23 @@ export default function CompararArmadurasPage() {
   const t = useT();
   const { sets: catalog } = useArmorSets();
   const [shield, setShield] = useLocalStorage<ArmorPiece>('regnum-compare-armor-shield', DEFAULT_COMPARE_SHIELD);
-  // Ids de los sets que llevan el escudo elegido (no traen uno propio)
-  const { sets, withShield } = useMemo(() => {
-    const withShield = new Set<string>();
+  const [bracer, setBracer] = useLocalStorage<ArmorPiece>('regnum-compare-armor-bracer', DEFAULT_COMPARE_BRACER);
+  const extraState: Record<ExtraSlot, { piece: ArmorPiece; set: (p: ArmorPiece) => void; reset: () => void }> = {
+    escudo: { piece: shield, set: setShield, reset: () => setShield(DEFAULT_COMPARE_SHIELD) },
+    brazalete: { piece: bracer, set: setBracer, reset: () => setBracer(DEFAULT_COMPARE_BRACER) },
+  };
+  // Qué piezas elegidas lleva cada set (las que no trae propias)
+  const { sets, extrasOf } = useMemo(() => {
+    const extrasOf = new Map<string, ExtraSlot[]>();
+    const chosen: Record<ExtraSlot, ArmorPiece> = { escudo: shield, brazalete: bracer };
     const sets = catalog.flatMap(subclaseVariants).map((set) => {
-      if (!needsShield(set)) return set;
-      withShield.add(set.id);
-      return { ...set, pieces: { ...set.pieces, escudo: shield } };
+      const missing = missingExtras(set);
+      if (missing.length === 0) return set;
+      extrasOf.set(set.id, missing);
+      return { ...set, pieces: { ...set.pieces, ...Object.fromEntries(missing.map((slot) => [slot, chosen[slot]])) } };
     });
-    return { sets, withShield };
-  }, [catalog, shield]);
+    return { sets, extrasOf };
+  }, [catalog, shield, bracer]);
   const { weapons } = useWeapons();
   const { character, jewelry, weapon: buildWeapon, hasWeapon, mainCalc } = useBuildDamage();
   // Un lugar por color: al quitar un set queda el hueco y los demás no cambian de color
@@ -209,20 +231,25 @@ export default function CompararArmadurasPage() {
         </p>
       </div>
 
-      {/* Escudo para los sets que no traen (solo si hay alguno en la comparación) */}
-      {selected.some((s) => withShield.has(s.set.id)) && (
-        <details className="group mb-4 rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-3" open>
-          <summary className="cursor-pointer select-none list-none flex items-center gap-2 text-sm font-semibold text-zinc-200">
-            <span className="text-zinc-500 transition-transform group-open:rotate-90">▸</span>
-            {t("Tu escudo")}
-            <span className="text-xs font-normal text-zinc-500">
-              · {t('se usa en: {sets}', { sets: selected.filter((s) => withShield.has(s.set.id)).map((s) => s.set.nombre).join(', ') })}
-            </span>
-          </summary>
-          <p className="mt-2 mb-3 text-xs text-zinc-500">{t('Estos sets no traen escudo, pero un Caballero igual lleva uno. Cargá el tuyo para que la comparación sea justa contra los sets que sí traen.')}</p>
-          <ShieldEditor piece={shield} onChange={setShield} onReset={() => setShield(DEFAULT_COMPARE_SHIELD)} />
-        </details>
-      )}
+      {/* Escudo / brazalete para los sets que no traen (solo si hay alguno en la comparación) */}
+      {EXTRA_SLOTS.map((slot) => {
+        const using = selected.filter((s) => extrasOf.get(s.set.id)?.includes(slot));
+        if (using.length === 0) return null;
+        const { piece, set, reset } = extraState[slot];
+        return (
+          <details key={slot} className="group mb-4 rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-3" open>
+            <summary className="cursor-pointer select-none list-none flex items-center gap-2 text-sm font-semibold text-zinc-200">
+              <span className="text-zinc-500 transition-transform group-open:rotate-90">▸</span>
+              {t(EXTRA_TEXTS[slot].title)}
+              <span className="text-xs font-normal text-zinc-500">
+                · {t('se usa en: {sets}', { sets: using.map((s) => s.set.nombre).join(', ') })}
+              </span>
+            </summary>
+            <p className="mt-2 mb-3 text-xs text-zinc-500">{t(EXTRA_TEXTS[slot].help)}</p>
+            <ExtraPieceEditor slot={slot} piece={piece} onChange={set} onReset={reset} />
+          </details>
+        );
+      })}
 
       {/* Veredicto */}
       {rows.length >= 2 && attacker && (() => {
@@ -282,7 +309,7 @@ export default function CompararArmadurasPage() {
               magica={r.magica}
               total={r.total}
               bonuses={r.bonuses}
-              withShield={withShield.has(r.set.id)}
+              extras={extrasOf.get(r.set.id) ?? []}
               received={r.sim?.totalDamage ?? null}
               receivedDiffPct={r.sim ? diffPct(r.sim.totalDamage) : 0}
               best={flags.get(r.set.id)!}

@@ -5,9 +5,16 @@ import { Button } from '@/components/ui/Button';
 import { ArmorBonusSlots } from '@/components/armor/ArmorBonusSlots';
 import { QUALITY_STYLES } from '@/components/armor/ArmorPieceSummary';
 import { DamageIcon } from '@/components/icons/StatIcons';
-import { DAMAGE_TYPE_LABELS, PHYSICAL_DAMAGE_TYPES, MAGICAL_DAMAGE_TYPES, ARMOR_SLOT_ICONS } from '@/lib/engine/constants';
-import type { ArmorPiece, ProtectionQuality } from '@/types/armor';
+import { DAMAGE_TYPE_LABELS, PHYSICAL_DAMAGE_TYPES, MAGICAL_DAMAGE_TYPES, ARMOR_SLOT_ICONS, ARMOR_SLOT_LABELS } from '@/lib/engine/constants';
+import type { ArmorPiece, ArmorSlot, ProtectionQuality } from '@/types/armor';
 import { useT } from '@/i18n/I18nProvider';
+
+/**
+ * Piezas que algunos sets no traen pero la subclase igual lleva, para comparar parejo:
+ * el escudo del Caballero (ej. Dragón) y el brazalete del mago (ej. Dragón de Mago).
+ */
+export type ExtraSlot = Extract<ArmorSlot, 'escudo' | 'brazalete'>;
+export const EXTRA_SLOTS: ExtraSlot[] = ['escudo', 'brazalete'];
 
 /** Escudo para los sets de Caballero que no traen uno (ej. Dragón). */
 export const DEFAULT_COMPARE_SHIELD: ArmorPiece = {
@@ -24,16 +31,34 @@ export const DEFAULT_COMPARE_SHIELD: ArmorPiece = {
   rareza: 'Legendaria',
 };
 
+/** Brazalete genérico, sin bonus, para los sets de mago que no traen uno (ej. Dragón). */
+export const DEFAULT_COMPARE_BRACER: ArmorPiece = {
+  slot: 'brazalete',
+  pba: 220,
+  bcmt: 7,
+  protectionFactors: { cortante: 'Normal', punzante: 'Normal', aplastante: 'Normal', fuego: 'Normal', hielo: 'Normal', electrico: 'Normal' },
+  bonusProteccionPct: {},
+  bonuses: [],
+  upgrades: [],
+  rareza: 'Épica',
+};
+
+export const DEFAULT_EXTRA_PIECES: Record<ExtraSlot, ArmorPiece> = {
+  escudo: DEFAULT_COMPARE_SHIELD,
+  brazalete: DEFAULT_COMPARE_BRACER,
+};
+
 const QUALITIES: ProtectionQuality[] = ['Muy Mala', 'Mala', 'Normal', 'Buena', 'Muy Buena'];
 const DAMAGE_TYPES_PAIRED = PHYSICAL_DAMAGE_TYPES.flatMap((p, i) => [p, MAGICAL_DAMAGE_TYPES[i]]);
 
-interface ShieldEditorProps {
+interface ExtraPieceEditorProps {
+  slot: ExtraSlot;
   piece: ArmorPiece;
   onChange: (piece: ArmorPiece) => void;
   onReset: () => void;
 }
 
-export function ShieldEditor({ piece, onChange, onReset }: ShieldEditorProps) {
+export function ExtraPieceEditor({ slot, piece, onChange, onReset }: ExtraPieceEditorProps) {
   const t = useT();
   const update = (updates: Partial<ArmorPiece>) => onChange({ ...piece, ...updates });
 
@@ -42,9 +67,9 @@ export function ShieldEditor({ piece, onChange, onReset }: ShieldEditorProps) {
       <div className="space-y-2">
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center justify-center w-8 h-8 rounded border border-zinc-700 bg-zinc-800 p-0.5">
-            <img src={ARMOR_SLOT_ICONS.escudo} alt="" className="w-full h-full object-contain" />
+            <img src={ARMOR_SLOT_ICONS[slot]} alt="" className="w-full h-full object-contain" />
           </span>
-          <span className="text-sm font-medium text-zinc-200">{t("Escudo")}</span>
+          <span className="text-sm font-medium text-zinc-200">{t(ARMOR_SLOT_LABELS[slot])}</span>
           <Button size="sm" variant="ghost" className="ml-auto" onClick={onReset}>{t("Restaurar")}</Button>
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -74,7 +99,7 @@ export function ShieldEditor({ piece, onChange, onReset }: ShieldEditorProps) {
         <span className="text-[11px] text-zinc-500 mb-1 block">{t("Bonuses")}</span>
         <ArmorBonusSlots
           bonuses={piece.bonuses}
-          slot="escudo"
+          slot={slot}
           rareza={piece.rareza ?? 'Legendaria'}
           onChange={(bonuses) => update({ bonuses })}
         />

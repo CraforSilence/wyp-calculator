@@ -148,10 +148,14 @@ export function BuildArmadura() {
                   const withRareza = Object.fromEntries(
                     Object.entries(presetPieces).map(([k, p]) => [k, p && { ...p, rareza: p.rareza ?? found.rareza }]),
                   ) as typeof presetPieces;
-                  // Si el set no trae escudo (ej. Dragón) y la subclase lo usa, se conserva el que ya tenías
-                  const keptShield = !withRareza.escudo && armorSet.pieces.escudo
-                    && filterArmorForSubclase({ pieces: { escudo: armorSet.pieces.escudo } }, character.subclase).pieces.escudo;
-                  loadPieces(keptShield ? { ...withRareza, escudo: keptShield } : withRareza);
+                  // Si el set no trae escudo o brazalete (ej. Dragón) y la subclase lo usa, se conserva el que ya tenías
+                  const kept = Object.fromEntries((['escudo', 'brazalete'] as const).flatMap((slot) => {
+                    const own = armorSet.pieces[slot];
+                    if (withRareza[slot] || !own) return [];
+                    const allowed = filterArmorForSubclase({ pieces: { [slot]: own } }, character.subclase).pieces[slot];
+                    return allowed ? [[slot, allowed]] : [];
+                  }));
+                  loadPieces({ ...withRareza, ...kept });
                   setActivePresetId(found.id);
                   setEditing(new Set());
                 }

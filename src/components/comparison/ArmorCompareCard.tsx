@@ -22,8 +22,8 @@ interface ArmorCompareCardProps {
   magica: number;
   total: number;
   bonuses: ArmorBonus[];
-  /** Lleva el escudo cargado en la comparación (el set no trae uno). */
-  withShield?: boolean;
+  /** Piezas cargadas en la comparación que el set no trae (escudo, brazalete). */
+  extras?: ('escudo' | 'brazalete')[];
   /** Daño total que recibe en la simulación (null si no hay arma para golpear). */
   received: number | null;
   /** % de daño de más que recibe contra el mejor set (0 = el mejor). */
@@ -38,7 +38,7 @@ const DEFENSIVE = new Set(['armaduraPct', 'bloqueo', 'resistirFisico', 'resistir
   'resistirElectricidad', 'resistirAplastante', 'resistirCortante', 'resistirPunzante']);
 
 export function ArmorCompareCard({
-  set, color, defender, armorClass, fisica, magica, total, bonuses, withShield, received, receivedDiffPct, best, rank, onRemove,
+  set, color, defender, armorClass, fisica, magica, total, bonuses, extras = [], received, receivedDiffPct, best, rank, onRemove,
 }: ArmorCompareCardProps) {
   const t = useT();
   const sorted = [...bonuses].sort((a, b) => Number(DEFENSIVE.has(b.type)) - Number(DEFENSIVE.has(a.type)));
@@ -57,11 +57,11 @@ export function ArmorCompareCard({
           <p className="text-xs text-zinc-500 mt-0.5">
             {t(defender)} &middot; {t('clase de armadura x{n}', { n: armorClass.toFixed(2) })}
           </p>
-          {withShield && (
-            <p className="mt-1 inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-800/60 px-1.5 py-0.5 text-[11px] text-zinc-300">
-              <img src="/icons/escudo.svg" alt="" className="w-3 h-3" /> {t("+ tu escudo")}
+          {extras.map((slot) => (
+            <p key={slot} className="mt-1 mr-1 inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-800/60 px-1.5 py-0.5 text-[11px] text-zinc-300">
+              <img src={`/icons/${slot}.svg`} alt="" className="w-3 h-3" /> {t(slot === 'escudo' ? '+ tu escudo' : '+ tu brazalete')}
             </p>
-          )}
+          ))}
         </div>
         <button
           onClick={onRemove}
