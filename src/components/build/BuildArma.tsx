@@ -7,7 +7,7 @@ import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Collapsible } from '@/components/ui/Collapsible';
-import { ALL_DAMAGE_TYPES, DAMAGE_TYPE_LABELS, MUESCA_TYPES, MUESCA_TYPE_LABELS, SUBCATEGORIAS_POR_CLASE, SUBCATEGORIAS_POR_SUBCLASE, RAREZA_SLOTS, bonusOptionsForRareza } from '@/lib/engine/constants';
+import { ALL_DAMAGE_TYPES, DAMAGE_TYPE_LABELS, MUESCA_TYPES, MUESCA_TYPE_LABELS, SUBCATEGORIAS_POR_CLASE, RAREZA_SLOTS, bonusOptionsForRareza } from '@/lib/engine/constants';
 import { HelpPopover } from '@/components/ui/HelpPopover';
 import { SlotEditor, muescaValueInput } from '@/components/weapons/SlotEditor';
 import { useBuildWeapon, DEFAULT_WEAPON, DEFAULT_ARROWS } from '@/hooks/useBuildWeapon';
@@ -463,7 +463,9 @@ export function BuildArma() {
 
   const isBarbaro = character.subclase === 'Bárbaro';
   const isArquero = character.clase === 'Arquero';
-  const allowedSubcats = SUBCATEGORIAS_POR_SUBCLASE[character.subclase];
+  // Cualquier arma de la clase: el juego no separa 1 y 2 manos en la subcategoría
+  // (hay hachas de Caballero y lanzas de dos manos), así que el usuario decide qué carga.
+  const allowedSubcats = SUBCATEGORIAS_POR_CLASE[character.clase];
   // Al limpiar desde el aviso se vuelve a montar el formulario para que tome el arma nueva
   const [formKey, setFormKey] = useState(0);
   const invalid = [

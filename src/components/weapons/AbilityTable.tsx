@@ -8,7 +8,7 @@ import { calcAbilities, type AbilityDamage } from '@/lib/engine/abilities';
 import { useTrainer } from '@/hooks/useTrainer';
 import { getTrainer } from '@/lib/trainer';
 import { PODER_MAX } from '@/data/trainer/rules';
-import { SUBCATEGORIAS_POR_SUBCLASE } from '@/lib/engine/constants';
+import { CLASE_SUBCLASES } from '@/lib/engine/constants';
 import { POWER_ICONS } from '@/data/trainer/icons';
 import { PowerIcon } from '@/components/icons/PowerIcons';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -58,7 +58,8 @@ export function AbilityTable({ weapon, calc, subclase, compact }: AbilityTablePr
   const fijos = visible.filter((a) => !a.conArma);
   const activePick: Pick = pick === 'mine' && !levels ? PODER_MAX : pick;
 
-  if (!SUBCATEGORIAS_POR_SUBCLASE[subclase].includes(weapon.subcategoria)) {
+  // Cualquier arma de la clase sirve (ver BuildArma); solo se corta si es de otra clase
+  if (!CLASE_SUBCLASES[weapon.clase]?.includes(subclase)) {
     return <p className="text-sm text-zinc-500">{t('Tu {subclase} no puede usar {tipo}: elegí un arma de tu subclase para ver sus habilidades.', { subclase: t(subclase), tipo: t(weapon.subcategoria) })}</p>;
   }
   if (all.length === 0) return <p className="text-sm text-zinc-500">{t('Esta arma no tiene poderes de daño para tu subclase.')}</p>;
