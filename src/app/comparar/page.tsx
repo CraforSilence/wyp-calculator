@@ -5,7 +5,7 @@ import { useCharacter } from '@/hooks/useCharacter';
 import { useWeapons } from '@/hooks/useWeapons';
 import { useJewelry } from '@/hooks/useJewelry';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
-import { calcWeaponDamage } from '@/lib/engine/damage';
+import { calcWeaponDamage, critHitAvg } from '@/lib/engine/damage';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { CompareTabs } from '@/components/comparison/CompareTabs';
 import { Card } from '@/components/ui/Card';
@@ -31,6 +31,7 @@ const GLOSSARY: { term: string; text: string }[] = [
   { term: 'Promedio', text: 'Lo que hace un golpe en promedio, entre el mínimo y el máximo. Sirve para ver qué arma pega más fuerte por golpe.' },
   { term: 's/g y g/s', text: 's/g = segundos por golpe (menos es más rápido). g/s = golpes por segundo (más es más rápido). Incluyen la velocidad de ataque del arma y sus muescas.' },
   { term: 'Crítico', text: 'Chance de pegar crítico y por cuánto multiplica el golpe (x1.5 = 50% más).' },
+  { term: 'Prom. crít.', text: 'Lo que hace en promedio un golpe crítico: el promedio por el multiplicador. El daño especial de gemas no se multiplica. Sirve para ver cuánto pega cuando entra el crítico.' },
   { term: 'Especial (esp.)', text: 'Daño de gemas o muescas: el enemigo solo lo reduce con su factor de protección (PF), no con toda la armadura.' },
   { term: 'Habilidad', text: 'Golpe especial de la categoría: Riposte (lanzas), Impacto Vigoroso (mazas y martillos), Cruz del Sur (espadas y hachas). Solo se compara entre armas con la misma habilidad.' },
 ];
@@ -101,6 +102,7 @@ export default function CompararPage() {
       prom: (r) => r.danoPromedio,
       vel: (r) => r.golpesPorSeg,
       crit: (r) => r.critTotalPct,
+      critHit: (r) => critHitAvg(r),
       ability: (r) => (abilityComparable ? weaponAbilityValue(r) : null),
     };
     const top = {} as Record<keyof BestFlags, number>;
@@ -320,6 +322,7 @@ export default function CompararPage() {
                     <th className="py-2 px-2 text-right" title={t("Daño promedio por golpe")}>{t("Prom.")}</th>
                     <th className="py-2 px-2 text-right" title={t("Chance de crítico")}>{t("Crít. %")}</th>
                     <th className="py-2 px-2 text-right" title={t("Multiplicador del crítico")}>{t("Crít. x")}</th>
+                    <th className="py-2 px-2 text-right" title={t("Daño promedio de un golpe crítico")}>{t("Prom. crít.")}</th>
                     <th className="py-2 px-2 text-right" title={t("Segundos por golpe (base del arma ajustada por vel. ataque del arma y muescas)")}>s/g</th>
                     <th className="py-2 px-2 text-right" title={t("Golpes por segundo")}>g/s</th>
                     <th className="py-2 px-2 text-right font-bold text-amber-500">{t("DPS")}</th>
@@ -340,6 +343,7 @@ export default function CompararPage() {
                         <td className={`py-2 px-2 text-right ${cell(f.prom)}`}>{result.danoPromedio}</td>
                         <td className={`py-2 px-2 text-right ${cell(f.crit)}`}>{result.critTotalPct}%</td>
                         <td className="py-2 px-2 text-right text-zinc-400">x{result.critMult}</td>
+                        <td className={`py-2 px-2 text-right ${cell(f.critHit)}`}>{critHitAvg(result)}</td>
                         <td className={`py-2 px-2 text-right ${cell(f.vel, 'text-zinc-400')}`}>{result.velEfectiva}</td>
                         <td className={`py-2 px-2 text-right ${cell(f.vel, 'text-zinc-400')}`}>{result.golpesPorSeg}</td>
                         <td className="py-2 px-2 text-right font-bold text-amber-400">{result.dpsEfectivo}</td>

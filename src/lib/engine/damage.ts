@@ -7,6 +7,15 @@ import { roundTo } from '../utils';
 import { getWeaponAttributes, sumWeaponAttributes } from '../weaponAttributes';
 
 /**
+ * Daño promedio de un golpe crítico: el multiplicador afecta solo el daño normal,
+ * el especial (gemas y joyería) se suma igual. Usa la misma regla que calcDps.
+ */
+export function critHitAvg(result: WeaponCalcResult): number {
+  const especial = result.pasos.especial;
+  return roundTo((result.danoPromedio - especial) * result.critMult + especial, 1);
+}
+
+/**
  * DPS con críticos: el crítico multiplica el daño normal, no el especial (gemas y joyería),
  * igual que en la simulación.
  */

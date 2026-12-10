@@ -6,6 +6,7 @@ import { DAMAGE_TYPE_LABELS, MUESCA_TYPE_LABELS, PHYSICAL_DAMAGE_TYPES } from '@
 import { isMuescaSpeedType } from '@/lib/engine/constants';
 import type { DamageTypeName, MuescaType, Weapon, WeaponAttr, WeaponCalcResult } from '@/types/weapon';
 import { getWeaponAttributes, WEAPON_ATTR_LABELS } from '@/lib/weaponAttributes';
+import { critHitAvg } from '@/lib/engine/damage';
 import { useT } from '@/i18n/I18nProvider';
 import { BonusIcon, DamageIcon } from '@/components/icons/StatIcons';
 import { WeaponIcon } from '@/components/icons/WeaponIcon';
@@ -15,6 +16,7 @@ export interface BestFlags {
   prom: boolean;
   vel: boolean;
   crit: boolean;
+  critHit: boolean;
   ability: boolean;
 }
 
@@ -141,7 +143,11 @@ export function CompareCard({ weapon, result, best, rank, dpsDiffPct = 0, onRemo
           {result.critTotalPct}%
           {weapon.critChanceExtra !== 0 && <span className="text-zinc-500 text-xs"> ({fmtPct(weapon.critChanceExtra)})</span>}
         </Row>
-        <Row label={t("Multiplicador")}>x{result.critMult}</Row>
+        <Row label={t("Multiplicador")}>
+          x{result.critMult}
+          {weapon.critDmgExtra !== 0 && <span className="text-zinc-500 text-xs"> ({fmtPct(weapon.critDmgExtra)})</span>}
+        </Row>
+        <Row label={t("Golpe crítico")} highlight={best.critHit}>{critHitAvg(result)}</Row>
       </Section>
 
       {(weapon.bonusAtributo !== 0 || attrEntries.length > 0 || weapon.atributoClasePct !== 0 || muescaEntries.length > 0) && (
