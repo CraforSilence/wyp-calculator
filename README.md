@@ -11,12 +11,12 @@ Todo corre en el navegador: no hay cuentas ni servidor. Lo que cargás queda gua
 | Ruta | Qué hace |
 |---|---|
 | `/` | Home: qué es la herramienta y acceso a cada sección |
-| `/build` | Build guiado en 4 pasos: personaje, arma y joyería, armadura y simulación contra un enemigo. Paneles fijos de "Daño por golpe" y "Estado de armadura" |
+| `/build` | Build guiado en 4 pasos: personaje, arma y joyería, armadura y simulación contra un enemigo. Paneles fijos de "Daño por golpe" y "Estado de armadura". Acepta cualquier arma de la clase (ver abajo) |
 | `/armas` | Mis armas: precargadas y personalizadas, con bonus, gemas y muescas según la rareza |
 | `/joyeria` | Mis joyas (anillos y amuleto, hasta 4 bonus) para precargar en el Build |
 | `/armadura` | Sets de armadura, protección por pieza y comparación |
 | `/rankings` | Armas ordenadas por DPS, promedio, crítico o velocidad con tu personaje, con ficha de detalle |
-| `/comparar` | Hasta 5 armas lado a lado, con veredicto y cuadro comparativo |
+| `/comparar` | Hasta 5 armas lado a lado, con veredicto y cuadro comparativo (incluye el golpe crítico promedio) |
 | `/entrenador` | Entrenador de poderes de las 6 subclases: puntos de disciplina y de poder como en el juego, setups guardados y compartibles (`WYP-T:`) |
 | `/guerra` | Estado de guerra de RA en vivo: fuertes, castillos, murallas, gemas y reliquias, con mapa propio |
 | `/importar` | Import general: pegás cualquier código o link y te lleva a su sección |
@@ -62,6 +62,12 @@ elige según el idioma del navegador.
 `src/lib/engine/` sigue las fórmulas del juego (`Formulas.md`):
 
 - Daño por tipo con atributo, crítico (`base de la subclase × (1 + bonus%)`) y velocidad.
+- Golpe crítico promedio (`critHitAvg`, en `/comparar`): `(promedio − especial) × multiplicador + especial`.
+  El multiplicador es el de la subclase más el "Daño crítico %" del arma (ej. x1.5 + 10% = x1.6).
+  El daño especial no se multiplica, la misma regla que usa el DPS.
+- Armas por subclase: el Build y la tabla de habilidades aceptan **cualquier arma de la clase**
+  (un Bárbaro puede cargar lanzas y espadas). La subcategoría no distingue 1 y 2 manos, así que
+  el usuario decide qué carga. `SUBCATEGORIAS_POR_SUBCLASE` solo se usa en el filtro de `/armas`.
 - Atributos del arma (`atributos`: Fuerza, Destreza, Inteligencia, Constitución, Concentración):
   solo el stat principal de la subclase suma daño, con su multiplicador. Las armas viejas con
   `bonusStat` se leen como el stat principal de la clase del arma (`src/lib/weaponAttributes.ts`).
