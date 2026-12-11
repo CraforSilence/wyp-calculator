@@ -24,24 +24,24 @@ export function StepIntro({ step, title, children, checklist }: StepIntroProps) 
   return (
     <div className="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-3">
       <div className="flex items-start gap-3">
-        <span className="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-600 text-white text-sm font-semibold">
+        <span className="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-600 text-white text-base font-semibold">
           {step}
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-sm font-semibold text-amber-300">{title}</h2>
-          <div className="mt-1 text-sm text-zinc-300 space-y-1">{children}</div>
+          <h2 className="text-base font-semibold text-amber-300">{title}</h2>
+          <div className="mt-1 text-base text-zinc-200 space-y-1">{children}</div>
           {checklist && checklist.length > 0 && (
-            <ul className="mt-2 space-y-1 text-xs">
+            <ul className="mt-2 space-y-1 text-sm">
               {checklist.map((item) => (
                 <li
                   key={item.label}
                   className={`flex items-baseline gap-1.5 ${
-                    item.done ? 'text-emerald-400' : item.required ? 'text-amber-400' : 'text-zinc-500'
+                    item.done ? 'text-emerald-400' : item.required ? 'text-amber-300' : 'text-zinc-400'
                   }`}
                 >
                   <span aria-hidden>{item.done ? '✓' : item.required ? '!' : '○'}</span>
                   <span className="font-medium">{item.label}</span>
-                  {!item.done && item.note && <span className="text-zinc-500">· {item.note}</span>}
+                  {!item.done && item.note && <span className="text-zinc-400">· {item.note}</span>}
                 </li>
               ))}
             </ul>
@@ -71,7 +71,7 @@ export function StepNav({ prev, next, hint }: StepNavProps) {
       ) : <span />}
       {next && (
         <div className="sm:ml-auto flex flex-col sm:items-end gap-1.5">
-          {hint && <p className="text-xs text-zinc-500">{hint}</p>}
+          {hint && <p className="text-sm text-zinc-400">{hint}</p>}
           <Button size="lg" onClick={next.onClick}>
             {t('Continuar con {paso}', { paso: next.label })} →
           </Button>

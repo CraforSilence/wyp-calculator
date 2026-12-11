@@ -116,7 +116,7 @@ export function IconSelect({ value, onChange, options, renderIcon, label, toolti
   };
 
   const iconSlot = (v: string) => renderIcon && (
-    <span className="flex w-[1.2em] shrink-0 justify-center text-base">{v ? renderIcon(v) : null}</span>
+    <span className="flex w-[1.2em] shrink-0 justify-center text-lg">{v ? renderIcon(v) : null}</span>
   );
 
   let lastGroup: string | undefined;
@@ -124,7 +124,7 @@ export function IconSelect({ value, onChange, options, renderIcon, label, toolti
   options.forEach((opt, i) => {
     if (opt.group && opt.group !== lastGroup) {
       items.push(
-        <li key={`g-${opt.group}`} role="presentation" className="px-2.5 pt-2 pb-1 text-xs font-semibold text-zinc-400">
+        <li key={`g-${opt.group}`} role="presentation" className="px-2.5 pt-2 pb-1 text-sm font-semibold text-zinc-300">
           {t(opt.group)}
         </li>,
       );
@@ -142,11 +142,11 @@ export function IconSelect({ value, onChange, options, renderIcon, label, toolti
         onMouseDown={(e) => { e.preventDefault(); choose(i); }}
         className={`flex items-center gap-2 px-2.5 py-1.5 cursor-pointer ${opt.group ? 'pl-4' : ''} ${
           i === active ? 'bg-zinc-700/80' : ''
-        } ${isSelected ? 'text-amber-400' : opt.value ? 'text-zinc-100' : 'text-zinc-500'}`}
+        } ${isSelected ? 'text-amber-300' : opt.value ? 'text-zinc-100' : 'text-zinc-400'}`}
       >
         {iconSlot(opt.value)}
         <span className="flex-1 truncate">{labelOf(opt)}</span>
-        {isSelected && <span aria-hidden className="text-xs">✓</span>}
+        {isSelected && <span aria-hidden className="text-sm">✓</span>}
       </li>,
     );
   });
@@ -154,7 +154,7 @@ export function IconSelect({ value, onChange, options, renderIcon, label, toolti
   return (
     <div className="flex flex-col gap-1">
       {label && (
-        <label htmlFor={id} className="text-xs text-zinc-400 font-medium">
+        <label htmlFor={id} className="text-sm text-zinc-300 font-medium">
           {label}
           {tooltip && <HelpPopover text={tooltip} />}
         </label>
@@ -172,11 +172,11 @@ export function IconSelect({ value, onChange, options, renderIcon, label, toolti
         disabled={disabled}
         onClick={() => (open ? close() : openList())}
         onKeyDown={onKeyDown}
-        className={`flex items-center gap-2 bg-zinc-800 border border-zinc-700 rounded px-2.5 py-1.5 text-sm text-left text-zinc-100 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/30 transition-colors disabled:opacity-50 ${className}`}
+        className={`flex items-center gap-2 bg-zinc-800 border border-zinc-700 rounded px-2.5 py-1.5 text-base text-left text-zinc-100 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/30 transition-colors disabled:opacity-50 ${className}`}
       >
         {iconSlot(value)}
         <span className="flex-1 truncate">{selected ? labelOf(selected) : ''}</span>
-        <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0 text-zinc-400" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+        <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0 text-zinc-300" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
           <path d="M4 6l4 4 4-4" />
         </svg>
       </button>
@@ -189,7 +189,7 @@ export function IconSelect({ value, onChange, options, renderIcon, label, toolti
             position: 'fixed', left: pos.left, width: pos.width, maxHeight: LIST_MAX_HEIGHT,
             ...(pos.up ? { bottom: window.innerHeight - pos.top } : { top: pos.top }),
           }}
-          className="z-[100] overflow-y-auto rounded-md border border-zinc-700 bg-zinc-900 py-1 text-sm shadow-xl shadow-black/50"
+          className="z-[100] overflow-y-auto rounded-md border border-zinc-700 bg-zinc-900 py-1 text-base shadow-xl shadow-black/50"
         >
           {items}
         </ul>,

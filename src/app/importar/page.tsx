@@ -83,7 +83,7 @@ export default function ImportarPage() {
 
       <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-4 space-y-4">
         <div>
-          <label htmlFor="share-code" className="block text-sm text-zinc-300 mb-1">{t("Código o link")}</label>
+          <label htmlFor="share-code" className="block text-base text-zinc-200 mb-1">{t("Código o link")}</label>
           <textarea
             id="share-code"
             autoFocus
@@ -91,12 +91,12 @@ export default function ImportarPage() {
             onChange={(e) => handleChange(e.target.value)}
             placeholder={t("WYP-B:... o https://.../importar#WYP-...")}
             rows={5}
-            className="w-full bg-zinc-800 border border-zinc-700 rounded px-3 py-2 text-sm text-zinc-200 placeholder:text-zinc-600 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500/30 font-mono resize-none break-all"
+            className="w-full bg-zinc-800 border border-zinc-700 rounded px-3 py-2 text-base text-zinc-100 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500/30 font-mono resize-none break-all"
           />
         </div>
 
         {error && (
-          <div className="text-sm text-red-400 bg-red-900/20 border border-red-800/50 rounded px-3 py-2">{error}</div>
+          <div className="text-base text-red-400 bg-red-900/20 border border-red-800/50 rounded px-3 py-2">{error}</div>
         )}
 
         {result && (
@@ -106,14 +106,14 @@ export default function ImportarPage() {
                 <img src={TYPE_ICONS[result.type]} alt="" className="w-full h-full object-contain" />
               </span>
               <div className="min-w-0">
-                <div className="text-xs uppercase tracking-wider text-emerald-500">{t(SHARE_TYPE_LABELS[result.type])}</div>
-                <div className="text-sm font-medium text-zinc-100 break-words">{getSharePreview(result, t)}</div>
-                <p className={`text-xs mt-1 ${result.type === 'build' ? 'text-amber-400' : 'text-zinc-400'}`}>{t(WHAT_HAPPENS[result.type])}</p>
+                <div className="text-sm uppercase tracking-wider text-emerald-500">{t(SHARE_TYPE_LABELS[result.type])}</div>
+                <div className="text-base font-medium text-zinc-100 break-words">{getSharePreview(result, t)}</div>
+                <p className={`text-sm mt-1 ${result.type === 'build' ? 'text-amber-300' : 'text-zinc-300'}`}>{t(WHAT_HAPPENS[result.type])}</p>
               </div>
             </div>
 
             {compareChar && (
-              <label className="flex items-start gap-2 text-sm text-zinc-300 cursor-pointer">
+              <label className="flex items-start gap-2 text-base text-zinc-200 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={withCharacter}
@@ -122,7 +122,7 @@ export default function ImportarPage() {
                 />
                 <span>
                   {t("Usar también su personaje")}
-                  <span className="block text-xs text-zinc-500">
+                  <span className="block text-sm text-zinc-400">
                     {t(compareChar.subclase)} · {t('FUE')} {compareChar.stats.STR} · {t('DES')} {compareChar.stats.DXT} · INT {compareChar.stats.INT}.{' '}
                     {t('Así ves los mismos números que vio quien lo compartió.')}
                   </span>
@@ -137,7 +137,7 @@ export default function ImportarPage() {
         )}
       </div>
 
-      <p className="text-xs text-zinc-500 mt-4">
+      <p className="text-sm text-zinc-400 mt-4">
         {t('Para compartir algo tuyo usá el botón Compartir en Armas, Joyería, Armaduras, Comparar, el Build o el Entrenador.')}{' '}
         {t('La data viaja dentro del código: no se guarda en ningún servidor.')}
       </p>

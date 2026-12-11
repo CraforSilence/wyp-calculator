@@ -35,10 +35,10 @@ function PointsCounter({ label, left, total }: { label: string; left: number; to
   const pct = total > 0 ? Math.min(100, Math.max(0, ((total - left) / total) * 100)) : 0;
   return (
     <div className="min-w-36 flex-1">
-      <div className="flex items-baseline justify-between gap-2 text-xs">
-        <span className="text-zinc-400">{label}</span>
+      <div className="flex items-baseline justify-between gap-2 text-sm">
+        <span className="text-zinc-300">{label}</span>
         <span className={`tabular-nums font-semibold ${over ? 'text-red-400' : 'text-zinc-100'}`}>
-          {left} <span className="text-zinc-500 font-normal">{t('libres de')} {total}</span>
+          {left} <span className="text-zinc-400 font-normal">{t('libres de')} {total}</span>
         </span>
       </div>
       <div className="mt-1 h-1.5 rounded-full bg-zinc-800 overflow-hidden">
@@ -183,17 +183,17 @@ export default function EntrenadorPage() {
           className="min-w-44"
         />
         <div className="flex flex-col gap-1">
-          <label htmlFor="t-nivel" className="text-xs text-zinc-400 font-medium">{t('Nivel')}</label>
+          <label htmlFor="t-nivel" className="text-sm text-zinc-300 font-medium">{t('Nivel')}</label>
           <select
             id="t-nivel"
             value={setup.nivel}
             onChange={(e) => changeLevel(Number(e.target.value))}
-            className="bg-zinc-800 border border-zinc-700 rounded px-2.5 py-1.5 text-sm text-zinc-100 focus:outline-none focus:border-amber-500 tabular-nums"
+            className="bg-zinc-800 border border-zinc-700 rounded px-2.5 py-1.5 text-base text-zinc-100 focus:outline-none focus:border-amber-500 tabular-nums"
           >
             {LEVELS.map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
         </div>
-        <label className={`flex items-center gap-2 text-sm pb-1.5 ${setup.nivel === NIVEL_MAX ? 'text-zinc-300 cursor-pointer' : 'text-zinc-600'}`} title={t('Cristal rojo del nigromante: +{n} puntos de poder al nivel 60', { n: PUNTOS_CRISTAL })}>
+        <label className={`flex items-center gap-2 text-base pb-1.5 ${setup.nivel === NIVEL_MAX ? 'text-zinc-200 cursor-pointer' : 'text-zinc-500'}`} title={t('Cristal rojo del nigromante: +{n} puntos de poder al nivel 60', { n: PUNTOS_CRISTAL })}>
           <input
             type="checkbox"
             className="accent-amber-500"
@@ -201,7 +201,7 @@ export default function EntrenadorPage() {
             disabled={setup.nivel !== NIVEL_MAX}
             onChange={(e) => setCurrent({ ...setup, cristal: e.target.checked })}
           />
-          {t('Cristal del nigromante')} <span className="text-xs text-zinc-500">(+{PUNTOS_CRISTAL})</span>
+          {t('Cristal del nigromante')} <span className="text-sm text-zinc-400">(+{PUNTOS_CRISTAL})</span>
         </label>
         <div className="flex flex-1 flex-wrap gap-4 min-w-64">
           <PointsCounter label={t('Puntos de disciplina')} left={left.disciplina} total={total.disciplina} />
@@ -211,17 +211,17 @@ export default function EntrenadorPage() {
           {t('Reiniciar')}
         </Button>
         {(left.disciplina < 0 || left.poder < 0) && (
-          <p className="w-full text-xs text-red-400">{t('Te pasaste de puntos para este nivel. Bajá alguna disciplina o poder.')}</p>
+          <p className="w-full text-sm text-red-400">{t('Te pasaste de puntos para este nivel. Bajá alguna disciplina o poder.')}</p>
         )}
         {loaded && (
-          <p className="w-full text-xs text-zinc-500">
+          <p className="w-full text-sm text-zinc-400">
             {t('Abierto: {nombre}', { nombre: loaded.nombre })}{dirty && <span className="text-amber-500"> · {t('con cambios sin guardar')}</span>}
           </p>
         )}
       </div>
 
       {!mounted ? null : !trainer ? (
-        <div className="rounded-lg border-2 border-dashed border-zinc-800 px-6 py-10 text-center text-sm text-zinc-400">
+        <div className="rounded-lg border-2 border-dashed border-zinc-800 px-6 py-10 text-center text-base text-zinc-300">
           {t('Esta subclase todavía no está cargada en el entrenador.')}
         </div>
       ) : (
@@ -243,8 +243,8 @@ export default function EntrenadorPage() {
                       <div className="min-w-0 flex-1 flex items-center gap-2">
                         {DISCIPLINE_ICONS[d.id] && <PowerIcon spec={DISCIPLINE_ICONS[d.id]} className="w-8 h-8 shrink-0" />}
                         <div className="min-w-0">
-                        <div className="text-base font-semibold text-zinc-100 truncate">{d.nombre[lang]}</div>
-                        <div className="text-[11px] text-zinc-500">
+                        <div className="text-lg font-semibold text-zinc-100 truncate">{d.nombre[lang]}</div>
+                        <div className="text-xs text-zinc-400">
                           {wmLocked
                             ? t('Solo nivel 60')
                             : next
@@ -257,7 +257,7 @@ export default function EntrenadorPage() {
                       </div>
                       <div className="flex items-center gap-1.5">
                         <Button size="sm" variant="secondary" onClick={() => apply(lowerDiscipline(setup, trainer, row))} disabled={step === 0} aria-label={t('Bajar {disciplina}', { disciplina: d.nombre[lang] })}>−</Button>
-                        <span className="w-8 text-center text-lg font-bold tabular-nums text-amber-400">{nivelDisciplina(step)}</span>
+                        <span className="w-8 text-center text-xl font-bold tabular-nums text-amber-300">{nivelDisciplina(step)}</span>
                         <Button size="sm" onClick={() => apply(raiseDiscipline(setup, trainer, row))} disabled={wmLocked || !next || step + 1 > maxStep} aria-label={t('Subir {disciplina}', { disciplina: d.nombre[lang] })}>+</Button>
                       </div>
                     </div>
@@ -287,7 +287,7 @@ export default function EntrenadorPage() {
                 </div>
               );
             })}
-            <p className="text-xs text-zinc-500 pt-1">
+            <p className="text-sm text-zinc-400 pt-1">
               {t('Clic en un poder para subirlo, clic derecho o Shift + clic para bajarlo. P = pasivo, A = aura, I = instancia.')}{' '}
               {t('Datos del juego versión {v}.', { v: TRAINER_DATA_VERSION })}
             </p>
@@ -300,17 +300,17 @@ export default function EntrenadorPage() {
             )}
 
             <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-4">
-              <h2 className="text-sm font-semibold text-zinc-200 mb-2">{t('Resumen')}</h2>
+              <h2 className="text-base font-semibold text-zinc-100 mb-2">{t('Resumen')}</h2>
               {summary.length === 0 ? (
-                <p className="text-xs text-zinc-500">{t('Todavía no repartiste puntos.')}</p>
+                <p className="text-sm text-zinc-400">{t('Todavía no repartiste puntos.')}</p>
               ) : (
-                <ul className="space-y-2 text-xs">
+                <ul className="space-y-2 text-sm">
                   {summary.map(({ discipline, nivel, powers }) => (
                     <li key={discipline.id}>
-                      <span className="text-zinc-300 font-medium">{discipline.nombre[lang]}</span>{' '}
-                      <span className="text-amber-400 tabular-nums">{nivel}</span>
+                      <span className="text-zinc-200 font-medium">{discipline.nombre[lang]}</span>{' '}
+                      <span className="text-amber-300 tabular-nums">{nivel}</span>
                       {powers.length > 0 && (
-                        <div className="text-zinc-400">
+                        <div className="text-zinc-300">
                           {powers.map(({ power, level }) => (discipline.warmaster ? power.nombre[lang] : `${power.nombre[lang]} ${level}`)).join(' · ')}
                         </div>
                       )}
@@ -321,19 +321,19 @@ export default function EntrenadorPage() {
             </div>
 
             <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-4">
-              <h2 className="text-sm font-semibold text-zinc-200 mb-2">{t('Mis setups')} <span className="text-zinc-500 font-normal">({saved.length})</span></h2>
+              <h2 className="text-base font-semibold text-zinc-100 mb-2">{t('Mis setups')} <span className="text-zinc-400 font-normal">({saved.length})</span></h2>
               {saved.length === 0 ? (
-                <p className="text-xs text-zinc-500">{t('Guardá tu setup para tenerlo a mano o compartirlo.')}</p>
+                <p className="text-sm text-zinc-400">{t('Guardá tu setup para tenerlo a mano o compartirlo.')}</p>
               ) : (
                 <ul className="divide-y divide-zinc-800">
                   {saved.map((s) => (
                     <li key={s.id} className="py-2 flex items-center gap-2">
                       <button
                         onClick={() => { if (s.id !== loaded?.id || dirty) loadSaved(s.id); }}
-                        className={`min-w-0 flex-1 text-left cursor-pointer ${loaded?.id === s.id ? 'text-amber-400' : 'text-zinc-200 hover:text-amber-300'}`}
+                        className={`min-w-0 flex-1 text-left cursor-pointer ${loaded?.id === s.id ? 'text-amber-300' : 'text-zinc-100 hover:text-amber-300'}`}
                       >
-                        <div className="text-sm truncate">{s.nombre}</div>
-                        <div className="text-[11px] text-zinc-500">{t(s.setup.subclase)} · {t('nivel')} {s.setup.nivel}</div>
+                        <div className="text-base truncate">{s.nombre}</div>
+                        <div className="text-xs text-zinc-400">{t(s.setup.subclase)} · {t('nivel')} {s.setup.nivel}</div>
                       </button>
                       <Button size="sm" variant="ghost" onClick={() => share('trainer', toSharePayload(s.setup, s.nombre))}>{t('Compartir')}</Button>
                       <Button size="sm" variant="danger-ghost" onClick={() => { remove(s.id); toast(t('Setup borrado'), 'info'); }} aria-label={t('Borrar {nombre}', { nombre: s.nombre })}>✕</Button>
@@ -349,14 +349,14 @@ export default function EntrenadorPage() {
       <Modal open={saveOpen} onClose={() => setSaveOpen(false)} title={t('Guardar setup')} size="md">
         <form onSubmit={(e) => { e.preventDefault(); if (loaded) doOverwrite(); else doSaveAs(); }} className="space-y-4">
           <div>
-            <label htmlFor="t-save-name" className="block text-sm text-zinc-300 mb-1">{t('Nombre')}</label>
+            <label htmlFor="t-save-name" className="block text-base text-zinc-200 mb-1">{t('Nombre')}</label>
             <input
               id="t-save-name"
               autoFocus
               value={saveName}
               maxLength={60}
               onChange={(e) => setSaveName(e.target.value)}
-              className="w-full bg-zinc-800 border border-zinc-700 rounded px-3 py-1.5 text-sm text-zinc-100 focus:border-amber-500 focus:outline-none"
+              className="w-full bg-zinc-800 border border-zinc-700 rounded px-3 py-1.5 text-base text-zinc-100 focus:border-amber-500 focus:outline-none"
             />
           </div>
           <div className="flex flex-wrap justify-end gap-2">
@@ -374,7 +374,7 @@ export default function EntrenadorPage() {
       </Modal>
 
       <Modal open={pending !== null} onClose={() => setPending(null)} title={t('¿Descartar los cambios?')} size="md">
-        <p className="text-sm text-zinc-300">
+        <p className="text-base text-zinc-200">
           {loaded
             ? t('«{nombre}» tiene cambios sin guardar. Si seguís, se pierden.', { nombre: loaded.nombre })
             : t('El setup abierto no está guardado. Si seguís, se pierde.')}

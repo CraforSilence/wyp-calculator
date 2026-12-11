@@ -27,8 +27,8 @@ const GCD_LABEL: Record<NonNullable<Power['recargaGlobal']>, string> = {
 const EFFECT_STYLE: Record<PowerEffect['kind'], string> = {
   buff: 'text-emerald-400',
   debuff: 'text-red-400',
-  dano: 'text-amber-400',
-  contra: 'text-zinc-400',
+  dano: 'text-amber-300',
+  contra: 'text-zinc-300',
 };
 
 const EFFECT_GROUP: Record<PowerEffect['kind'], string> = {
@@ -87,14 +87,14 @@ export function PowerDetail({ power, discipline, level, cap, nivelPersonaje, onR
       <div className="flex gap-3">
         {POWER_ICONS[power.id] && <PowerIcon spec={POWER_ICONS[power.id]} className="w-12 h-12 shrink-0 rounded-md" />}
         <div className="min-w-0">
-          <div className="text-[11px] uppercase tracking-wider text-zinc-500">{L(discipline.nombre)} · {t(KIND_LABEL[power.tipo])}</div>
-          <h3 className="text-base font-semibold text-zinc-100">{L(power.nombre)}</h3>
-          <p className="text-sm text-zinc-400 mt-1">{L(power.descripcion)}</p>
+          <div className="text-xs uppercase tracking-wider text-zinc-400">{L(discipline.nombre)} · {t(KIND_LABEL[power.tipo])}</div>
+          <h3 className="text-lg font-semibold text-zinc-100">{L(power.nombre)}</h3>
+          <p className="text-base text-zinc-300 mt-1">{L(power.descripcion)}</p>
         </div>
       </div>
 
       {wm ? (
-        <div className={`text-xs rounded px-2 py-1.5 ${locked ? 'bg-zinc-800 text-zinc-400' : 'bg-amber-600/15 text-amber-300'}`}>
+        <div className={`text-sm rounded px-2 py-1.5 ${locked ? 'bg-zinc-800 text-zinc-300' : 'bg-amber-600/15 text-amber-300'}`}>
           {locked
             ? nivelPersonaje < 60
               ? t('Los poderes de Warmaster son solo para nivel 60.')
@@ -104,11 +104,11 @@ export function PowerDetail({ power, discipline, level, cap, nivelPersonaje, onR
       ) : (
         <div className="flex items-center gap-2">
           <Button size="sm" variant="secondary" onClick={onLower} disabled={level === 0} aria-label={t('Bajar nivel')}>−</Button>
-          <span className="text-sm text-zinc-200 tabular-nums whitespace-nowrap">
-            {t('Nivel')} <span className="font-bold text-amber-400">{level}</span> / {PODER_MAX}
+          <span className="text-base text-zinc-100 tabular-nums whitespace-nowrap">
+            {t('Nivel')} <span className="font-bold text-amber-300">{level}</span> / {PODER_MAX}
           </span>
           <Button size="sm" onClick={onRaise} disabled={locked || level >= cap} aria-label={t('Subir nivel')}>+</Button>
-          <span className="text-xs text-zinc-500 ml-auto text-right">
+          <span className="text-sm text-zinc-400 ml-auto text-right">
             {locked
               ? t('Bloqueado: {disciplina} en nivel {n}', { disciplina: L(discipline.nombre), n: unlockStep?.nivel ?? '?' })
               : cap < PODER_MAX
@@ -119,21 +119,21 @@ export function PowerDetail({ power, discipline, level, cap, nivelPersonaje, onR
       )}
 
       {fixed.length > 0 && (
-        <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+        <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
           {fixed.map((f) => (
             <div key={f.label} className="flex justify-between gap-2 border-b border-zinc-800/70 py-0.5">
-              <dt className="text-zinc-500">{f.label}</dt>
-              <dd className="text-zinc-200 tabular-nums">{f.value}</dd>
+              <dt className="text-zinc-400">{f.label}</dt>
+              <dd className="text-zinc-100 tabular-nums">{f.value}</dd>
             </div>
           ))}
         </dl>
       )}
 
       {effectsFixed.length > 0 && (
-        <ul className="text-xs space-y-0.5">
+        <ul className="text-sm space-y-0.5">
           {effectsFixed.map((e, i) => (
             <li key={i} className={EFFECT_STYLE[e.kind]}>
-              <span className="text-zinc-500">{t(EFFECT_GROUP[e.kind])}: </span>
+              <span className="text-zinc-400">{t(EFFECT_GROUP[e.kind])}: </span>
               {L(e.label)}{e.value === true ? '' : ` ${show(e.value as string | Localized)}`}
             </li>
           ))}
@@ -142,23 +142,23 @@ export function PowerDetail({ power, discipline, level, cap, nivelPersonaje, onR
 
       {perLevel.length > 0 && (
         <div className="overflow-x-auto -mx-1">
-          <table className="w-full text-xs tabular-nums">
+          <table className="w-full text-sm tabular-nums">
             <thead>
-              <tr className="text-zinc-500">
+              <tr className="text-zinc-400">
                 <th className="text-left font-normal px-1 py-1" />
                 {Array.from({ length: PODER_MAX }, (_, i) => (
-                  <th key={i} className={`font-medium px-1 py-1 text-center ${!wm && i + 1 === level ? 'text-amber-400' : ''}`}>{i + 1}</th>
+                  <th key={i} className={`font-medium px-1 py-1 text-center ${!wm && i + 1 === level ? 'text-amber-300' : ''}`}>{i + 1}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {perLevel.map((row) => (
                 <tr key={row.label} className="border-t border-zinc-800/70">
-                  <td className={`px-1 py-1 text-left ${row.className ?? 'text-zinc-400'}`}>{row.label}</td>
+                  <td className={`px-1 py-1 text-left ${row.className ?? 'text-zinc-300'}`}>{row.label}</td>
                   {row.values.map((v, i) => (
                     <td
                       key={i}
-                      className={`px-1 py-1 text-center ${!wm && i + 1 === level ? 'bg-amber-600/15 text-amber-200 font-semibold' : i + 1 > Math.max(cap, level) ? 'text-zinc-600' : 'text-zinc-300'}`}
+                      className={`px-1 py-1 text-center ${!wm && i + 1 === level ? 'bg-amber-600/15 text-amber-200 font-semibold' : i + 1 > Math.max(cap, level) ? 'text-zinc-500' : 'text-zinc-200'}`}
                     >
                       {v}
                     </td>
@@ -171,7 +171,7 @@ export function PowerDetail({ power, discipline, level, cap, nivelPersonaje, onR
       )}
 
       {flags.length > 0 && (
-        <ul className="text-[11px] text-zinc-500 list-disc pl-4 space-y-0.5">
+        <ul className="text-xs text-zinc-400 list-disc pl-4 space-y-0.5">
           {flags.map((f) => <li key={f}>{f}</li>)}
         </ul>
       )}

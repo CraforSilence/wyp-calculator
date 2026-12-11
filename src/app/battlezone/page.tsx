@@ -36,7 +36,7 @@ export default function BattlezonePage() {
         title={t('Battlezones')}
         description={t('Horario fijo de las Battlezones de Ra, pasado a tu hora local.')}
       />
-      {now ? <BzContent now={now} t={t} locale={lang === 'es' ? 'es-AR' : 'en-GB'} /> : <p className="text-sm text-zinc-500">{t('Cargando…')}</p>}
+      {now ? <BzContent now={now} t={t} locale={lang === 'es' ? 'es-AR' : 'en-GB'} /> : <p className="text-base text-zinc-400">{t('Cargando…')}</p>}
     </div>
   );
 }
@@ -72,19 +72,19 @@ function BzContent({ now, t, locale }: { now: Date; t: TFunction; locale: string
                 {current && <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping" />}
                 <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${current ? 'bg-emerald-400' : 'bg-zinc-500'}`} />
               </span>
-              <span className={`text-xs font-semibold uppercase tracking-wide ${current ? 'text-emerald-400' : 'text-zinc-400'}`}>
+              <span className={`text-sm font-semibold uppercase tracking-wide ${current ? 'text-emerald-400' : 'text-zinc-300'}`}>
                 {current ? t('BZ abierta') : t('BZ cerrada')}
               </span>
             </div>
-            <div className="mt-1 text-sm text-zinc-400">
+            <div className="mt-1 text-base text-zinc-300">
               {current
                 ? t('Abierta de {rango}', { rango: range(current) })
                 : t('Próxima: {dia}, {rango}', { dia: weekday.format(next.start), rango: range(next) })}
             </div>
           </div>
           <div className="text-right">
-            <div className="text-xs text-zinc-400">{current ? t('Cierra en') : t('Abre en')}</div>
-            <div className={`text-2xl sm:text-3xl font-bold tabular-nums ${current ? 'text-emerald-300' : 'text-amber-400'}`}>
+            <div className="text-sm text-zinc-300">{current ? t('Cierra en') : t('Abre en')}</div>
+            <div className={`text-2xl sm:text-3xl font-bold tabular-nums ${current ? 'text-emerald-300' : 'text-amber-300'}`}>
               {countdown(t, to.getTime() - now.getTime())}
             </div>
           </div>
@@ -98,7 +98,7 @@ function BzContent({ now, t, locale }: { now: Date; t: TFunction; locale: string
       <Card>
         <SectionHeader title={t('Próximos 7 días')} />
         {/* Mismo margen que la columna de los días (w-28 + gap-x-3) */}
-        <div className="hidden sm:block ml-31 mb-1 relative h-4 text-[10px] text-zinc-500 tabular-nums">
+        <div className="hidden sm:block ml-31 mb-1 relative h-4 text-xs text-zinc-400 tabular-nums">
           {HOUR_TICKS.map((h) => (
             <span
               key={h}
@@ -115,7 +115,7 @@ function BzContent({ now, t, locale }: { now: Date; t: TFunction; locale: string
               key={i}
               className={`flex flex-col sm:flex-row sm:items-center gap-x-3 gap-y-1.5 rounded-md px-2 py-2 -mx-2 ${i === 0 ? 'bg-amber-500/5' : ''}`}
             >
-              <span className={`sm:w-28 shrink-0 text-sm capitalize ${i === 0 ? 'font-semibold text-amber-400' : 'text-zinc-300'}`}>
+              <span className={`sm:w-28 shrink-0 text-base capitalize ${i === 0 ? 'font-semibold text-amber-300' : 'text-zinc-200'}`}>
                 {i === 0 ? t('Hoy') : i === 1 ? t('Mañana') : weekday.format(day)}
               </span>
               <div className="flex-1 min-w-0 space-y-1.5">
@@ -148,10 +148,10 @@ function BzContent({ now, t, locale }: { now: Date; t: TFunction; locale: string
                     const style = on
                       ? 'border-emerald-600/60 bg-emerald-500/15 text-emerald-300'
                       : past
-                        ? 'border-zinc-800 text-zinc-600 line-through'
-                        : 'border-zinc-700 bg-zinc-800/60 text-zinc-200';
+                        ? 'border-zinc-800 text-zinc-500 line-through'
+                        : 'border-zinc-700 bg-zinc-800/60 text-zinc-100';
                     return (
-                      <span key={w.start.getTime()} className={`rounded border px-2 py-0.5 text-xs tabular-nums ${style}`}>
+                      <span key={w.start.getTime()} className={`rounded border px-2 py-0.5 text-sm tabular-nums ${style}`}>
                         {range(w)}
                       </span>
                     );
@@ -161,7 +161,7 @@ function BzContent({ now, t, locale }: { now: Date; t: TFunction; locale: string
             </li>
           ))}
         </ul>
-        <div className="mt-3 pt-3 border-t border-zinc-800/80 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-500">
+        <div className="mt-3 pt-3 border-t border-zinc-800/80 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-zinc-400">
           <span className="flex items-center gap-1.5"><span className="w-3 h-2 rounded-full bg-emerald-500" />{t('Abierta ahora')}</span>
           <span className="flex items-center gap-1.5"><span className="w-3 h-2 rounded-full bg-amber-500/80" />{t('Próximas')}</span>
           <span className="flex items-center gap-1.5"><span className="w-3 h-2 rounded-full bg-zinc-600" />{t('Terminadas')}</span>

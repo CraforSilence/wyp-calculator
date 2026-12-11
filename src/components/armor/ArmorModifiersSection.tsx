@@ -43,18 +43,18 @@ export function ArmorModifiersSection({ title, armorSet, children, className = '
         className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left hover:bg-zinc-800/50 transition-colors rounded-lg"
       >
         <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
-          <span className="text-sm font-semibold text-zinc-200">{title}</span>
-          <span className="text-[12px] uppercase tracking-wider text-zinc-500">{t("Avanzado")}</span>
+          <span className="text-base font-semibold text-zinc-100">{title}</span>
+          <span className="text-sm uppercase tracking-wider text-zinc-400">{t("Avanzado")}</span>
           {active > 0 ? (
-            <span className="rounded-full bg-amber-500/15 border border-amber-600/40 px-2 py-0.5 text-[12px] text-amber-400">
+            <span className="rounded-full bg-amber-500/15 border border-amber-600/40 px-2 py-0.5 text-sm text-amber-300">
               {active} {active === 1 ? t("activo") : t("activos")}
             </span>
           ) : (
-            <span className="text-[12px] text-zinc-600">{t("sin cambios")}</span>
+            <span className="text-sm text-zinc-500">{t("sin cambios")}</span>
           )}
         </span>
         <svg
-          className={`w-4 h-4 shrink-0 text-zinc-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+          className={`w-4 h-4 shrink-0 text-zinc-300 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
           fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
         >
           <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />

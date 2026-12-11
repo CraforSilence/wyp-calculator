@@ -22,8 +22,8 @@ export function CompareTabs() {
             key={tab.href}
             href={tab.href}
             aria-current={active ? 'page' : undefined}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded text-xs font-medium transition-colors ${
-              active ? 'bg-amber-900/30 text-amber-400' : 'text-zinc-400 hover:text-zinc-200'
+            className={`flex items-center gap-1.5 px-3 py-1 rounded text-sm font-medium transition-colors ${
+              active ? 'bg-amber-900/30 text-amber-300' : 'text-zinc-300 hover:text-zinc-100'
             }`}
           >
             <img src={tab.icon} alt="" className="w-3.5 h-3.5" />

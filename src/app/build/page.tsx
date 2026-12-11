@@ -122,20 +122,20 @@ export default function BuildPage() {
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-2 px-3 sm:px-4 py-2 text-sm font-medium transition-colors border-b-2 -mb-px ${
+            className={`flex items-center gap-2 px-3 sm:px-4 py-2 text-base font-medium transition-colors border-b-2 -mb-px ${
               activeTab === tab.id
-                ? 'border-amber-500 text-amber-400'
-                : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                ? 'border-amber-500 text-amber-300'
+                : 'border-transparent text-zinc-300 hover:text-zinc-100'
             }`}
           >
             <span
               aria-hidden
-              className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-[12px] font-semibold ${
+              className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-sm font-semibold ${
                 tabDone[tab.id]
                   ? 'bg-emerald-600 text-white'
                   : activeTab === tab.id
                     ? 'bg-amber-600 text-white'
-                    : 'bg-zinc-800 text-zinc-400'
+                    : 'bg-zinc-800 text-zinc-300'
               }`}
             >
               {tabDone[tab.id] ? '✓' : i + 1}
@@ -197,7 +197,7 @@ export default function BuildPage() {
           checklist={[{ label: t('Armadura'), done: hasArmorData, note: t('opcional, solo para probar un arma enemiga contra tu armadura') }]}
         >
           <p>{t('Elegí un set precargado o completá cada pieza con su PBA y sus factores de protección. Debajo ves tus protecciones totales contra cada tipo de daño.')}</p>
-          <p className="text-zinc-400">{t("Si solo querés ver cuánto daño hacés, podés saltear este paso.")}</p>
+          <p className="text-zinc-300">{t("Si solo querés ver cuánto daño hacés, podés saltear este paso.")}</p>
         </StepIntro>
         <WithSidePanel panel={<ArmorStatusPanel />}>
           <Collapsible title={t("Armadura")} defaultOpen>

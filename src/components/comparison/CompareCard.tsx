@@ -34,8 +34,8 @@ interface CompareCardProps {
 function Row({ label, children, highlight }: { label: React.ReactNode; children: React.ReactNode; highlight?: boolean }) {
   return (
     <div className="flex items-baseline justify-between gap-2 py-0.5">
-      <span className="text-xs text-zinc-500">{label}</span>
-      <span className={`text-sm text-right ${highlight ? 'text-emerald-400 font-semibold' : 'text-zinc-200'}`}>{children}</span>
+      <span className="text-sm text-zinc-400">{label}</span>
+      <span className={`text-base text-right ${highlight ? 'text-emerald-400 font-semibold' : 'text-zinc-100'}`}>{children}</span>
     </div>
   );
 }
@@ -43,7 +43,7 @@ function Row({ label, children, highlight }: { label: React.ReactNode; children:
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
     <div className="pt-2 mt-2 border-t border-zinc-800">
-      <div className="text-[11px] uppercase tracking-wider text-zinc-600 mb-1" title={hint}>{title}</div>
+      <div className="text-xs uppercase tracking-wider text-zinc-500 mb-1" title={hint}>{title}</div>
       {children}
     </div>
   );
@@ -67,24 +67,24 @@ export function CompareCard({ weapon, result, best, rank, dpsDiffPct = 0, onRemo
         <div className="min-w-0 flex items-start gap-2">
           {rank !== undefined && (
             <span
-              className={`shrink-0 mt-0.5 inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${RANK_STYLES[rank - 1] ?? 'bg-zinc-800 text-zinc-400'}`}
+              className={`shrink-0 mt-0.5 inline-flex items-center justify-center w-6 h-6 rounded-full text-sm font-bold ${RANK_STYLES[rank - 1] ?? 'bg-zinc-800 text-zinc-300'}`}
               title={t('Puesto {n} por DPS', { n: rank })}
             >
               {rank}
             </span>
           )}
           <div className="min-w-0">
-          <h3 className="text-sm font-semibold text-zinc-100 leading-snug break-words">{weapon.nombre}</h3>
+          <h3 className="text-base font-semibold text-zinc-100 leading-snug break-words">{weapon.nombre}</h3>
           <div className="flex items-center gap-1.5 flex-wrap mt-1">
             <Badge variant={rarezaToBadgeVariant(weapon.rareza)}>{t(weapon.rareza)}</Badge>
-            <span className="text-xs text-zinc-500"><WeaponIcon subcategoria={weapon.subcategoria} /> {t(weapon.subcategoria)} &middot; {t(weapon.velocidad)}</span>
+            <span className="text-sm text-zinc-400"><WeaponIcon subcategoria={weapon.subcategoria} /> {t(weapon.subcategoria)} &middot; {t(weapon.velocidad)}</span>
           </div>
           </div>
         </div>
         <button
           onClick={onRemove}
           title={t('Quitar de la comparación')}
-          className="shrink-0 w-6 h-6 rounded text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 transition-colors cursor-pointer"
+          className="shrink-0 w-6 h-6 rounded text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors cursor-pointer"
         >
           &times;
         </button>
@@ -96,11 +96,11 @@ export function CompareCard({ weapon, result, best, rank, dpsDiffPct = 0, onRemo
         title={t("Daño por segundo: promedio por golpe × golpes por segundo, con el crítico incluido")}
       >
         <div className="flex items-baseline justify-between">
-          <span className="text-xs text-zinc-500">{t("DPS efectivo")}</span>
-          <span className="text-xl font-bold text-amber-400 tabular-nums">{result.dpsEfectivo}</span>
+          <span className="text-sm text-zinc-400">{t("DPS efectivo")}</span>
+          <span className="text-2xl font-bold text-amber-300 tabular-nums">{result.dpsEfectivo}</span>
         </div>
         {rank !== undefined && (
-          <div className={`text-right text-[12px] ${best.dps ? 'text-amber-500' : 'text-zinc-500'}`}>
+          <div className={`text-right text-sm ${best.dps ? 'text-amber-500' : 'text-zinc-400'}`}>
             {best.dps ? t("🏆 la mejor") : dpsDiffPct === 0 ? t("empata con la mejor") : t('{pct}% vs la mejor', { pct: dpsDiffPct.toFixed(1) })}
           </div>
         )}
@@ -120,9 +120,9 @@ export function CompareCard({ weapon, result, best, rank, dpsDiffPct = 0, onRemo
                 <DamageIcon type={tipo as DamageTypeName} /> {t(label)}
               </span>
             }>
-              <span className="text-zinc-400">
+              <span className="text-zinc-300">
                 {min === max ? min : `${min}-${max}`}
-                {special > 0 && <span className="text-purple-400/80 text-xs" title={t("Daño especial de gemas: solo lo reduce el factor de protección (PF)")}> +{special} {t('esp.')}</span>}
+                {special > 0 && <span className="text-purple-400/80 text-sm" title={t("Daño especial de gemas: solo lo reduce el factor de protección (PF)")}> +{special} {t('esp.')}</span>}
               </span>
             </Row>
           );
@@ -134,18 +134,18 @@ export function CompareCard({ weapon, result, best, rank, dpsDiffPct = 0, onRemo
         {arma !== 0 && <Row label={t("Arma")}>{fmtPct(arma)}</Row>}
         {muescas !== 0 && <Row label={t("Muescas")}>{fmtPct(muescas)}</Row>}
         <Row label={t("Efectiva")} highlight={best.vel}>
-          {result.velEfectiva} s/g <span className="text-zinc-500 text-xs">({result.golpesPorSeg} g/s)</span>
+          {result.velEfectiva} s/g <span className="text-zinc-400 text-sm">({result.golpesPorSeg} g/s)</span>
         </Row>
       </Section>
 
       <Section title={t("Crítico")} hint={t("Chance de pegar crítico y cuánto multiplica el daño")}>
         <Row label={t("Chance")} highlight={best.crit}>
           {result.critTotalPct}%
-          {weapon.critChanceExtra !== 0 && <span className="text-zinc-500 text-xs"> ({fmtPct(weapon.critChanceExtra)})</span>}
+          {weapon.critChanceExtra !== 0 && <span className="text-zinc-400 text-sm"> ({fmtPct(weapon.critChanceExtra)})</span>}
         </Row>
         <Row label={t("Multiplicador")}>
           x{result.critMult}
-          {weapon.critDmgExtra !== 0 && <span className="text-zinc-500 text-xs"> ({fmtPct(weapon.critDmgExtra)})</span>}
+          {weapon.critDmgExtra !== 0 && <span className="text-zinc-400 text-sm"> ({fmtPct(weapon.critDmgExtra)})</span>}
         </Row>
         <Row label={t("Golpe crítico")} highlight={best.critHit}>{critHitAvg(result)}</Row>
       </Section>
@@ -164,8 +164,8 @@ export function CompareCard({ weapon, result, best, rank, dpsDiffPct = 0, onRemo
       )}
 
       <Section title={t("Habilidad")} hint={t("Golpe especial de la categoría del arma (Riposte en lanzas, Impacto Vigoroso en mazas, etc.)")}>
-        <div className={`text-sm ${best.ability ? 'font-semibold' : ''}`}>
-          <WeaponAbility result={result} fallback={<span className="text-zinc-600 text-xs">{t("Sin habilidad propia")}</span>} />
+        <div className={`text-base ${best.ability ? 'font-semibold' : ''}`}>
+          <WeaponAbility result={result} fallback={<span className="text-zinc-500 text-sm">{t("Sin habilidad propia")}</span>} />
         </div>
       </Section>
     </div>

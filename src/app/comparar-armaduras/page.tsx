@@ -224,7 +224,7 @@ export default function CompararArmadurasPage() {
           onChange={(e) => setAttackerId(e.target.value)}
           options={attackerOptions}
         />
-        <p className="text-xs text-zinc-400">
+        <p className="text-sm text-zinc-300">
           {attacker
             ? t('{n} golpes de {arma} (promedio {prom} por golpe) con los stats y la joyería de tu Build. Cada set recibe exactamente los mismos golpes, así que la diferencia es solo la armadura.', { n: NUM_HITS, arma: attacker.weapon.nombre, prom: attacker.calc.danoPromedio })
             : t('Cargá un arma en el Build o elegí una de la lista para ver los golpes contra cada set.')}
@@ -238,14 +238,14 @@ export default function CompararArmadurasPage() {
         const { piece, set, reset } = extraState[slot];
         return (
           <details key={slot} className="group mb-4 rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-3" open>
-            <summary className="cursor-pointer select-none list-none flex items-center gap-2 text-sm font-semibold text-zinc-200">
-              <span className="text-zinc-500 transition-transform group-open:rotate-90">▸</span>
+            <summary className="cursor-pointer select-none list-none flex items-center gap-2 text-base font-semibold text-zinc-100">
+              <span className="text-zinc-400 transition-transform group-open:rotate-90">▸</span>
               {t(EXTRA_TEXTS[slot].title)}
-              <span className="text-xs font-normal text-zinc-500">
+              <span className="text-sm font-normal text-zinc-400">
                 · {t('se usa en: {sets}', { sets: using.map((s) => s.set.nombre).join(', ') })}
               </span>
             </summary>
-            <p className="mt-2 mb-3 text-xs text-zinc-500">{t(EXTRA_TEXTS[slot].help)}</p>
+            <p className="mt-2 mb-3 text-sm text-zinc-400">{t(EXTRA_TEXTS[slot].help)}</p>
             <ExtraPieceEditor slot={slot} piece={piece} onChange={set} onReset={reset} />
           </details>
         );
@@ -259,16 +259,16 @@ export default function CompararArmadurasPage() {
         const strongest = byTotal[0];
         return (
           <div className="mb-4 rounded-lg border border-emerald-700/40 bg-emerald-500/5 px-4 py-3">
-            <p className="text-[12px] uppercase tracking-wider text-emerald-400/80 font-semibold mb-1">{t("Veredicto")}</p>
-            <p className="text-sm text-zinc-200">
-              🛡️ {rich(t, 'Contra {arma}, el que menos daño recibe es {set}', { arma: attacker.weapon.nombre, set: <strong className="text-amber-400">{top.set.nombre}</strong> })}
+            <p className="text-sm uppercase tracking-wider text-emerald-400/80 font-semibold mb-1">{t("Veredicto")}</p>
+            <p className="text-base text-zinc-100">
+              🛡️ {rich(t, 'Contra {arma}, el que menos daño recibe es {set}', { arma: attacker.weapon.nombre, set: <strong className="text-amber-300">{top.set.nombre}</strong> })}
               {lead !== 0
                 ? <> ({top.sim!.totalDamage}). {rich(t, 'Le sigue {set}, que recibe {mas}.', { set: second.set.nombre, mas: <span className="text-red-400">{t('{pct}% más', { pct: lead.toFixed(1) })}</span> })}</>
                 : <> ({t('empata con {set}', { set: second.set.nombre })}).</>}
             </p>
-            <ul className="mt-1.5 space-y-0.5 text-xs text-zinc-400">
+            <ul className="mt-1.5 space-y-0.5 text-sm text-zinc-300">
               {strongest.set.id !== top.set.id
-                ? <li>📊 {rich(t, '{set} tiene más protección total ({prot}), pero contra esta arma le rinde menos: mirá la protección del tipo de daño que pega.', { set: <span className="text-zinc-200">{strongest.set.nombre}</span>, prot: Math.round(strongest.total) })}</li>
+                ? <li>📊 {rich(t, '{set} tiene más protección total ({prot}), pero contra esta arma le rinde menos: mirá la protección del tipo de daño que pega.', { set: <span className="text-zinc-100">{strongest.set.nombre}</span>, prot: Math.round(strongest.total) })}</li>
                 : <li>📊 {t('También es el de más protección total ({prot}).', { prot: Math.round(strongest.total) })}</li>}
               {(isPhysical || isMagical) && (
                 <li>⚔️ {isPhysical ? t('El arma pega solo daño físico: cuenta la protección física y Resistir físico.') : t('El arma pega solo daño mágico: cuenta la protección mágica y Resistir mágico.')}</li>
@@ -282,7 +282,7 @@ export default function CompararArmadurasPage() {
         <div className="lg:relative lg:min-h-[32rem]">
           <div className="lg:absolute lg:inset-0 flex flex-col bg-zinc-900 border border-zinc-800 rounded-lg animate-fade-in-up">
             <div className="px-4 py-3 border-b border-zinc-800">
-              <h3 className="text-sm font-semibold text-zinc-200">{t("Armaduras")} <span className="text-zinc-500 font-normal">({selected.length}/{MAX_COMPARE})</span></h3>
+              <h3 className="text-base font-semibold text-zinc-100">{t("Armaduras")} <span className="text-zinc-400 font-normal">({selected.length}/{MAX_COMPARE})</span></h3>
             </div>
             <div className="p-4 flex-1 min-h-0">
               <ArmorPicker
@@ -320,11 +320,11 @@ export default function CompararArmadurasPage() {
           {emptySlots > 0 && (
             <button
               onClick={() => searchRef.current?.focus()}
-              className="min-h-40 rounded-lg border-2 border-dashed border-zinc-800 hover:border-zinc-700 text-zinc-500 hover:text-zinc-300 transition-colors cursor-pointer flex flex-col items-center justify-center gap-1 text-sm"
+              className="min-h-40 rounded-lg border-2 border-dashed border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer flex flex-col items-center justify-center gap-1 text-base"
             >
               <span className="text-2xl leading-none">+</span>
               <span>{t("Agregar set")}</span>
-              <span className="text-xs text-zinc-600">
+              <span className="text-sm text-zinc-500">
                 {selected.length === 0 ? t("Buscá y elegí en la lista") : (emptySlots === 1 ? t('Queda 1 lugar') : t('Quedan {n} lugares', { n: emptySlots }))}
               </span>
             </button>
@@ -335,7 +335,7 @@ export default function CompararArmadurasPage() {
       {rows.length >= 1 && attacker && (
         <Card
           className="mb-6"
-          title={<span>{t('{n} golpes contra cada set', { n: NUM_HITS })} <span className="text-xs font-normal text-zinc-500">· {t('daño final por golpe, menos es mejor')}</span></span>}
+          title={<span>{t('{n} golpes contra cada set', { n: NUM_HITS })} <span className="text-sm font-normal text-zinc-400">· {t('daño final por golpe, menos es mejor')}</span></span>}
         >
           <ArmorHitsChart
             entries={rows.map((r) => ({ id: r.set.id, nombre: r.set.nombre, color: r.color, sim: r.sim! }))}
@@ -349,7 +349,7 @@ export default function CompararArmadurasPage() {
       )}
 
       {rows.length === 1 && (
-        <div className="text-center py-6 text-zinc-500 text-sm">{t("Agregá al menos un set más para ver el veredicto y el cuadro comparativo.")}</div>
+        <div className="text-center py-6 text-zinc-400 text-base">{t("Agregá al menos un set más para ver el veredicto y el cuadro comparativo.")}</div>
       )}
     </div>
   );

@@ -38,8 +38,8 @@ export function ClassSelector({ selectedClase, selectedSubclase, onSelectClase, 
               }`}
             >
               <ClassIcon clase={clase} className="w-12 h-12 mx-auto mb-1" />
-              <div className="text-sm font-semibold">{clase}</div>
-              <div className="text-xs text-zinc-400">{info.stat}</div>
+              <div className="text-base font-semibold">{clase}</div>
+              <div className="text-sm text-zinc-300">{info.stat}</div>
             </button>
           );
         })}
@@ -50,10 +50,10 @@ export function ClassSelector({ selectedClase, selectedSubclase, onSelectClase, 
           <button
             key={sub}
             onClick={() => onSelectSubclase(sub)}
-            className={`flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded border text-sm font-medium transition-colors cursor-pointer ${
+            className={`flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded border text-base font-medium transition-colors cursor-pointer ${
               selectedSubclase === sub
-                ? 'border-amber-500 bg-amber-600/20 text-amber-400'
-                : 'border-zinc-700 bg-zinc-800 text-zinc-300 hover:border-zinc-600'
+                ? 'border-amber-500 bg-amber-600/20 text-amber-300'
+                : 'border-zinc-700 bg-zinc-800 text-zinc-200 hover:border-zinc-600'
             }`}
           >
             <SubclassIcon subclase={sub} className="w-7 h-7 -my-1" />

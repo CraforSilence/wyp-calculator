@@ -69,7 +69,7 @@ function ClearButton({ onClick, label }: { onClick: () => void; label: string })
   return (
     <button
       onClick={onClick}
-      className="text-xs text-red-400 hover:text-red-300 hover:bg-red-400/10 px-2 py-1 rounded transition-colors"
+      className="text-sm text-red-400 hover:text-red-200 hover:bg-red-400/10 px-2 py-1 rounded transition-colors"
     >
       {label}
     </button>
@@ -87,15 +87,15 @@ function SimStep({ n, title, hint, optional, action }: {
   const t = useT();
   return (
     <div className="flex items-start gap-2.5 pt-2">
-      <span className="shrink-0 mt-0.5 inline-flex items-center justify-center w-5 h-5 rounded-full bg-zinc-800 border border-zinc-700 text-[12px] font-semibold text-zinc-300">
+      <span className="shrink-0 mt-0.5 inline-flex items-center justify-center w-5 h-5 rounded-full bg-zinc-800 border border-zinc-700 text-sm font-semibold text-zinc-200">
         {n}
       </span>
       <div className="min-w-0 flex-1">
-        <h3 className="text-sm font-semibold text-zinc-200">
+        <h3 className="text-base font-semibold text-zinc-100">
           {title}
-          {optional && <span className="ml-1.5 text-xs font-normal text-zinc-500">{t("(opcional)")}</span>}
+          {optional && <span className="ml-1.5 text-sm font-normal text-zinc-400">{t("(opcional)")}</span>}
         </h3>
-        {hint && <p className="text-xs text-zinc-500 mt-0.5">{hint}</p>}
+        {hint && <p className="text-sm text-zinc-400 mt-0.5">{hint}</p>}
       </div>
       {action}
     </div>
@@ -222,7 +222,7 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
   const changeLink = (label: string, step: 'armas' | 'armadura') => onGoTo && (
     <button
       onClick={() => onGoTo(step)}
-      className="shrink-0 text-xs text-amber-400 hover:text-amber-300 hover:underline"
+      className="shrink-0 text-sm text-amber-300 hover:text-amber-300 hover:underline"
     >
       {label}
     </button>
@@ -232,7 +232,7 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
     <div className="space-y-4">
       {/* Selector de modo: cada uno responde una pregunta distinta */}
       <div>
-        <p className="text-xs text-zinc-400 font-medium mb-2">{t("¿Qué querés probar?")}</p>
+        <p className="text-sm text-zinc-300 font-medium mb-2">{t("¿Qué querés probar?")}</p>
         <div className="grid sm:grid-cols-2 gap-2">
           {SIM_TABS.map((tab) => {
             const active = simTab === tab.id;
@@ -247,12 +247,12 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
                     : 'border-zinc-800 bg-zinc-900 hover:border-zinc-600'
                 }`}
               >
-                <div className={`text-sm font-semibold flex items-center gap-2 ${active ? 'text-amber-300' : 'text-zinc-200'}`}>
+                <div className={`text-base font-semibold flex items-center gap-2 ${active ? 'text-amber-300' : 'text-zinc-100'}`}>
                   <span aria-hidden>{tab.icon}</span>
                   {t(tab.question)}
                 </div>
-                <div className="text-xs text-zinc-400 mt-1">
-                  <span className="text-zinc-300">{t(tab.label)}:</span> {t(tab.uses)}
+                <div className="text-sm text-zinc-300 mt-1">
+                  <span className="text-zinc-200">{t(tab.label)}:</span> {t(tab.uses)}
                 </div>
               </button>
             );
@@ -261,25 +261,25 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
       </div>
 
       {/* Resumen de lo que se esta probando */}
-      <div className="flex items-center gap-2 flex-wrap text-sm rounded-lg bg-zinc-900 border border-zinc-800 px-4 py-2.5">
-        <span className="text-zinc-500">{t("Probando:")}</span>
+      <div className="flex items-center gap-2 flex-wrap text-base rounded-lg bg-zinc-900 border border-zinc-800 px-4 py-2.5">
+        <span className="text-zinc-400">{t("Probando:")}</span>
         {activeMode.id === 'ofensiva' ? (
           <>
-            <span className="text-amber-400 font-semibold">{myWeapon.nombre || t('Tu arma (sin cargar)')}</span>
-            <span className="text-zinc-600">({t('vos')} · {t(character.subclase)})</span>
-            <span className="text-zinc-500 mx-1">{t("golpea a")}</span>
+            <span className="text-amber-300 font-semibold">{myWeapon.nombre || t('Tu arma (sin cargar)')}</span>
+            <span className="text-zinc-500">({t('vos')} · {t(character.subclase)})</span>
+            <span className="text-zinc-400 mx-1">{t("golpea a")}</span>
             <span className="text-red-400 font-semibold">{t('{subclase} enemigo', { subclase: t(enemySubclase) })}</span>
-            <span className="text-zinc-600">
+            <span className="text-zinc-500">
               ({enemyArmorPieceCount > 0 ? t('{n} piezas de armadura', { n: enemyArmorPieceCount }) : t("sin armadura")} · CA {ARMOR_CLASSES[enemySubclase]})
             </span>
           </>
         ) : (
           <>
             <span className="text-red-400 font-semibold">{enemyWeapon?.nombre || t('Arma enemiga (sin elegir)')}</span>
-            <span className="text-zinc-600">({t(defEnemySubclase)} · {t(SUBCLASE_MAIN_STAT[defEnemySubclase])} {defEnemyMainStat})</span>
-            <span className="text-zinc-500 mx-1">{t("te golpea a vos")}</span>
+            <span className="text-zinc-500">({t(defEnemySubclase)} · {t(SUBCLASE_MAIN_STAT[defEnemySubclase])} {defEnemyMainStat})</span>
+            <span className="text-zinc-400 mx-1">{t("te golpea a vos")}</span>
             <span className="text-blue-400 font-semibold">{t(character.subclase)}</span>
-            <span className="text-zinc-600">({t('{n} piezas · CA {ca}', { n: myArmorPieceCount, ca: ARMOR_CLASSES[character.subclase] })})</span>
+            <span className="text-zinc-500">({t('{n} piezas · CA {ca}', { n: myArmorPieceCount, ca: ARMOR_CLASSES[character.subclase] })})</span>
           </>
         )}
       </div>
@@ -288,7 +288,7 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
       {simTab === 'ofensiva' && (
         <div className="space-y-3">
           {!hasWeapon && (
-            <div className="flex flex-wrap items-center gap-3 text-sm text-zinc-300 rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-3">
+            <div className="flex flex-wrap items-center gap-3 text-base text-zinc-200 rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-3">
               <span>{t("Para simular tu daño necesitás cargar un arma.")}</span>
               {onGoTo && (
                 <Button size="sm" onClick={() => onGoTo('armas')}>{t("Cargar arma →")}</Button>
@@ -306,26 +306,26 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
               />
               <Card title={<span className="flex items-center gap-1">{myWeapon.nombre || t('Tu Arma')} <HelpPopover text={t('Resumen de tu arma con tu build actual. Los valores incluyen bonuses de joyería y atributos, todavía sin la armadura del enemigo.')} /></span>}>
                 {myWeaponCalc && (
-                  <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 text-center text-sm">
+                  <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 text-center text-base">
                     <div>
-                      <div className="text-xs text-zinc-500" title={t('Rango de daño mín-máx por golpe')}>{t('Daño')}</div>
-                      <div className="font-semibold text-zinc-200">{myWeaponCalc.danoMin}-{myWeaponCalc.danoMax}</div>
+                      <div className="text-sm text-zinc-400" title={t('Rango de daño mín-máx por golpe')}>{t('Daño')}</div>
+                      <div className="font-semibold text-zinc-100">{myWeaponCalc.danoMin}-{myWeaponCalc.danoMax}</div>
                     </div>
                     <div>
-                      <div className="text-xs text-zinc-500" title={t('Daño promedio por golpe')}>{t("Promedio")}</div>
-                      <div className="font-semibold text-zinc-200">{myWeaponCalc.danoPromedio}</div>
+                      <div className="text-sm text-zinc-400" title={t('Daño promedio por golpe')}>{t("Promedio")}</div>
+                      <div className="font-semibold text-zinc-100">{myWeaponCalc.danoPromedio}</div>
                     </div>
                     <div>
-                      <div className="text-xs text-zinc-500" title={t('Daño por segundo. Tiene en cuenta velocidad y críticos.')}>{t("DPS")}</div>
-                      <div className="font-bold text-amber-400">{myWeaponCalc.dpsEfectivo}</div>
+                      <div className="text-sm text-zinc-400" title={t('Daño por segundo. Tiene en cuenta velocidad y críticos.')}>{t("DPS")}</div>
+                      <div className="font-bold text-amber-300">{myWeaponCalc.dpsEfectivo}</div>
                     </div>
                     <div>
-                      <div className="text-xs text-zinc-500" title={t('Probabilidad de golpe crítico')}>{t("Crit")}</div>
-                      <div className="font-semibold text-zinc-200">{myWeaponCalc.critTotalPct}%</div>
+                      <div className="text-sm text-zinc-400" title={t('Probabilidad de golpe crítico')}>{t("Crit")}</div>
+                      <div className="font-semibold text-zinc-100">{myWeaponCalc.critTotalPct}%</div>
                     </div>
                     <div>
-                      <div className="text-xs text-zinc-500" title={t('Tiempo entre ataques en segundos. Menor = más rápido.')}>{t("Vel")}</div>
-                      <div className="font-semibold text-zinc-200">{myWeaponCalc.velEfectiva}s</div>
+                      <div className="text-sm text-zinc-400" title={t('Tiempo entre ataques en segundos. Menor = más rápido.')}>{t("Vel")}</div>
+                      <div className="font-semibold text-zinc-100">{myWeaponCalc.velEfectiva}s</div>
                     </div>
                   </div>
                 )}
@@ -368,12 +368,12 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
 
               <div className="pt-2 flex flex-wrap items-center gap-3">
                 <Button size="lg" onClick={handleSimOffensive}>{t("⚔️ Simular 10 golpes tuyos")}</Button>
-                <span className="text-xs text-zinc-500">{t("Cada vez que simulás, los golpes y los críticos salen al azar.")}</span>
+                <span className="text-sm text-zinc-400">{t("Cada vez que simulás, los golpes y los críticos salen al azar.")}</span>
               </div>
 
               {offResult && (
                 <div className="space-y-2 pt-2">
-                  <h3 className="text-sm font-semibold text-amber-300">
+                  <h3 className="text-base font-semibold text-amber-300">
                     {t('Resultado: daño que le hacés a un {subclase} con tu {arma}', { subclase: t(enemySubclase), arma: myWeapon.nombre || t('arma') })}
                   </h3>
                   <SimResultados result={offResult} weaponStats={myWeaponCalc} />
@@ -388,7 +388,7 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
       {simTab === 'defensiva' && (
         <div className="space-y-3">
           {myArmorPieceCount === 0 && (
-            <div className="flex flex-wrap items-center gap-3 text-sm text-zinc-300 rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-3">
+            <div className="flex flex-wrap items-center gap-3 text-base text-zinc-200 rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-3">
               <span>{t("Para probar un arma enemiga contra vos necesitás cargar tu armadura.")}</span>
               {onGoTo && (
                 <Button size="sm" onClick={() => onGoTo('armadura')}>{t("Cargar armadura →")}</Button>
@@ -405,7 +405,7 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
                 action={changeLink(t('Cambiar armadura'), 'armadura')}
               />
               <Card title={<span className="flex items-center gap-1">{t("Tu Armadura")} <HelpPopover text={t("Tu armadura configurada en el paso Armadura. CA = Clase de Armadura (multiplicador de defensa).")} /></span>}>
-                <div className="text-sm text-zinc-400">
+                <div className="text-base text-zinc-300">
                   {t('{n} piezas configuradas', { n: myArmorPieceCount })} &middot; {t('CA')}: {ARMOR_CLASSES[character.subclase]}
                   {myArmor.bonusArmaduraPct > 0 && <span> &middot; Armadura +{myArmor.bonusArmaduraPct}%</span>}
                   {myArmor.generalResistance.fisico > 0 && <span> &middot; Res.F {myArmor.generalResistance.fisico}%</span>}
@@ -447,8 +447,8 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
                     onChange={(e) => setDefEnemyMainStat(Number(e.target.value))}
                   />
                   <div className="flex flex-col gap-1 justify-end">
-                    <span className="text-xs text-zinc-400 font-medium">{t("CA Enemigo")}</span>
-                    <span className="text-sm text-zinc-200 bg-zinc-800 border border-zinc-700 rounded px-2.5 py-1.5">{ARMOR_CLASSES[defEnemySubclase]}x</span>
+                    <span className="text-sm text-zinc-300 font-medium">{t("CA Enemigo")}</span>
+                    <span className="text-base text-zinc-100 bg-zinc-800 border border-zinc-700 rounded px-2.5 py-1.5">{ARMOR_CLASSES[defEnemySubclase]}x</span>
                   </div>
                 </div>
               </Card>
@@ -460,11 +460,11 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
               />
               <Card title={t("Arma Enemiga")}>
                 <div>
-                  <label className="text-xs text-zinc-400 font-medium block mb-1">{t("Seleccionar arma enemiga")}</label>
+                  <label className="text-sm text-zinc-300 font-medium block mb-1">{t("Seleccionar arma enemiga")}</label>
                   <select
                     value={enemyWeaponId}
                     onChange={(e) => setEnemyWeaponId(e.target.value)}
-                    className={`w-full bg-zinc-800 border rounded px-2.5 py-1.5 text-sm text-zinc-100 focus:outline-none focus:border-amber-500 ${
+                    className={`w-full bg-zinc-800 border rounded px-2.5 py-1.5 text-base text-zinc-100 focus:outline-none focus:border-amber-500 ${
                       enemyWeapon ? 'border-zinc-700' : 'border-amber-500/60'
                     }`}
                   >
@@ -485,26 +485,26 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
                     )}
                   </select>
                   {enemyWeaponCalc && (
-                    <div className="mt-2 grid grid-cols-3 sm:grid-cols-5 gap-3 text-center text-sm">
+                    <div className="mt-2 grid grid-cols-3 sm:grid-cols-5 gap-3 text-center text-base">
                       <div>
-                        <div className="text-xs text-zinc-500">{t('Daño')}</div>
-                        <div className="font-semibold text-zinc-200">{enemyWeaponCalc.danoMin}-{enemyWeaponCalc.danoMax}</div>
+                        <div className="text-sm text-zinc-400">{t('Daño')}</div>
+                        <div className="font-semibold text-zinc-100">{enemyWeaponCalc.danoMin}-{enemyWeaponCalc.danoMax}</div>
                       </div>
                       <div>
-                        <div className="text-xs text-zinc-500">{t("Promedio")}</div>
-                        <div className="font-semibold text-zinc-200">{enemyWeaponCalc.danoPromedio}</div>
+                        <div className="text-sm text-zinc-400">{t("Promedio")}</div>
+                        <div className="font-semibold text-zinc-100">{enemyWeaponCalc.danoPromedio}</div>
                       </div>
                       <div>
-                        <div className="text-xs text-zinc-500">{t("DPS")}</div>
+                        <div className="text-sm text-zinc-400">{t("DPS")}</div>
                         <div className="font-bold text-red-400">{enemyWeaponCalc.dpsEfectivo}</div>
                       </div>
                       <div>
-                        <div className="text-xs text-zinc-500">{t("Crit")}</div>
-                        <div className="font-semibold text-zinc-200">{enemyWeaponCalc.critTotalPct}%</div>
+                        <div className="text-sm text-zinc-400">{t("Crit")}</div>
+                        <div className="font-semibold text-zinc-100">{enemyWeaponCalc.critTotalPct}%</div>
                       </div>
                       <div>
-                        <div className="text-xs text-zinc-500">{t("Vel")}</div>
-                        <div className="font-semibold text-zinc-200">{enemyWeaponCalc.velEfectiva}s</div>
+                        <div className="text-sm text-zinc-400">{t("Vel")}</div>
+                        <div className="font-semibold text-zinc-100">{enemyWeaponCalc.velEfectiva}s</div>
                       </div>
                     </div>
                   )}
@@ -529,7 +529,7 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
                 <Button size="lg" onClick={handleSimDefensive} disabled={!enemyWeapon}>
                   {t("🛡️ Simular 10 golpes del enemigo")}
                 </Button>
-                <span className="text-xs text-zinc-500">
+                <span className="text-sm text-zinc-400">
                   {enemyWeapon
                     ? t('Cada vez que simulás, los golpes y los críticos salen al azar.')
                     : t('Primero elegí con qué arma te ataca (punto 3).')}
@@ -538,7 +538,7 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
 
               {defResult && (
                 <div className="space-y-2 pt-2">
-                  <h3 className="text-sm font-semibold text-red-300">
+                  <h3 className="text-base font-semibold text-red-200">
                     {enemyWeapon ? t('Resultado: daño que recibís de un {subclase} con {arma}', { subclase: t(defEnemySubclase), arma: enemyWeapon.nombre }) : t('Resultado: daño que recibís de un {subclase}', { subclase: t(defEnemySubclase) })}
                   </h3>
                   <SimResultados result={defResult} weaponStats={enemyWeaponCalc} />

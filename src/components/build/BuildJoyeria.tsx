@@ -29,11 +29,11 @@ export function BuildJoyeria() {
   return (
     <div>
       <div className="flex items-center justify-between gap-2 mb-3">
-        <p className="text-xs text-zinc-500">{t('Cada pieza tiene hasta {n} bonus. Los slots vacíos no suman.', { n: JEWELRY_MAX_BONUSES })}</p>
+        <p className="text-sm text-zinc-400">{t('Cada pieza tiene hasta {n} bonus. Los slots vacíos no suman.', { n: JEWELRY_MAX_BONUSES })}</p>
         {hasAnyBonus && (
           <button
             onClick={clearAll}
-            className="text-xs text-red-400 hover:text-red-300 hover:bg-red-400/10 px-2 py-1 rounded transition-colors"
+            className="text-sm text-red-400 hover:text-red-200 hover:bg-red-400/10 px-2 py-1 rounded transition-colors"
             title={t("Borrar los bonus de las 3 piezas")}
           >
             {t('Limpiar joyería')}
@@ -53,7 +53,7 @@ export function BuildJoyeria() {
                   <span className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-zinc-700 bg-zinc-800 p-1"><img src={JEWELRY_ICONS[slot]} alt={t(SLOT_LABELS[slot])} className="w-full h-full object-contain" /></span>
                   <span className="flex flex-col">
                     {t(SLOT_LABELS[slot])}
-                    <span className={`text-[12px] font-normal ${filled ? 'text-amber-400' : 'text-zinc-500'}`}>
+                    <span className={`text-sm font-normal ${filled ? 'text-amber-300' : 'text-zinc-400'}`}>
                       {filled ? `${filled}/${JEWELRY_MAX_BONUSES} bonus` : t("Sin bonus")}
                     </span>
                   </span>
@@ -61,7 +61,7 @@ export function BuildJoyeria() {
                 {filled > 0 && (
                   <button
                     onClick={() => clearPiece(slot)}
-                    className="text-xs font-normal text-red-400 hover:text-red-300 hover:bg-red-400/10 px-2 py-1 rounded transition-colors"
+                    className="text-sm font-normal text-red-400 hover:text-red-200 hover:bg-red-400/10 px-2 py-1 rounded transition-colors"
                     title={t("Borrar los bonus de esta pieza")}
                   >
                     {t("Limpiar")}
@@ -77,7 +77,7 @@ export function BuildJoyeria() {
                       const found = presets.find((it) => it.id === e.target.value);
                       if (found) updatePiece(slot, found.bonuses);
                     }}
-                    className="w-full bg-zinc-800 border border-zinc-700 rounded px-2 py-1.5 text-xs text-zinc-300 focus:outline-none focus:border-amber-500"
+                    className="w-full bg-zinc-800 border border-zinc-700 rounded px-2 py-1.5 text-sm text-zinc-200 focus:outline-none focus:border-amber-500"
                     title={t("Copia los bonus de una joya guardada en /joyeria")}
                   >
                     <option value="" disabled>{t("Precargar desde Mis joyas...")}</option>
@@ -113,12 +113,12 @@ export function BuildJoyeria() {
               if (catEntries.length === 0) return null;
               return (
                 <div key={catName}>
-                  <p className="text-xs text-zinc-500 mb-1">{catName}</p>
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                  <p className="text-sm text-zinc-400 mb-1">{catName}</p>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-base">
                     {catEntries.map((dt) => (
                       <div key={dt}>
-                        <span className="text-zinc-400">{t(JEWELRY_BONUS_LABELS[dt])}:</span>{' '}
-                        <span className="text-amber-400 font-semibold">+{totals[dt]}</span>
+                        <span className="text-zinc-300">{t(JEWELRY_BONUS_LABELS[dt])}:</span>{' '}
+                        <span className="text-amber-300 font-semibold">+{totals[dt]}</span>
                       </div>
                     ))}
                   </div>

@@ -173,19 +173,19 @@ export default function GuerraPage() {
       />
 
       {error && (
-        <div className="mb-4 rounded-lg border border-red-800/60 bg-red-950/30 px-4 py-3 text-sm text-red-300">
+        <div className="mb-4 rounded-lg border border-red-800/60 bg-red-950/30 px-4 py-3 text-base text-red-200">
           {status
             ? t('No se pudo actualizar ({error}). Se muestran los últimos datos.', { error })
             : t('No se pudo leer la página oficial ({error}). Probá de nuevo en un rato.', { error })}
         </div>
       )}
 
-      {!status && !error && <p className="text-sm text-zinc-500">{t('Cargando estado de guerra…')}</p>}
+      {!status && !error && <p className="text-base text-zinc-400">{t('Cargando estado de guerra…')}</p>}
 
       {status && (
         <>
           {invaded.length > 0 && (
-            <div className="mb-4 rounded-lg border border-amber-600/60 bg-amber-500/10 px-4 py-3 text-sm text-amber-300">
+            <div className="mb-4 rounded-lg border border-amber-600/60 bg-amber-500/10 px-4 py-3 text-base text-amber-300">
               {invaded.map((b) => (
                 <p key={b.num}>{t('¡{reino} está invadiendo {victima}! Tiene la {muralla}.', { reino: b.owner, victima: b.location, muralla: b.name })}</p>
               ))}
@@ -201,24 +201,24 @@ export default function GuerraPage() {
               return (
                 <div key={r.realm} className={`rounded-lg border ${st.border} ${st.bg} p-4`}>
                   <div className="flex items-baseline justify-between">
-                    <span className={`text-lg font-bold ${st.text}`}>{r.realm}</span>
-                    <span className="text-sm text-zinc-300">
-                      <span className="text-xl font-bold text-zinc-100 tabular-nums">{held(r.realm)}</span> / 12 {t('fuertes')}
+                    <span className={`text-xl font-bold ${st.text}`}>{r.realm}</span>
+                    <span className="text-base text-zinc-200">
+                      <span className="text-2xl font-bold text-zinc-100 tabular-nums">{held(r.realm)}</span> / 12 {t('fuertes')}
                     </span>
                   </div>
                   <div className="mt-3 flex items-center justify-between gap-2">
-                    <span className="text-xs text-zinc-400">{t('Altar')}</span>
+                    <span className="text-sm text-zinc-300">{t('Altar')}</span>
                     <span className="flex gap-0.5">
                       {r.gems.map((g, i) => (
                         <GemIcon key={i} className="w-6 h-6" origin={g} label={g ? t('Gema de {reino}', { reino: g }) : t('Lugar vacío')} />
                       ))}
                     </span>
                   </div>
-                  <div className="text-xs text-zinc-500 mt-1 text-right">
-                    {t('{n} propias', { n: own })}{foreign > 0 && <> · <span className="text-amber-400">{t('{n} robadas', { n: foreign })}</span></>}
+                  <div className="text-sm text-zinc-400 mt-1 text-right">
+                    {t('{n} propias', { n: own })}{foreign > 0 && <> · <span className="text-amber-300">{t('{n} robadas', { n: foreign })}</span></>}
                   </div>
                   <div className="mt-3 flex items-center justify-between gap-2">
-                    <span className="text-xs text-zinc-400">{t('Reliquias')}</span>
+                    <span className="text-sm text-zinc-300">{t('Reliquias')}</span>
                     <span className="flex gap-1">
                       {r.relics.map((rel) => {
                         const away = rel.location !== rel.name;
@@ -271,24 +271,24 @@ export default function GuerraPage() {
               {worldLog.length > 0 && (
                 <button
                   onClick={() => { const rest = log.filter((e) => e.world !== world); writeJSON(LOG_KEY, rest); setLog(rest); }}
-                  className="text-xs text-zinc-500 hover:text-zinc-300 cursor-pointer"
+                  className="text-sm text-zinc-400 hover:text-zinc-200 cursor-pointer"
                 >
                   {t('Borrar')}
                 </button>
               )}
             </SectionHeader>
             {worldLog.length === 0 ? (
-              <p className="text-sm text-zinc-500">{t('Todavía no hay cambios. Dejá la página abierta y van a ir apareciendo acá.')}</p>
+              <p className="text-base text-zinc-400">{t('Todavía no hay cambios. Dejá la página abierta y van a ir apareciendo acá.')}</p>
             ) : (
               <ul className="divide-y divide-zinc-800/70">
                 {worldLog.map((e, i) => {
                   return (
-                    <li key={i} className="flex items-center gap-2 py-1.5 text-sm">
+                    <li key={i} className="flex items-center gap-2 py-1.5 text-base">
                       {e.kind === 'fort'
                         ? <ShieldIcon owner={e.to} kind={kindOf(e.name)} className="w-6 h-6 shrink-0" />
                         : <GemIcon origin={e.origin} label={t('Gema de {reino}', { reino: e.origin })} className="w-6 h-6 shrink-0" />}
-                      <span className="text-zinc-300 flex-1">{eventText(t, e)}</span>
-                      <span className="text-xs text-zinc-500 shrink-0" title={new Date(e.t).toLocaleString()}>{ago(t, e.t)}</span>
+                      <span className="text-zinc-200 flex-1">{eventText(t, e)}</span>
+                      <span className="text-sm text-zinc-400 shrink-0" title={new Date(e.t).toLocaleString()}>{ago(t, e.t)}</span>
                     </li>
                   );
                 })}
@@ -296,7 +296,7 @@ export default function GuerraPage() {
             )}
           </Card>
 
-          <p className="mt-4 text-xs text-zinc-500">
+          <p className="mt-4 text-sm text-zinc-400">
             {t('Fuente:')}{' '}
             <a href={officialUrl(world, lang)} target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300">
               {t('estado de guerra oficial')}
@@ -315,12 +315,13 @@ function BuildingRow({ b, t }: { b: WarBuilding; t: TFunction }) {
   const st = REALM_STYLE[b.owner];
   return (
     <li className={`flex items-center gap-2 rounded border px-2 py-1.5 ${lost ? `${st.border} ${st.bg}` : 'border-zinc-800'}`}>
-      <span className="w-5 text-xs text-zinc-500 tabular-nums text-right shrink-0">{b.num}</span>
+      <span className="w-5 text-sm text-zinc-400 tabular-nums text-right shrink-0">{b.num}</span>
       <ShieldIcon owner={b.owner} kind={b.kind} className="w-7 h-7 -my-1 shrink-0" />
-      <span className="flex-1 min-w-0 text-sm text-zinc-200 truncate" title={b.name}>
-        {b.name}
+      {/* El dueño va debajo del nombre: en columnas angostas no entran los dos en una línea */}
+      <span className="flex-1 min-w-0">
+        <span className="block truncate text-base text-zinc-100" title={b.name}>{b.name}</span>
+        {lost && <span className="block text-sm font-semibold">{t('en manos de')} <RealmName realm={b.owner} /></span>}
       </span>
-      {lost && <span className="text-xs shrink-0">{t('en manos de')} <RealmName realm={b.owner} /></span>}
     </li>
   );
 }

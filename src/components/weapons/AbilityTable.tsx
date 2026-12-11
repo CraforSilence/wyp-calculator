@@ -60,9 +60,9 @@ export function AbilityTable({ weapon, calc, subclase, compact }: AbilityTablePr
 
   // Cualquier arma de la clase sirve (ver BuildArma); solo se corta si es de otra clase
   if (!CLASE_SUBCLASES[weapon.clase]?.includes(subclase)) {
-    return <p className="text-sm text-zinc-500">{t('Tu {subclase} no puede usar {tipo}: elegí un arma de tu subclase para ver sus habilidades.', { subclase: t(subclase), tipo: t(weapon.subcategoria) })}</p>;
+    return <p className="text-base text-zinc-400">{t('Tu {subclase} no puede usar {tipo}: elegí un arma de tu subclase para ver sus habilidades.', { subclase: t(subclase), tipo: t(weapon.subcategoria) })}</p>;
   }
-  if (all.length === 0) return <p className="text-sm text-zinc-500">{t('Esta arma no tiene poderes de daño para tu subclase.')}</p>;
+  if (all.length === 0) return <p className="text-base text-zinc-400">{t('Esta arma no tiene poderes de daño para tu subclase.')}</p>;
 
   const cols = compact ? 1 : PODER_MAX;
 
@@ -75,9 +75,9 @@ export function AbilityTable({ weapon, calc, subclase, compact }: AbilityTablePr
     const cell = (lvl: number, highlight: boolean) => (
       <td
         key={lvl}
-        className={`px-1.5 py-1.5 text-center tabular-nums whitespace-nowrap ${highlight ? 'bg-amber-600/20 text-amber-200 font-semibold rounded' : 'text-zinc-300'}`}
+        className={`px-1.5 py-1.5 text-center tabular-nums whitespace-nowrap ${highlight ? 'bg-amber-600/20 text-amber-200 font-semibold rounded' : 'text-zinc-200'}`}
       >
-        {lvl === 0 || onlyExtras ? <span className="text-zinc-600">—</span> : range(a.niveles[lvl - 1].min, a.niveles[lvl - 1].max)}
+        {lvl === 0 || onlyExtras ? <span className="text-zinc-500">—</span> : range(a.niveles[lvl - 1].min, a.niveles[lvl - 1].max)}
       </td>
     );
     return (
@@ -89,11 +89,11 @@ export function AbilityTable({ weapon, calc, subclase, compact }: AbilityTablePr
               <div className="text-zinc-100 font-medium">
                 {a.power.nombre[lang]}
                 {a.probada && <span className="ml-1 text-emerald-400" title={t('Fórmula probada en el juego')}>✓</span>}
-                {compact && activePick === 'mine' && mine > 0 && <span className="ml-1 text-[11px] text-amber-400/80">{t('Nv {n}', { n: mine })}</span>}
+                {compact && activePick === 'mine' && mine > 0 && <span className="ml-1 text-xs text-amber-400/80">{t('Nv {n}', { n: mine })}</span>}
               </div>
-              {!compact && <div className="text-[11px] text-zinc-500">{a.discipline.nombre[lang]}</div>}
+              {!compact && <div className="text-xs text-zinc-400">{a.discipline.nombre[lang]}</div>}
               {a.extras.map((e) => (
-                <div key={e.label.es} className="text-[11px] text-zinc-500">
+                <div key={e.label.es} className="text-xs text-zinc-400">
                   + {e.label[lang]}: {extraText(e.values, compact ? (shown || null) : mine || null)}
                 </div>
               ))}
@@ -107,17 +107,17 @@ export function AbilityTable({ weapon, calc, subclase, compact }: AbilityTablePr
 
   const section = (label: string) => (
     <tr>
-      <td colSpan={cols + 1} className="pt-3 pb-1 text-[11px] uppercase tracking-wider text-zinc-500">{label}</td>
+      <td colSpan={cols + 1} className="pt-3 pb-1 text-xs uppercase tracking-wider text-zinc-400">{label}</td>
     </tr>
   );
 
   return (
-    <div className={`space-y-3 ${compact ? 'text-xs' : 'text-sm'}`}>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-zinc-500">
+    <div className={`space-y-3 ${compact ? 'text-sm' : 'text-base'}`}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-zinc-400">
         {levels ? (
           <>
             {!compact && <span>{t('Resaltado: tu nivel en el setup del Entrenador.')}</span>}
-            <label className="inline-flex items-center gap-1.5 cursor-pointer text-zinc-300">
+            <label className="inline-flex items-center gap-1.5 cursor-pointer text-zinc-200">
               <input type="checkbox" className="accent-amber-500" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} />
               {t('Solo los que tengo')}
             </label>
@@ -125,7 +125,7 @@ export function AbilityTable({ weapon, calc, subclase, compact }: AbilityTablePr
         ) : (
           <span>
             {t('Armá tu setup de {subclase} en el', { subclase: t(subclase) })}{' '}
-            <Link href="/entrenador" className="text-amber-400 hover:text-amber-300 hover:underline underline-offset-2">{t('Entrenador')}</Link>{' '}
+            <Link href="/entrenador" className="text-amber-300 hover:text-amber-300 hover:underline underline-offset-2">{t('Entrenador')}</Link>{' '}
             {t('para ver resaltado el nivel de cada poder.')}
           </span>
         )}
@@ -137,7 +137,7 @@ export function AbilityTable({ weapon, calc, subclase, compact }: AbilityTablePr
                 type="button"
                 onClick={() => setPick(p)}
                 aria-pressed={activePick === p}
-                className={`px-2 py-1 cursor-pointer ${activePick === p ? 'bg-amber-600/20 text-amber-400' : 'text-zinc-400 hover:bg-zinc-800'}`}
+                className={`px-2 py-1 cursor-pointer ${activePick === p ? 'bg-amber-600/20 text-amber-300' : 'text-zinc-300 hover:bg-zinc-800'}`}
               >
                 {p === 'mine' ? t('Mi nivel') : t('Nv {n}', { n: p })}
               </button>
@@ -147,12 +147,12 @@ export function AbilityTable({ weapon, calc, subclase, compact }: AbilityTablePr
       </div>
 
       {visible.length === 0 ? (
-        <p className="text-xs text-zinc-500">{t('Tu setup no tiene poderes de daño para esta arma.')}</p>
+        <p className="text-sm text-zinc-400">{t('Tu setup no tiene poderes de daño para esta arma.')}</p>
       ) : (
         <div className="overflow-x-auto -mx-1 px-1">
           <table className="w-full">
             <thead>
-              <tr className="text-[11px] uppercase tracking-wider text-zinc-500">
+              <tr className="text-xs uppercase tracking-wider text-zinc-400">
                 <th className="text-left font-medium pb-1">{t('Poder')}</th>
                 {compact
                   ? <th className="font-medium pb-1 px-1.5 text-center">{activePick === 'mine' ? t('Mi nivel') : t('Nv {n}', { n: activePick })}</th>
@@ -169,7 +169,7 @@ export function AbilityTable({ weapon, calc, subclase, compact }: AbilityTablePr
         </div>
       )}
 
-      <p className="text-[11px] text-zinc-500">
+      <p className="text-xs text-zinc-400">
         {t('Daño antes de la armadura del enemigo, sin crítico.')}{' '}
         <span className="text-emerald-400">✓</span> {t('fórmula probada en el juego; el resto se calcula con los valores de cada poder (daño del arma × % + daño fijo) y es estimado.')}
       </p>

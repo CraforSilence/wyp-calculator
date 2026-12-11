@@ -37,9 +37,9 @@ export function ArmorHitsChart({ entries, onReroll }: ArmorHitsChartProps) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {/* Leyenda: color = set (no depende del orden) */}
-        <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
+        <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm">
           {entries.map((e) => (
-            <li key={e.id} className="flex items-center gap-1.5 text-zinc-300">
+            <li key={e.id} className="flex items-center gap-1.5 text-zinc-200">
               <span className="w-3 h-3 rounded-sm shrink-0" style={{ backgroundColor: e.color }} aria-hidden />
               {e.nombre}
             </li>
@@ -53,9 +53,9 @@ export function ArmorHitsChart({ entries, onReroll }: ArmorHitsChartProps) {
           const crit = entries[0].sim.hits[i].isCrit;
           return (
             <div key={i} role="row" className="flex items-center gap-3 rounded px-1.5 py-1 hover:bg-zinc-800/40 transition-colors">
-              <div role="rowheader" className="w-12 shrink-0 text-xs text-zinc-500 tabular-nums">
+              <div role="rowheader" className="w-12 shrink-0 text-sm text-zinc-400 tabular-nums">
                 #{i + 1}
-                {crit && <span className="block text-[11px] font-semibold text-amber-400" title={t("Golpe crítico")}>💥 {t("crít.")}</span>}
+                {crit && <span className="block text-xs font-semibold text-amber-300" title={t("Golpe crítico")}>💥 {t("crít.")}</span>}
               </div>
               <div className="flex-1 min-w-0 space-y-0.5">
                 {entries.map((e) => {
@@ -76,7 +76,7 @@ export function ArmorHitsChart({ entries, onReroll }: ArmorHitsChartProps) {
                           style={{ width: `${Math.max(1, (hit.finalDamage / maxHit) * 100)}%`, backgroundColor: e.color }}
                         />
                       </div>
-                      <span className="w-10 text-right text-[11px] text-zinc-400 tabular-nums">{hit.finalDamage}</span>
+                      <span className="w-10 text-right text-xs text-zinc-300 tabular-nums">{hit.finalDamage}</span>
                     </div>
                   );
                 })}
@@ -88,8 +88,8 @@ export function ArmorHitsChart({ entries, onReroll }: ArmorHitsChartProps) {
 
       {/* Total de los golpes: menos es mejor */}
       <div className="pt-4 border-t border-zinc-800">
-        <p className="text-xs text-zinc-500 mb-2">
-          {t('Daño total recibido en {n} golpes', { n: hitCount })} · <span className="text-zinc-400">{t('bruto {n}', { n: rawTotal })}</span> · {t("menos es mejor")}
+        <p className="text-sm text-zinc-400 mb-2">
+          {t('Daño total recibido en {n} golpes', { n: hitCount })} · <span className="text-zinc-300">{t('bruto {n}', { n: rawTotal })}</span> · {t("menos es mejor")}
         </p>
         <div className="space-y-2">
           {[...entries].sort((a, b) => a.sim.totalDamage - b.sim.totalDamage).map((e) => {
@@ -97,14 +97,14 @@ export function ArmorHitsChart({ entries, onReroll }: ArmorHitsChartProps) {
             const absorbed = rawTotal > 0 ? (1 - e.sim.totalDamage / rawTotal) * 100 : 0;
             return (
               <div key={e.id}>
-                <div className="flex justify-between gap-2 text-xs mb-1">
-                  <span className="text-zinc-300 truncate flex items-center gap-1.5">
+                <div className="flex justify-between gap-2 text-sm mb-1">
+                  <span className="text-zinc-200 truncate flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: e.color }} aria-hidden />
                     {e.nombre}
                   </span>
                   <span className="shrink-0 tabular-nums">
-                    <span className={best ? 'text-emerald-400 font-semibold' : 'text-zinc-200 font-semibold'}>{e.sim.totalDamage}</span>
-                    <span className="text-zinc-500"> · {t('absorbe {pct}%', { pct: absorbed.toFixed(1) })}</span>
+                    <span className={best ? 'text-emerald-400 font-semibold' : 'text-zinc-100 font-semibold'}>{e.sim.totalDamage}</span>
+                    <span className="text-zinc-400"> · {t('absorbe {pct}%', { pct: absorbed.toFixed(1) })}</span>
                     {best && <span className="text-emerald-400"> · 🏆</span>}
                   </span>
                 </div>

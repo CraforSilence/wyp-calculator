@@ -15,7 +15,7 @@ interface StatsPanelProps {
 }
 
 const REINOS: Reino[] = ['Alsius', 'Ignis', 'Syrtis'];
-const selectClass = 'bg-zinc-800 border border-zinc-700 rounded px-2.5 py-1.5 text-sm text-zinc-100 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/30';
+const selectClass = 'bg-zinc-800 border border-zinc-700 rounded px-2.5 py-1.5 text-base text-zinc-100 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/30';
 
 export function StatsPanel({ character, onUpdate }: StatsPanelProps) {
   const t = useT();
@@ -46,27 +46,27 @@ export function StatsPanel({ character, onUpdate }: StatsPanelProps) {
   return (
     <Card title={t('Atributos del personaje')}>
       <div className="space-y-4">
-        <div className="rounded-md border border-sky-800/50 bg-sky-900/15 px-3 py-2.5 text-sm text-zinc-300">
-          <p className="font-medium text-sky-300">{t('Cómo cargarlos')}</p>
+        <div className="rounded-md border border-sky-800/50 bg-sky-900/15 px-3 py-2.5 text-base text-zinc-200">
+          <p className="font-medium text-sky-200">{t('Cómo cargarlos')}</p>
           <p className="mt-1">
             {t('Copiá los valores de la ventana Atributos del juego, con tu nivel actual, pero')}{' '}
             <strong className="text-zinc-100">{t('sin arma, armadura ni joyería que sumen atributos')}</strong>{' '}
             {t('y sin buffs activos (Coloso, Fuerza de oso, Bendición…).')}
           </p>
-          <p className="mt-1 text-xs text-zinc-400">
+          <p className="mt-1 text-sm text-zinc-300">
             {t('Lo que suman tu arma, tu joyería y tu armadura lo calculamos nosotros con lo que cargues en los pasos siguientes; si lo dejás puesto, se cuenta dos veces.')}
           </p>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <div className="flex flex-col gap-1">
-            <label htmlFor="pj-reino" className="text-xs text-zinc-400 font-medium">{t('Reino')}</label>
+            <label htmlFor="pj-reino" className="text-sm text-zinc-300 font-medium">{t('Reino')}</label>
             <select id="pj-reino" value={reino} onChange={(e) => changeRealm(e.target.value as Reino)} className={selectClass}>
               {REINOS.map((r) => <option key={r} value={r}>{r}</option>)}
             </select>
           </div>
           <div className="flex flex-col gap-1">
-            <label htmlFor="pj-raza" className="text-xs text-zinc-400 font-medium">{t('Raza')}</label>
+            <label htmlFor="pj-raza" className="text-sm text-zinc-300 font-medium">{t('Raza')}</label>
             <select id="pj-raza" value={raza} onChange={(e) => changeRace(e.target.value as Raza, reino)} className={selectClass}>
               {RAZAS_POR_REINO[reino].map((r) => {
                 const ok = !!raceBase(r, character.clase);
@@ -88,7 +88,7 @@ export function StatsPanel({ character, onUpdate }: StatsPanelProps) {
           />
         </div>
 
-        <div className={`flex flex-wrap items-center gap-2 text-xs rounded px-2.5 py-1.5 ${isBase ? 'bg-amber-600/10 text-amber-300' : 'bg-zinc-800/60 text-zinc-400'}`}>
+        <div className={`flex flex-wrap items-center gap-2 text-sm rounded px-2.5 py-1.5 ${isBase ? 'bg-amber-600/10 text-amber-300' : 'bg-zinc-800/60 text-zinc-300'}`}>
           {isBase ? (
             <span>
               {t('Por ahora son los atributos iniciales de {raza} {clase} (nivel 1, sin los {n} puntos libres). Cargá los tuyos para ver tu daño real.', {
@@ -137,18 +137,18 @@ export function StatsPanel({ character, onUpdate }: StatsPanelProps) {
           />
         </div>
 
-        <div className="grid grid-cols-3 gap-3 text-xs text-zinc-400">
+        <div className="grid grid-cols-3 gap-3 text-sm text-zinc-300">
           <div className="bg-zinc-800/50 rounded p-2">
-            <span className="text-zinc-500">{t("Crit Base:")}</span>{' '}
-            <span className="text-zinc-200">{critBase}%</span>
+            <span className="text-zinc-400">{t("Crit Base:")}</span>{' '}
+            <span className="text-zinc-100">{critBase}%</span>
           </div>
           <div className="bg-zinc-800/50 rounded p-2">
-            <span className="text-zinc-500">{t("Mult. Atributo:")}</span>{' '}
-            <span className="text-zinc-200">x{attrMult}</span>
+            <span className="text-zinc-400">{t("Mult. Atributo:")}</span>{' '}
+            <span className="text-zinc-100">x{attrMult}</span>
           </div>
           <div className="bg-zinc-800/50 rounded p-2">
-            <span className="text-zinc-500">{t('Clase de Armadura:')}</span>{' '}
-            <span className="text-zinc-200">{armorClass}</span>
+            <span className="text-zinc-400">{t('Clase de Armadura:')}</span>{' '}
+            <span className="text-zinc-100">{armorClass}</span>
           </div>
         </div>
       </div>

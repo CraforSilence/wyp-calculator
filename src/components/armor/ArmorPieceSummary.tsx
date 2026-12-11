@@ -14,7 +14,7 @@ const SUMMARY_DAMAGE_TYPES = [...PHYSICAL_DAMAGE_TYPES, ...MAGICAL_DAMAGE_TYPES]
 export const QUALITY_STYLES: Record<ProtectionQuality, string> = {
   'Muy Mala': 'text-red-400 bg-red-500/10 border-red-500/30',
   'Mala': 'text-orange-400 bg-orange-500/10 border-orange-500/30',
-  'Normal': 'text-zinc-300 bg-zinc-800 border-zinc-700',
+  'Normal': 'text-zinc-200 bg-zinc-800 border-zinc-700',
   'Buena': 'text-lime-400 bg-lime-500/10 border-lime-500/30',
   'Muy Buena': 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
 };
@@ -29,8 +29,8 @@ export function ArmorPieceSummary({ piece }: { piece: ArmorPiece }) {
     <div className="space-y-3">
       <div className="flex items-baseline gap-1.5">
         <span className="text-2xl font-bold text-zinc-100">{piece.pba}</span>
-        <span className="text-xs text-zinc-500">{t("PBA")}</span>
-        {piece.bcmt > 0 && <span className="text-sm text-amber-400 font-semibold">(+{piece.bcmt})</span>}
+        <span className="text-sm text-zinc-400">{t("PBA")}</span>
+        {piece.bcmt > 0 && <span className="text-base text-amber-300 font-semibold">(+{piece.bcmt})</span>}
       </div>
 
       <div className="grid grid-cols-3 gap-1">
@@ -40,7 +40,7 @@ export function ArmorPieceSummary({ piece }: { piece: ArmorPiece }) {
             <span
               key={dt}
               title={`${t(DAMAGE_TYPE_LABELS[dt])}: ${q}`}
-              className={`flex items-center gap-1 rounded border px-1.5 py-0.5 text-[12px] whitespace-nowrap ${QUALITY_STYLES[q]}`}
+              className={`flex items-center gap-1 rounded border px-1.5 py-0.5 text-sm whitespace-nowrap ${QUALITY_STYLES[q]}`}
             >
               <DamageIcon type={dt} />{q}
             </span>
@@ -48,15 +48,15 @@ export function ArmorPieceSummary({ piece }: { piece: ArmorPiece }) {
         })}
       </div>
 
-      <div className="text-xs">
+      <div className="text-sm">
         {bonuses.length === 0 ? (
-          <span className="text-zinc-600">{t("Sin bonus")}</span>
+          <span className="text-zinc-500">{t("Sin bonus")}</span>
         ) : (
           <div className="flex flex-wrap gap-x-3 gap-y-0.5">
             {bonuses.map((b, i) => (
               <span key={i}>
-                <span className="text-zinc-400"><BonusIcon bonus={b.type} /> {t(ARMOR_BONUS_LABELS[b.type])}</span>{' '}
-                <span className="text-amber-400 font-semibold">+{b.value}</span>
+                <span className="text-zinc-300"><BonusIcon bonus={b.type} /> {t(ARMOR_BONUS_LABELS[b.type])}</span>{' '}
+                <span className="text-amber-300 font-semibold">+{b.value}</span>
               </span>
             ))}
           </div>
@@ -64,7 +64,7 @@ export function ArmorPieceSummary({ piece }: { piece: ArmorPiece }) {
         {upgrades.length > 0 && (
           <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1">
             {upgrades.map((u, i) => (
-              <span key={i} className="text-zinc-400">
+              <span key={i} className="text-zinc-300">
                 Resistir <DamageIcon type={u.type} /> <span className="text-cyan-400 font-semibold">+{u.value}%</span>
               </span>
             ))}

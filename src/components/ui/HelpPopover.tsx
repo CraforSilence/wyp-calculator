@@ -28,13 +28,13 @@ export function HelpPopover({ text }: HelpPopoverProps) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center justify-center w-4 h-4 text-[11px] font-bold rounded-full bg-zinc-700/50 border border-zinc-600 text-zinc-400 hover:text-amber-400 hover:border-amber-500 transition-colors leading-none"
+        className="inline-flex items-center justify-center w-4 h-4 text-xs font-bold rounded-full bg-zinc-700/50 border border-zinc-600 text-zinc-300 hover:text-amber-300 hover:border-amber-500 transition-colors leading-none"
         aria-label={t("Ayuda")}
       >
         ?
       </button>
       {open && (
-        <div className="absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-52 px-3 py-2 text-xs text-zinc-200 bg-zinc-800 border border-zinc-600 rounded-lg shadow-lg">
+        <div className="absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-52 px-3 py-2 text-sm text-zinc-100 bg-zinc-800 border border-zinc-600 rounded-lg shadow-lg">
           <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-px border-4 border-transparent border-t-zinc-600" />
           {text}
         </div>

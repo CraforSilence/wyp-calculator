@@ -56,7 +56,7 @@ export function BuildProtecciones() {
 
   if (pieceCount === 0) {
     return (
-      <p className="text-sm text-zinc-500">
+      <p className="text-base text-zinc-400">
         Configura piezas de armadura en la seccion &quot;Armadura&quot; para ver las protecciones.
       </p>
     );
@@ -67,14 +67,14 @@ export function BuildProtecciones() {
   return (
     <div className="space-y-4">
       {/* Header info */}
-      <div className="flex items-center gap-2 text-sm">
-        <span className="text-zinc-200 font-semibold">{clase}</span>
-        <span className="text-zinc-600">&middot;</span>
-        <span className="text-zinc-400">{t(character.subclase)}</span>
-        <span className="text-zinc-600">&middot;</span>
-        <span className="text-zinc-500">{pieceCount} piezas</span>
-        <span className="text-zinc-600">&middot;</span>
-        <span className="text-zinc-500">CA: {armorClass}</span>
+      <div className="flex items-center gap-2 text-base">
+        <span className="text-zinc-100 font-semibold">{clase}</span>
+        <span className="text-zinc-500">&middot;</span>
+        <span className="text-zinc-300">{t(character.subclase)}</span>
+        <span className="text-zinc-500">&middot;</span>
+        <span className="text-zinc-400">{pieceCount} piezas</span>
+        <span className="text-zinc-500">&middot;</span>
+        <span className="text-zinc-400">CA: {armorClass}</span>
       </div>
 
       {/* Proteccion por tipo de dano. En pantallas grandes ya esta en el panel fijo. */}
@@ -87,9 +87,9 @@ export function BuildProtecciones() {
 
             return (
               <div key={dt}>
-                <div className="flex items-center justify-between text-sm mb-0.5">
-                  <span className="text-zinc-300"><DamageIcon type={dt} /> {t(DAMAGE_TYPE_LABELS[dt])}</span>
-                  <span className={`font-bold ${val > 0 ? (isPhysical ? 'text-orange-400' : 'text-blue-400') : 'text-zinc-600'}`}>
+                <div className="flex items-center justify-between text-base mb-0.5">
+                  <span className="text-zinc-200"><DamageIcon type={dt} /> {t(DAMAGE_TYPE_LABELS[dt])}</span>
+                  <span className={`font-bold ${val > 0 ? (isPhysical ? 'text-orange-400' : 'text-blue-400') : 'text-zinc-500'}`}>
                     {Math.round(val)}
                   </span>
                 </div>
@@ -108,9 +108,9 @@ export function BuildProtecciones() {
       {/* Proteccion por pieza */}
       <Card title={t("Detalle por Pieza")}>
         <div className="overflow-x-auto">
-          <table className="w-full text-xs">
+          <table className="w-full text-sm">
             <thead>
-              <tr className="text-zinc-500 border-b border-zinc-800">
+              <tr className="text-zinc-400 border-b border-zinc-800">
                 <th className="text-left py-1.5 pr-2 font-medium">{t("Pieza")}</th>
                 {ALL_DAMAGE_TYPES.map((dt) => (
                   <th key={dt} className="text-right py-1.5 px-1 font-medium" title={t(DAMAGE_TYPE_LABELS[dt])}><DamageIcon type={dt} title={t(DAMAGE_TYPE_LABELS[dt])} /></th>
@@ -120,7 +120,7 @@ export function BuildProtecciones() {
             <tbody>
               {Object.entries(protection.perPiece).map(([slot, values]) => (
                 <tr key={slot} className="border-b border-zinc-800/50">
-                  <td className="py-1.5 pr-2 text-zinc-300">{ARMOR_SLOT_LABEL_OVERRIDES[clase]?.[slot as ArmorSlot] ?? ARMOR_SLOT_LABELS[slot as ArmorSlot] ?? slot}</td>
+                  <td className="py-1.5 pr-2 text-zinc-200">{ARMOR_SLOT_LABEL_OVERRIDES[clase]?.[slot as ArmorSlot] ?? ARMOR_SLOT_LABELS[slot as ArmorSlot] ?? slot}</td>
                   {ALL_DAMAGE_TYPES.map((dt) => {
                     const v = values[dt] || 0;
                     const isPhysical = PHYSICAL_DAMAGE_TYPES.includes(dt);
@@ -133,7 +133,7 @@ export function BuildProtecciones() {
                 </tr>
               ))}
               <tr className="font-semibold">
-                <td className="py-1.5 pr-2 text-zinc-200">{t("Total")}</td>
+                <td className="py-1.5 pr-2 text-zinc-100">{t("Total")}</td>
                 {ALL_DAMAGE_TYPES.map((dt) => {
                   const v = protection.perType[dt] || 0;
                   const isPhysical = PHYSICAL_DAMAGE_TYPES.includes(dt);
@@ -154,36 +154,36 @@ export function BuildProtecciones() {
         <div className="space-y-3">
           {/* Generales */}
           <div>
-            <p className="text-xs text-zinc-500 mb-1">{t("Generales")}</p>
-            <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+            <p className="text-sm text-zinc-400 mb-1">{t("Generales")}</p>
+            <div className="flex flex-wrap gap-x-5 gap-y-1 text-base">
               {armorSet.bonusArmaduraPct > 0 && (
                 <div>
-                  <span className="text-zinc-400">{t("Armadura %:")}</span>{' '}
-                  <span className="text-amber-400 font-semibold">+{armorSet.bonusArmaduraPct}%</span>
+                  <span className="text-zinc-300">{t("Armadura %:")}</span>{' '}
+                  <span className="text-amber-300 font-semibold">+{armorSet.bonusArmaduraPct}%</span>
                 </div>
               )}
               {armorSet.generalResistance.fisico > 0 && (
                 <div>
-                  <span className="text-zinc-400">{t('Res. Física:')}</span>{' '}
+                  <span className="text-zinc-300">{t('Res. Física:')}</span>{' '}
                   <span className="text-orange-400 font-semibold">{armorSet.generalResistance.fisico}%</span>
                 </div>
               )}
               {armorSet.generalResistance.magico > 0 && (
                 <div>
-                  <span className="text-zinc-400">{t('Res. Mágica:')}</span>{' '}
+                  <span className="text-zinc-300">{t('Res. Mágica:')}</span>{' '}
                   <span className="text-blue-400 font-semibold">{armorSet.generalResistance.magico}%</span>
                 </div>
               )}
               {armorSet.meleeDmgReductionPct > 0 && (
                 <div>
-                  <span className="text-zinc-400">{t("Red. Melee:")}</span>{' '}
-                  <span className="text-amber-400 font-semibold">{armorSet.meleeDmgReductionPct}%</span>
+                  <span className="text-zinc-300">{t("Red. Melee:")}</span>{' '}
+                  <span className="text-amber-300 font-semibold">{armorSet.meleeDmgReductionPct}%</span>
                 </div>
               )}
               {armorSet.rangedDmgReductionPct > 0 && (
                 <div>
-                  <span className="text-zinc-400">{t("Red. Rango:")}</span>{' '}
-                  <span className="text-amber-400 font-semibold">{armorSet.rangedDmgReductionPct}%</span>
+                  <span className="text-zinc-300">{t("Red. Rango:")}</span>{' '}
+                  <span className="text-amber-300 font-semibold">{armorSet.rangedDmgReductionPct}%</span>
                 </div>
               )}
               {armorSet.bonusArmaduraPct === 0
@@ -191,7 +191,7 @@ export function BuildProtecciones() {
                 && armorSet.generalResistance.magico === 0
                 && armorSet.meleeDmgReductionPct === 0
                 && armorSet.rangedDmgReductionPct === 0 && (
-                <span className="text-xs text-zinc-600">{t("Sin modificadores generales configurados")}</span>
+                <span className="text-sm text-zinc-500">{t("Sin modificadores generales configurados")}</span>
               )}
             </div>
           </div>
@@ -199,13 +199,13 @@ export function BuildProtecciones() {
           {/* Resistencia por tipo */}
           {Object.values(armorSet.typeResistance).some((v) => v && v > 0) && (
             <div>
-              <p className="text-xs text-zinc-500 mb-1">{t("Resistencia por Tipo")}</p>
-              <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+              <p className="text-sm text-zinc-400 mb-1">{t("Resistencia por Tipo")}</p>
+              <div className="flex flex-wrap gap-x-5 gap-y-1 text-base">
                 {ALL_DAMAGE_TYPES.filter((dt) => (armorSet.typeResistance[dt] || 0) > 0).map((dt) => {
                   const isPhysical = PHYSICAL_DAMAGE_TYPES.includes(dt);
                   return (
                     <div key={dt}>
-                      <span className="text-zinc-400">{t(DAMAGE_TYPE_LABELS[dt])}:</span>{' '}
+                      <span className="text-zinc-300">{t(DAMAGE_TYPE_LABELS[dt])}:</span>{' '}
                       <span className={`font-semibold ${isPhysical ? 'text-orange-400' : 'text-blue-400'}`}>
                         {armorSet.typeResistance[dt]}%
                       </span>
@@ -219,11 +219,11 @@ export function BuildProtecciones() {
           {/* Barrera magica */}
           {Object.values(armorSet.barrierPoints).some((v) => v && v > 0) && (
             <div>
-              <p className="text-xs text-zinc-500 mb-1">{t('Barrera Mágica')}</p>
-              <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+              <p className="text-sm text-zinc-400 mb-1">{t('Barrera Mágica')}</p>
+              <div className="flex flex-wrap gap-x-5 gap-y-1 text-base">
                 {ALL_DAMAGE_TYPES.filter((dt) => (armorSet.barrierPoints[dt] || 0) > 0).map((dt) => (
                   <div key={dt}>
-                    <span className="text-zinc-400">{t(DAMAGE_TYPE_LABELS[dt])}:</span>{' '}
+                    <span className="text-zinc-300">{t(DAMAGE_TYPE_LABELS[dt])}:</span>{' '}
                     <span className="text-purple-400 font-semibold">{armorSet.barrierPoints[dt]}</span>
                   </div>
                 ))}
@@ -236,11 +236,11 @@ export function BuildProtecciones() {
       {/* Bonus totales de armadura */}
       {hasBonusTotals && (
         <Card title={t("Bonus Totales de Armadura")}>
-          <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+          <div className="flex flex-wrap gap-x-5 gap-y-1 text-base">
             {ARMOR_BONUS_TYPES.filter((dt) => bonusTotals[dt]).map((dt) => (
               <div key={dt}>
-                <span className="text-zinc-400">{t(ARMOR_BONUS_LABELS[dt])}:</span>{' '}
-                <span className="text-amber-400 font-semibold">+{bonusTotals[dt]}</span>
+                <span className="text-zinc-300">{t(ARMOR_BONUS_LABELS[dt])}:</span>{' '}
+                <span className="text-amber-300 font-semibold">+{bonusTotals[dt]}</span>
               </div>
             ))}
           </div>

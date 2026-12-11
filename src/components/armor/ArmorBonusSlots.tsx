@@ -26,7 +26,7 @@ export function ArmorRarezaSelect({ value, onChange, className = '' }: ArmorRare
       value={value}
       onChange={(e) => onChange(e.target.value as ArmorRareza)}
       title={t('Rareza de la pieza: define cuántos bonus puede tener')}
-      className={`bg-zinc-800 border border-zinc-700 rounded px-2 py-1 text-xs text-zinc-100 focus:outline-none focus:border-amber-500 ${className}`}
+      className={`bg-zinc-800 border border-zinc-700 rounded px-2 py-1 text-sm text-zinc-100 focus:outline-none focus:border-amber-500 ${className}`}
     >
       {ARMOR_RAREZAS.map((r) => (
         <option key={r} value={r}>{t(r)}</option>
@@ -61,12 +61,12 @@ export function ArmorBonusSlots({ bonuses, slot, rareza, onChange, lockArtesano 
     return (
       <div className="space-y-1">
         {bonuses.length === 0 ? (
-          <p className="text-xs text-zinc-600">{t("Sin bonus en esta pieza.")}</p>
+          <p className="text-sm text-zinc-500">{t("Sin bonus en esta pieza.")}</p>
         ) : (
           bonuses.map((b, i) => (
-            <div key={i} className="flex items-center justify-between text-xs bg-zinc-800/60 rounded px-2 py-1">
-              <span className="text-zinc-300"><BonusIcon bonus={b.type} /> {t(ARMOR_BONUS_LABELS[b.type])}</span>
-              <span className="text-amber-400 font-semibold">+{b.value}</span>
+            <div key={i} className="flex items-center justify-between text-sm bg-zinc-800/60 rounded px-2 py-1">
+              <span className="text-zinc-200"><BonusIcon bonus={b.type} /> {t(ARMOR_BONUS_LABELS[b.type])}</span>
+              <span className="text-amber-300 font-semibold">+{b.value}</span>
             </div>
           ))
         )}
@@ -76,7 +76,7 @@ export function ArmorBonusSlots({ bonuses, slot, rareza, onChange, lockArtesano 
 
   const max = limit ?? ARTESANO_CATALOG_MAX;
   if (max === 0 && bonuses.length === 0) {
-    return <p className="text-xs text-zinc-600">{rareza}: las piezas no tienen bonus propios.</p>;
+    return <p className="text-sm text-zinc-500">{rareza}: las piezas no tienen bonus propios.</p>;
   }
 
   const options = bonusSelectOptions(

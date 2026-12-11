@@ -42,7 +42,7 @@ export function ArmorCompareCard({
 }: ArmorCompareCardProps) {
   const t = useT();
   const sorted = [...bonuses].sort((a, b) => Number(DEFENSIVE.has(b.type)) - Number(DEFENSIVE.has(a.type)));
-  const num = (on: boolean) => (on ? 'text-emerald-400' : 'text-zinc-200');
+  const num = (on: boolean) => (on ? 'text-emerald-400' : 'text-zinc-100');
 
   return (
     <div className="relative bg-zinc-900 border border-zinc-800 rounded-lg p-4 border-t-4 animate-fade-in-up" style={{ borderTopColor: color }}>
@@ -50,22 +50,22 @@ export function ArmorCompareCard({
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             {rank !== undefined && (
-              <span className={`shrink-0 text-xs font-bold tabular-nums ${rank === 1 ? 'text-amber-400' : 'text-zinc-500'}`}>#{rank}</span>
+              <span className={`shrink-0 text-sm font-bold tabular-nums ${rank === 1 ? 'text-amber-300' : 'text-zinc-400'}`}>#{rank}</span>
             )}
-            <h3 className="text-sm font-semibold text-zinc-100 truncate" title={set.nombre}>{set.nombre}</h3>
+            <h3 className="text-base font-semibold text-zinc-100 truncate" title={set.nombre}>{set.nombre}</h3>
           </div>
-          <p className="text-xs text-zinc-500 mt-0.5">
+          <p className="text-sm text-zinc-400 mt-0.5">
             {t(defender)} &middot; {t('clase de armadura x{n}', { n: armorClass.toFixed(2) })}
           </p>
           {extras.map((slot) => (
-            <p key={slot} className="mt-1 mr-1 inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-800/60 px-1.5 py-0.5 text-[11px] text-zinc-300">
+            <p key={slot} className="mt-1 mr-1 inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-800/60 px-1.5 py-0.5 text-xs text-zinc-200">
               <img src={`/icons/${slot}.svg`} alt="" className="w-3 h-3" /> {t(slot === 'escudo' ? '+ tu escudo' : '+ tu brazalete')}
             </p>
           ))}
         </div>
         <button
           onClick={onRemove}
-          className="shrink-0 w-6 h-6 rounded text-zinc-500 hover:text-red-400 hover:bg-red-400/10 transition-colors cursor-pointer"
+          className="shrink-0 w-6 h-6 rounded text-zinc-400 hover:text-red-400 hover:bg-red-400/10 transition-colors cursor-pointer"
           title={t("Quitar de la comparación")}
           aria-label={t("Quitar de la comparación")}
         >
@@ -75,10 +75,10 @@ export function ArmorCompareCard({
 
       {received !== null && (
         <div className="mt-3 rounded-md bg-zinc-800/50 px-3 py-2">
-          <div className="text-[11px] uppercase tracking-wide text-zinc-500">{t("Daño recibido (10 golpes)")}</div>
+          <div className="text-xs uppercase tracking-wide text-zinc-400">{t("Daño recibido (10 golpes)")}</div>
           <div className="flex items-baseline justify-between gap-2">
-            <span className={`text-xl font-bold tabular-nums ${num(best.received)}`}>{received}</span>
-            <span className={`text-xs ${best.received ? 'text-emerald-400' : 'text-zinc-500'}`}>
+            <span className={`text-2xl font-bold tabular-nums ${num(best.received)}`}>{received}</span>
+            <span className={`text-sm ${best.received ? 'text-emerald-400' : 'text-zinc-400'}`}>
               {best.received ? t("🏆 recibe menos") : receivedDiffPct === 0 ? t("empate") : t('+{pct}% más', { pct: receivedDiffPct.toFixed(1) })}
             </span>
           </div>
@@ -87,26 +87,26 @@ export function ArmorCompareCard({
 
       <div className="mt-3 grid grid-cols-3 gap-2 text-center">
         <div>
-          <div className="text-xs text-zinc-500">{t("Física")}</div>
-          <div className={`text-sm font-semibold tabular-nums ${num(best.fisica)}`}>{Math.round(fisica)}</div>
+          <div className="text-sm text-zinc-400">{t("Física")}</div>
+          <div className={`text-base font-semibold tabular-nums ${num(best.fisica)}`}>{Math.round(fisica)}</div>
         </div>
         <div>
-          <div className="text-xs text-zinc-500">{t("Mágica")}</div>
-          <div className={`text-sm font-semibold tabular-nums ${num(best.magica)}`}>{Math.round(magica)}</div>
+          <div className="text-sm text-zinc-400">{t("Mágica")}</div>
+          <div className={`text-base font-semibold tabular-nums ${num(best.magica)}`}>{Math.round(magica)}</div>
         </div>
         <div>
-          <div className="text-xs text-zinc-500">{t("Total")}</div>
-          <div className={`text-sm font-bold tabular-nums ${best.total ? 'text-emerald-400' : 'text-amber-400'}`}>{Math.round(total)}</div>
+          <div className="text-sm text-zinc-400">{t("Total")}</div>
+          <div className={`text-base font-bold tabular-nums ${best.total ? 'text-emerald-400' : 'text-amber-300'}`}>{Math.round(total)}</div>
         </div>
       </div>
 
       <div className="mt-3 pt-2 border-t border-zinc-800 flex flex-wrap gap-x-3 gap-y-1">
         {sorted.map((b) => (
-          <span key={b.type} className={`text-xs ${DEFENSIVE.has(b.type) ? 'text-zinc-300' : 'text-zinc-500'}`}>
-            <BonusIcon bonus={b.type} /> {t(ARMOR_BONUS_LABELS[b.type])}: <span className="font-medium text-amber-400">+{b.value}</span>
+          <span key={b.type} className={`text-sm ${DEFENSIVE.has(b.type) ? 'text-zinc-200' : 'text-zinc-400'}`}>
+            <BonusIcon bonus={b.type} /> {t(ARMOR_BONUS_LABELS[b.type])}: <span className="font-medium text-amber-300">+{b.value}</span>
           </span>
         ))}
-        {sorted.length === 0 && <span className="text-xs text-zinc-600">{t('Sin bonus')}</span>}
+        {sorted.length === 0 && <span className="text-sm text-zinc-500">{t('Sin bonus')}</span>}
       </div>
     </div>
   );

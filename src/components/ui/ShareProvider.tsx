@@ -33,15 +33,15 @@ function CopyField({ label, hint, value, onCopy, mono }: { label: string; hint: 
   return (
     <div>
       <div className="flex items-baseline justify-between gap-2 mb-1">
-        <span className="text-sm font-medium text-zinc-200">{label}</span>
-        <span className="text-xs text-zinc-500">{hint}</span>
+        <span className="text-base font-medium text-zinc-100">{label}</span>
+        <span className="text-sm text-zinc-400">{hint}</span>
       </div>
       <div className="flex gap-2">
         <input
           readOnly
           value={value}
           onFocus={(e) => e.target.select()}
-          className={`flex-1 min-w-0 bg-zinc-800 border border-zinc-700 rounded px-3 py-1.5 text-xs text-zinc-300 focus:outline-none focus:border-amber-500 ${mono ? 'font-mono' : ''}`}
+          className={`flex-1 min-w-0 bg-zinc-800 border border-zinc-700 rounded px-3 py-1.5 text-sm text-zinc-200 focus:outline-none focus:border-amber-500 ${mono ? 'font-mono' : ''}`}
         />
         <Button size="sm" onClick={onCopy}>{t("Copiar")}</Button>
       </div>
@@ -78,7 +78,7 @@ export function ShareProvider({ children }: { children: React.ReactNode }) {
       <Modal open={shared !== null} onClose={() => setShared(null)} title={t('Compartir {tipo}', { tipo: shared ? t(SHARE_TYPE_LABELS[shared.type]).toLowerCase() : '' })} size="md">
         {shared && (
           <div className="space-y-4">
-            <p className="text-sm text-emerald-400 bg-emerald-900/20 border border-emerald-800/50 rounded px-3 py-2 break-words">
+            <p className="text-base text-emerald-400 bg-emerald-900/20 border border-emerald-800/50 rounded px-3 py-2 break-words">
               {shared.preview}
             </p>
             <CopyField
@@ -94,7 +94,7 @@ export function ShareProvider({ children }: { children: React.ReactNode }) {
               onCopy={() => copy(shared.code, 'Código')}
               mono
             />
-            <p className="text-xs text-zinc-500">
+            <p className="text-sm text-zinc-400">
               {t('La data viaja dentro del link o el código: no se guarda en ningún servidor. Quien lo reciba lo importa y le queda guardado en su navegador.')}
             </p>
           </div>

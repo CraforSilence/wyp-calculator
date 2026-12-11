@@ -145,15 +145,15 @@ export default function ArmasPage() {
       {/* Filters */}
       <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="flex items-center gap-2">
-          <span className="text-xs text-zinc-500">{t("Clase:")}</span>
+          <span className="text-sm text-zinc-400">{t("Clase:")}</span>
           {(['Todas', 'Guerrero', 'Arquero', 'Mago'] as const).map((c) => (
             <button
               key={c}
               onClick={() => { setClaseFilter(c); setSubclaseFilter('Todas'); setSubcatFilter('Todas'); }}
-              className={`px-3 py-1 rounded text-xs border transition-colors cursor-pointer ${
+              className={`px-3 py-1 rounded text-sm border transition-colors cursor-pointer ${
                 claseFilter === c
-                  ? 'bg-amber-900/30 border-amber-700 text-amber-400'
-                  : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-300'
+                  ? 'bg-amber-900/30 border-amber-700 text-amber-300'
+                  : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-zinc-200'
               }`}
             >
               {t(c)}
@@ -162,13 +162,13 @@ export default function ArmasPage() {
         </div>
         {subclaseOptions.length > 0 && (
           <div className="flex items-center gap-2">
-            <span className="text-xs text-zinc-500">{t("Subclase:")}</span>
+            <span className="text-sm text-zinc-400">{t("Subclase:")}</span>
             <button
               onClick={() => { setSubclaseFilter('Todas'); setSubcatFilter('Todas'); }}
-              className={`px-3 py-1 rounded text-xs border transition-colors cursor-pointer ${
+              className={`px-3 py-1 rounded text-sm border transition-colors cursor-pointer ${
                 subclaseFilter === 'Todas'
                   ? 'bg-cyan-900/30 border-cyan-700 text-cyan-400'
-                  : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-300'
+                  : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-zinc-200'
               }`}
             >
               {t("Todas")}
@@ -177,10 +177,10 @@ export default function ArmasPage() {
               <button
                 key={sc}
                 onClick={() => { setSubclaseFilter(sc); setSubcatFilter('Todas'); }}
-                className={`px-3 py-1 rounded text-xs border transition-colors cursor-pointer ${
+                className={`px-3 py-1 rounded text-sm border transition-colors cursor-pointer ${
                   subclaseFilter === sc
                     ? 'bg-cyan-900/30 border-cyan-700 text-cyan-400'
-                    : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-300'
+                    : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-zinc-200'
                 }`}
               >
                 <WeaponIcon subcategoria={sc} /> {t(sc)}
@@ -190,13 +190,13 @@ export default function ArmasPage() {
         )}
         {subcatOptions.length > 1 && (
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs text-zinc-500">{t("Tipo:")}</span>
+            <span className="text-sm text-zinc-400">{t("Tipo:")}</span>
             <button
               onClick={() => setSubcatFilter('Todas')}
-              className={`px-3 py-1 rounded text-xs border transition-colors cursor-pointer ${
+              className={`px-3 py-1 rounded text-sm border transition-colors cursor-pointer ${
                 subcatFilter === 'Todas'
                   ? 'bg-emerald-900/30 border-emerald-700 text-emerald-400'
-                  : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-300'
+                  : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-zinc-200'
               }`}
             >
               {t("Todas")}
@@ -205,10 +205,10 @@ export default function ArmasPage() {
               <button
                 key={sc}
                 onClick={() => setSubcatFilter(sc as Subcategoria)}
-                className={`px-3 py-1 rounded text-xs border transition-colors cursor-pointer ${
+                className={`px-3 py-1 rounded text-sm border transition-colors cursor-pointer ${
                   subcatFilter === sc
                     ? 'bg-emerald-900/30 border-emerald-700 text-emerald-400'
-                    : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-300'
+                    : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-zinc-200'
                 }`}
               >
                 <WeaponIcon subcategoria={sc} /> {t(sc)}
@@ -221,7 +221,7 @@ export default function ArmasPage() {
       {/* Hidden weapons panel */}
       {showHidden && hiddenCount > 0 && (
         <div className="mb-6 bg-zinc-900 border border-zinc-800 rounded-lg p-4">
-          <h3 className="text-sm font-medium text-zinc-400 mb-2">{t("Armas ocultas")}</h3>
+          <h3 className="text-base font-medium text-zinc-300 mb-2">{t("Armas ocultas")}</h3>
           <div className="flex flex-wrap gap-2">
             {hiddenIds.map((id) => {
               const w = DEFAULT_WEAPONS.find((dw) => dw.id === id);
@@ -230,7 +230,7 @@ export default function ArmasPage() {
                 <button
                   key={id}
                   onClick={() => showWeapon(id)}
-                  className="px-3 py-1 rounded text-xs bg-zinc-800 text-zinc-400 border border-zinc-700 hover:border-amber-600 hover:text-amber-400 transition-colors cursor-pointer"
+                  className="px-3 py-1 rounded text-sm bg-zinc-800 text-zinc-300 border border-zinc-700 hover:border-amber-600 hover:text-amber-300 transition-colors cursor-pointer"
                 >
                   {w.nombre} (mostrar)
                 </button>
@@ -255,16 +255,16 @@ export default function ArmasPage() {
         {allCustomResults.length > 0 && (
           <section>
             <div className="flex items-center gap-3 mb-4 border-b border-amber-800/40 pb-2">
-              <h2 className="text-base font-bold text-amber-400">{t("Mis armas")}</h2>
+              <h2 className="text-lg font-bold text-amber-300">{t("Mis armas")}</h2>
               <Badge variant="damage">{allCustomResults.length}</Badge>
             </div>
             <div className="space-y-6">
               {Array.from(groupedCustom.entries()).map(([clase, subMap]) => (
                 <div key={clase}>
-                  <h3 className="text-lg font-bold text-zinc-200 mb-3">{clase}</h3>
+                  <h3 className="text-xl font-bold text-zinc-100 mb-3">{clase}</h3>
                   {Array.from(subMap.entries()).map(([subcat, items]) => (
                     <div key={subcat} className="mb-4">
-                      <h4 className="text-sm font-medium text-zinc-400 mb-2 flex items-center gap-1.5"><WeaponIcon subcategoria={subcat} className="w-5 h-5" /> {t(subcat)} ({items.length})</h4>
+                      <h4 className="text-base font-medium text-zinc-300 mb-2 flex items-center gap-1.5"><WeaponIcon subcategoria={subcat} className="w-5 h-5" /> {t(subcat)} ({items.length})</h4>
                       <div className="grid gap-3 sm:grid-cols-2">
                         {items
                           .sort((a, b) => b.result.dpsEfectivo - a.result.dpsEfectivo)
@@ -289,7 +289,7 @@ export default function ArmasPage() {
             {customShowMore.hasMore && (
               <button
                 onClick={customShowMore.showMore}
-                className="mt-4 w-full py-2 text-sm text-amber-400 hover:text-amber-300 bg-zinc-900 border border-zinc-800 rounded-lg hover:border-amber-800/60 transition-colors cursor-pointer"
+                className="mt-4 w-full py-2 text-base text-amber-300 hover:text-amber-300 bg-zinc-900 border border-zinc-800 rounded-lg hover:border-amber-800/60 transition-colors cursor-pointer"
               >
                 Mostrar mas ({customShowMore.totalCount - customShowMore.visibleCount} restantes)
               </button>
@@ -301,16 +301,16 @@ export default function ArmasPage() {
         {allBaseResults.length > 0 && (
           <section>
             <div className="flex items-center gap-3 mb-4 border-b border-zinc-700/60 pb-2">
-              <h2 className="text-base font-bold text-zinc-400">{t("Armas base")}</h2>
+              <h2 className="text-lg font-bold text-zinc-300">{t("Armas base")}</h2>
               <Badge variant="info">{allBaseResults.length}</Badge>
             </div>
             <div className="space-y-6">
               {Array.from(groupedBase.entries()).map(([clase, subMap]) => (
                 <div key={clase}>
-                  <h3 className="text-lg font-bold text-zinc-200 mb-3">{clase}</h3>
+                  <h3 className="text-xl font-bold text-zinc-100 mb-3">{clase}</h3>
                   {Array.from(subMap.entries()).map(([subcat, items]) => (
                     <div key={subcat} className="mb-4">
-                      <h4 className="text-sm font-medium text-zinc-400 mb-2 flex items-center gap-1.5"><WeaponIcon subcategoria={subcat} className="w-5 h-5" /> {t(subcat)} ({items.length})</h4>
+                      <h4 className="text-base font-medium text-zinc-300 mb-2 flex items-center gap-1.5"><WeaponIcon subcategoria={subcat} className="w-5 h-5" /> {t(subcat)} ({items.length})</h4>
                       <div className="grid gap-3 sm:grid-cols-2">
                         {items
                           .sort((a, b) => b.result.dpsEfectivo - a.result.dpsEfectivo)
@@ -336,7 +336,7 @@ export default function ArmasPage() {
             {baseShowMore.hasMore && (
               <button
                 onClick={baseShowMore.showMore}
-                className="mt-4 w-full py-2 text-sm text-zinc-400 hover:text-zinc-300 bg-zinc-900 border border-zinc-800 rounded-lg hover:border-zinc-700 transition-colors cursor-pointer"
+                className="mt-4 w-full py-2 text-base text-zinc-300 hover:text-zinc-200 bg-zinc-900 border border-zinc-800 rounded-lg hover:border-zinc-700 transition-colors cursor-pointer"
               >
                 Mostrar mas ({baseShowMore.totalCount - baseShowMore.visibleCount} restantes)
               </button>
@@ -345,7 +345,7 @@ export default function ArmasPage() {
         )}
 
         {weapons.length === 0 && (
-          <div className="text-center py-12 text-zinc-500">
+          <div className="text-center py-12 text-zinc-400">
             <p>{t('Todas las armas están ocultas.')}</p>
             <Button className="mt-4" onClick={resetAll}>{t("Mostrar todo")}</Button>
           </div>

@@ -20,7 +20,7 @@ interface SimResultadosProps {
 function DamagePerTypeBars({ perType, maxReference }: { perType: Record<string, number>; maxReference: number }) {
   const t = useT();
   const types = Object.keys(perType).filter((dt) => perType[dt] > 0).sort((a, b) => perType[b] - perType[a]);
-  if (types.length === 0) return <span className="text-xs text-zinc-600">{t('Sin daño')}</span>;
+  if (types.length === 0) return <span className="text-sm text-zinc-500">{t('Sin daño')}</span>;
   return (
     <div className="space-y-1">
       {types.map((type) => {
@@ -29,13 +29,13 @@ function DamagePerTypeBars({ perType, maxReference }: { perType: Record<string, 
         const label = DAMAGE_TYPE_LABELS[type as DamageTypeName] || type;
         return (
           <div key={type} className="flex items-center gap-2">
-            <div className="w-24 text-xs text-zinc-400 flex items-center gap-1 shrink-0">
+            <div className="w-24 text-sm text-zinc-300 flex items-center gap-1 shrink-0">
               <BonusIcon bonus={type} />
               <span>{label}</span>
             </div>
             <div className="flex-1 h-4 bg-zinc-800 rounded-full overflow-hidden relative">
               <div className="absolute h-full bg-amber-600/70 rounded-full" style={{ width: `${pct}%` }} />
-              <div className="absolute inset-0 flex items-center px-2 text-[12px] font-medium text-white">{val}</div>
+              <div className="absolute inset-0 flex items-center px-2 text-sm font-medium text-white">{val}</div>
             </div>
           </div>
         );
@@ -77,26 +77,26 @@ export function SimResultados({ result, weaponStats }: SimResultadosProps) {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 stagger-children">
         <Card className="border-amber-800/40">
           <div className="text-center py-1">
-            <div className="text-xs text-zinc-500 uppercase tracking-wide">{t('Daño Promedio')}<HelpTip text={t('Promedio de daño final por golpe en esta simulación.')} /></div>
-            <div className="text-4xl font-bold text-amber-400 mt-1">{result.averageDamage}</div>
+            <div className="text-sm text-zinc-400 uppercase tracking-wide">{t('Daño Promedio')}<HelpTip text={t('Promedio de daño final por golpe en esta simulación.')} /></div>
+            <div className="text-4xl font-bold text-amber-300 mt-1">{result.averageDamage}</div>
           </div>
         </Card>
         <Card>
           <div className="text-center py-1">
-            <div className="text-xs text-zinc-500 uppercase tracking-wide">{t('Daño Total')}<HelpTip text={t('Suma del daño final de todos los golpes.')} /></div>
-            <div className="text-2xl font-bold text-zinc-200 mt-1">{result.totalDamage}</div>
+            <div className="text-sm text-zinc-400 uppercase tracking-wide">{t('Daño Total')}<HelpTip text={t('Suma del daño final de todos los golpes.')} /></div>
+            <div className="text-2xl font-bold text-zinc-100 mt-1">{result.totalDamage}</div>
           </div>
         </Card>
         <Card className="border-red-900/40">
           <div className="text-center py-1">
-            <div className="text-xs text-zinc-500 uppercase tracking-wide">{t('Críticos')}<HelpTip text={t('Golpes críticos obtenidos del total. Crítico = daño x1.5.')} /></div>
+            <div className="text-sm text-zinc-400 uppercase tracking-wide">{t('Críticos')}<HelpTip text={t('Golpes críticos obtenidos del total. Crítico = daño x1.5.')} /></div>
             <div className="text-2xl font-bold text-red-400 mt-1">{result.critsLanded}/{result.hits.length}</div>
           </div>
         </Card>
         <Card>
           <div className="text-center py-1">
-            <div className="text-xs text-zinc-500 uppercase tracking-wide">{t('Mín / Máx')}<HelpTip text={t('Daño final mínimo y máximo en un solo golpe.')} /></div>
-            <div className="text-lg font-bold text-zinc-200 mt-1">
+            <div className="text-sm text-zinc-400 uppercase tracking-wide">{t('Mín / Máx')}<HelpTip text={t('Daño final mínimo y máximo en un solo golpe.')} /></div>
+            <div className="text-xl font-bold text-zinc-100 mt-1">
               {Math.min(...result.hits.map((h) => h.finalDamage))} / {Math.max(...result.hits.map((h) => h.finalDamage))}
             </div>
           </div>
@@ -105,13 +105,13 @@ export function SimResultados({ result, weaponStats }: SimResultadosProps) {
 
       {/* Hits visual with expandable per-type breakdown */}
       <Card title={<span>{t("Golpes")}<HelpTip text={t('Barra gris = daño bruto. Barra de color = daño final. Rojo = crítico. La línea blanca marca el promedio.')} /></span>}>
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-2 text-xs text-zinc-500">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-2 text-sm text-zinc-400">
           <p>{t('Hacé clic en un golpe para ver el desglose de daño por tipo.')}</p>
           <p className="flex items-center gap-3">
             <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-amber-600" />{t("normal")}</span>
             <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-red-600" />{t("crítico")}</span>
             <span className="flex items-center gap-1"><span className="w-0.5 h-3 bg-white/70" />{t("promedio")}</span>
-            <span className="text-zinc-600" title={t("Las barras empiezan en este valor para que se note la diferencia entre golpes")}>{t('escala desde {n}', { n: scaleFloor })}</span>
+            <span className="text-zinc-500" title={t("Las barras empiezan en este valor para que se note la diferencia entre golpes")}>{t('escala desde {n}', { n: scaleFloor })}</span>
           </p>
         </div>
         <div className="space-y-1">
@@ -128,7 +128,7 @@ export function SimResultados({ result, weaponStats }: SimResultadosProps) {
                   onClick={() => toggleHit(hit.hitNumber)}
                   className="w-full flex items-center gap-3 py-1 hover:bg-zinc-800/40 rounded transition-colors cursor-pointer"
                 >
-                  <div className="w-6 text-xs text-zinc-500 text-right shrink-0">{hit.hitNumber}</div>
+                  <div className="w-6 text-sm text-zinc-400 text-right shrink-0">{hit.hitNumber}</div>
                   <div className="flex-1">
                     <div className="h-6 bg-zinc-800 rounded-full overflow-hidden relative">
                       <div className="absolute h-full bg-zinc-700 rounded-full" style={{ width: `${pct}%` }} />
@@ -137,19 +137,19 @@ export function SimResultados({ result, weaponStats }: SimResultadosProps) {
                         style={{ width: `${barPct(hit.finalDamage)}%` }}
                       />
                       <div className="absolute inset-y-0 w-0.5 bg-white/70" style={{ left: `${avgPct}%` }} aria-hidden />
-                      <div className="absolute inset-0 flex items-center px-2 text-xs font-medium text-white">
+                      <div className="absolute inset-0 flex items-center px-2 text-sm font-medium text-white">
                         {hit.finalDamage}
-                        {hit.isCrit && <span className="ml-1 text-red-300">{t("CRIT")}</span>}
+                        {hit.isCrit && <span className="ml-1 text-red-200">{t("CRIT")}</span>}
                       </div>
                     </div>
                   </div>
-                  <div className="w-20 text-right text-xs shrink-0">
-                    <span className="text-zinc-500">{'raw:'}</span>{' '}
-                    <span className="text-zinc-400">{Math.round(hit.totalRawDamage)}</span>
+                  <div className="w-20 text-right text-sm shrink-0">
+                    <span className="text-zinc-400">{'raw:'}</span>{' '}
+                    <span className="text-zinc-300">{Math.round(hit.totalRawDamage)}</span>
                   </div>
-                  <div className="w-14 text-right text-xs text-zinc-500 shrink-0">-{reducPct}%</div>
+                  <div className="w-14 text-right text-sm text-zinc-400 shrink-0">-{reducPct}%</div>
                   <svg
-                    className={`w-3.5 h-3.5 text-zinc-500 transition-transform duration-150 shrink-0 ${isExpanded ? 'rotate-180' : ''}`}
+                    className={`w-3.5 h-3.5 text-zinc-400 transition-transform duration-150 shrink-0 ${isExpanded ? 'rotate-180' : ''}`}
                     fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
                   >
                     <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
@@ -172,7 +172,7 @@ export function SimResultados({ result, weaponStats }: SimResultadosProps) {
         const avgFinal = result.averageDamage;
         const reductionPct = avgRaw > 0 ? ((avgRaw - avgFinal) / avgRaw * 100).toFixed(1) : '0';
         return (
-          <div className="text-center text-sm text-zinc-500 -mt-2">
+          <div className="text-center text-base text-zinc-400 -mt-2">
             {t('Reducción promedio:')} <span className="text-orange-400 font-semibold">{reductionPct}%</span>
             {' '}({Math.round(avgRaw)} raw &rarr; {avgFinal} final)
           </div>
@@ -213,9 +213,9 @@ export function SimResultados({ result, weaponStats }: SimResultadosProps) {
         return (
           <Card title={<span>{t('Estadísticas del arma')}<HelpTip text={t('Base = stats del arma con tu joyería, sin defensas (Comparar muestra el arma sola, sin joyería). Vs enemigo = daño final de la simulación; el DPS vs enemigo es el DPS efectivo escalado por el % de daño que pasa las defensas.')} /></span>}>
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-base">
                 <thead>
-                  <tr className="border-b border-zinc-800 text-xs text-zinc-500 text-left">
+                  <tr className="border-b border-zinc-800 text-sm text-zinc-400 text-left">
                     <th className="py-2 px-2"></th>
                     <th className="py-2 px-2 text-right">{t('Mín')}</th>
                     <th className="py-2 px-2 text-right">{t('Máx')}</th>
@@ -230,28 +230,28 @@ export function SimResultados({ result, weaponStats }: SimResultadosProps) {
                 </thead>
                 <tbody>
                   <tr className="border-b border-zinc-800/50">
-                    <td className="py-2 px-2 text-zinc-400 whitespace-nowrap">{t("Base")}</td>
-                    <td className="py-2 px-2 text-right text-zinc-300">{weaponStats.danoMin}</td>
-                    <td className="py-2 px-2 text-right text-zinc-300">{weaponStats.danoMax}</td>
-                    <td className="py-2 px-2 text-right text-zinc-300">{weaponStats.danoPromedio}</td>
-                    <td className="py-2 px-2 text-right text-zinc-300">{weaponStats.critTotalPct}%</td>
-                    <td className="py-2 px-2 text-right text-zinc-400">x{weaponStats.critMult}</td>
-                    <td className="py-2 px-2 text-right text-zinc-400">{weaponStats.velEfectiva}</td>
-                    <td className="py-2 px-2 text-right text-zinc-400">{weaponStats.golpesPorSeg}</td>
-                    <td className="py-2 px-2 text-right font-bold text-amber-400">{weaponStats.dpsEfectivo}</td>
+                    <td className="py-2 px-2 text-zinc-300 whitespace-nowrap">{t("Base")}</td>
+                    <td className="py-2 px-2 text-right text-zinc-200">{weaponStats.danoMin}</td>
+                    <td className="py-2 px-2 text-right text-zinc-200">{weaponStats.danoMax}</td>
+                    <td className="py-2 px-2 text-right text-zinc-200">{weaponStats.danoPromedio}</td>
+                    <td className="py-2 px-2 text-right text-zinc-200">{weaponStats.critTotalPct}%</td>
+                    <td className="py-2 px-2 text-right text-zinc-300">x{weaponStats.critMult}</td>
+                    <td className="py-2 px-2 text-right text-zinc-300">{weaponStats.velEfectiva}</td>
+                    <td className="py-2 px-2 text-right text-zinc-300">{weaponStats.golpesPorSeg}</td>
+                    <td className="py-2 px-2 text-right font-bold text-amber-300">{weaponStats.dpsEfectivo}</td>
                     {ability && <td className="py-2 px-2 text-right whitespace-nowrap">{ability}</td>}
                   </tr>
                   <tr className="border-b border-zinc-800/50">
-                    <td className="py-2 px-2 text-zinc-400 whitespace-nowrap">{t("Vs enemigo")}</td>
-                    <td className="py-2 px-2 text-right text-zinc-300">{Math.min(...finals)}</td>
-                    <td className="py-2 px-2 text-right text-zinc-300">{Math.max(...finals)}</td>
-                    <td className="py-2 px-2 text-right text-zinc-300">{result.averageDamage}</td>
-                    <td className="py-2 px-2 text-right text-zinc-300">{critObservedPct}%</td>
-                    <td className="py-2 px-2 text-right text-zinc-400">x{weaponStats.critMult}</td>
-                    <td className="py-2 px-2 text-right text-zinc-400">{weaponStats.velEfectiva}</td>
-                    <td className="py-2 px-2 text-right text-zinc-400">{weaponStats.golpesPorSeg}</td>
+                    <td className="py-2 px-2 text-zinc-300 whitespace-nowrap">{t("Vs enemigo")}</td>
+                    <td className="py-2 px-2 text-right text-zinc-200">{Math.min(...finals)}</td>
+                    <td className="py-2 px-2 text-right text-zinc-200">{Math.max(...finals)}</td>
+                    <td className="py-2 px-2 text-right text-zinc-200">{result.averageDamage}</td>
+                    <td className="py-2 px-2 text-right text-zinc-200">{critObservedPct}%</td>
+                    <td className="py-2 px-2 text-right text-zinc-300">x{weaponStats.critMult}</td>
+                    <td className="py-2 px-2 text-right text-zinc-300">{weaponStats.velEfectiva}</td>
+                    <td className="py-2 px-2 text-right text-zinc-300">{weaponStats.golpesPorSeg}</td>
                     <td className="py-2 px-2 text-right font-bold text-orange-400">~{dpsVsEnemy}</td>
-                    {ability && <td className="py-2 px-2 text-right text-zinc-600">-</td>}
+                    {ability && <td className="py-2 px-2 text-right text-zinc-500">-</td>}
                   </tr>
                 </tbody>
               </table>
@@ -263,9 +263,9 @@ export function SimResultados({ result, weaponStats }: SimResultadosProps) {
       {/* Detail table */}
       <Card title={<span>{t("Detalle")}<HelpTip text={t('Desglose completo de cada golpe: daño bruto, crítico y cada capa de reducción aplicada.')} /></span>}>
         <div className="overflow-x-auto">
-          <table className="w-full text-xs">
+          <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-zinc-800 text-zinc-500 text-left">
+              <tr className="border-b border-zinc-800 text-zinc-400 text-left">
                 <th className="py-1 px-2">#</th>
                 <th className="py-1 px-2 text-right" title={t('Daño bruto antes de defensas (incluye especial)')}>{t('Bruto')}</th>
                 <th className="py-1 px-2 text-center" title={t('Golpe crítico (x1.5 daño)')}>{t("Crit")}</th>
@@ -279,9 +279,9 @@ export function SimResultados({ result, weaponStats }: SimResultadosProps) {
             <tbody>
               {result.hits.map((hit) => (
                 <tr key={hit.hitNumber} className={`border-b border-zinc-800/50 ${hit.isCrit ? 'bg-red-950/20' : ''}`}>
-                  <td className="py-1 px-2 text-zinc-500">{hit.hitNumber}</td>
-                  <td className="py-1 px-2 text-right text-zinc-300">{Math.round(hit.totalRawDamage)}</td>
-                  <td className="py-1 px-2 text-center">{hit.isCrit ? <span className="text-red-400">{t('Sí')}</span> : <span className="text-zinc-600">-</span>}</td>
+                  <td className="py-1 px-2 text-zinc-400">{hit.hitNumber}</td>
+                  <td className="py-1 px-2 text-right text-zinc-200">{Math.round(hit.totalRawDamage)}</td>
+                  <td className="py-1 px-2 text-center">{hit.isCrit ? <span className="text-red-400">{t('Sí')}</span> : <span className="text-zinc-500">-</span>}</td>
                   <td className="py-1 px-2 text-right text-orange-400">
                     {Math.round(Object.values(hit.protectionApplied).reduce((s, v) => s + v, 0))}
                   </td>
@@ -292,9 +292,9 @@ export function SimResultados({ result, weaponStats }: SimResultadosProps) {
                     {hit.barrierReduction > 0 ? hit.barrierReduction : '-'}
                   </td>
                   <td className="py-1 px-2 text-center">
-                    {hit.minimumDamageEnforced ? <span className="text-yellow-400">{t('Sí')}</span> : <span className="text-zinc-600">-</span>}
+                    {hit.minimumDamageEnforced ? <span className="text-yellow-400">{t('Sí')}</span> : <span className="text-zinc-500">-</span>}
                   </td>
-                  <td className="py-1 px-2 text-right font-bold text-amber-400">{hit.finalDamage}</td>
+                  <td className="py-1 px-2 text-right font-bold text-amber-300">{hit.finalDamage}</td>
                 </tr>
               ))}
             </tbody>

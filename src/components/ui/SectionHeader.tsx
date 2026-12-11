@@ -5,7 +5,7 @@ import { HelpPopover } from './HelpPopover';
 export function SectionHeader({ title, help, children }: { title: string; help?: string; children?: ReactNode }) {
   return (
     <div className="flex items-center justify-between mb-2 pb-1 border-b border-zinc-800/80">
-      <span className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-amber-400/90">
+      <span className="flex items-center gap-1 text-sm font-semibold uppercase tracking-wide text-amber-400/90">
         {title}
         {help && <HelpPopover text={help} />}
       </span>

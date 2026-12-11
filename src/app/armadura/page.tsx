@@ -179,15 +179,15 @@ export default function ArmaduraPage() {
       {/* Filters */}
       <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="flex items-center gap-2">
-          <span className="text-xs text-zinc-500">{t("Clase:")}</span>
+          <span className="text-sm text-zinc-400">{t("Clase:")}</span>
           {(['Todas', 'Guerrero', 'Arquero', 'Mago'] as const).map((c) => (
             <button
               key={c}
               onClick={() => { setClaseFilter(c); setSubclaseFilter('Todas'); }}
-              className={`px-3 py-1 rounded text-xs border transition-colors cursor-pointer ${
+              className={`px-3 py-1 rounded text-sm border transition-colors cursor-pointer ${
                 claseFilter === c
-                  ? 'bg-amber-900/30 border-amber-700 text-amber-400'
-                  : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-300'
+                  ? 'bg-amber-900/30 border-amber-700 text-amber-300'
+                  : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-zinc-200'
               }`}
             >
               {t(c)}
@@ -196,13 +196,13 @@ export default function ArmaduraPage() {
         </div>
         {subclaseOptions.length > 0 && (
           <div className="flex items-center gap-2">
-            <span className="text-xs text-zinc-500">{t("Subclase:")}</span>
+            <span className="text-sm text-zinc-400">{t("Subclase:")}</span>
             <button
               onClick={() => setSubclaseFilter('Todas')}
-              className={`px-3 py-1 rounded text-xs border transition-colors cursor-pointer ${
+              className={`px-3 py-1 rounded text-sm border transition-colors cursor-pointer ${
                 subclaseFilter === 'Todas'
                   ? 'bg-cyan-900/30 border-cyan-700 text-cyan-400'
-                  : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-300'
+                  : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-zinc-200'
               }`}
             >
               {t("Todas")}
@@ -211,10 +211,10 @@ export default function ArmaduraPage() {
               <button
                 key={sc}
                 onClick={() => setSubclaseFilter(sc)}
-                className={`px-3 py-1 rounded text-xs border transition-colors cursor-pointer ${
+                className={`px-3 py-1 rounded text-sm border transition-colors cursor-pointer ${
                   subclaseFilter === sc
                     ? 'bg-cyan-900/30 border-cyan-700 text-cyan-400'
-                    : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-300'
+                    : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-zinc-200'
                 }`}
               >
                 {sc}
@@ -228,8 +228,8 @@ export default function ArmaduraPage() {
               key={v}
               onClick={() => changeView(v)}
               aria-pressed={view === v}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-xs transition-colors cursor-pointer ${
-                view === v ? 'bg-amber-900/30 text-amber-400' : 'text-zinc-400 hover:text-zinc-200'
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-sm transition-colors cursor-pointer ${
+                view === v ? 'bg-amber-900/30 text-amber-300' : 'text-zinc-300 hover:text-zinc-100'
               }`}
             >
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
@@ -246,7 +246,7 @@ export default function ArmaduraPage() {
       {/* Hidden sets panel */}
       {showHidden && hiddenCount > 0 && (
         <div className="mb-6 bg-zinc-900 border border-zinc-800 rounded-lg p-4">
-          <h3 className="text-sm font-medium text-zinc-400 mb-2">{t("Sets ocultos")}</h3>
+          <h3 className="text-base font-medium text-zinc-300 mb-2">{t("Sets ocultos")}</h3>
           <div className="flex flex-wrap gap-2">
             {hiddenIds.map((id) => {
               const s = CATALOG_ARMOR_SETS.find((cs) => cs.id === id);
@@ -255,7 +255,7 @@ export default function ArmaduraPage() {
                 <button
                   key={id}
                   onClick={() => showSet(id)}
-                  className="px-3 py-1 rounded text-xs bg-zinc-800 text-zinc-400 border border-zinc-700 hover:border-amber-600 hover:text-amber-400 transition-colors cursor-pointer"
+                  className="px-3 py-1 rounded text-sm bg-zinc-800 text-zinc-300 border border-zinc-700 hover:border-amber-600 hover:text-amber-300 transition-colors cursor-pointer"
                 >
                   {s.nombre} (mostrar)
                 </button>
@@ -269,7 +269,7 @@ export default function ArmaduraPage() {
       {selectedSets.length >= 2 && (
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-4 border-b border-cyan-800/40 pb-2">
-            <h2 className="text-base font-bold text-cyan-400">{t('Comparación')}</h2>
+            <h2 className="text-lg font-bold text-cyan-400">{t('Comparación')}</h2>
             <Badge variant="info">{selectedSets.length} sets</Badge>
           </div>
           <ArmorComparison sets={selectedSets} armorClass={armorClass} />
@@ -277,7 +277,7 @@ export default function ArmaduraPage() {
       )}
 
       {selectedSets.length === 1 && (
-        <div className="mb-6 text-center py-3 text-zinc-500 text-sm bg-zinc-900 border border-zinc-800 rounded-lg">
+        <div className="mb-6 text-center py-3 text-zinc-400 text-base bg-zinc-900 border border-zinc-800 rounded-lg">
           {t('Seleccioná al menos un set más para comparar.')}
         </div>
       )}
@@ -287,7 +287,7 @@ export default function ArmaduraPage() {
         {allCustomSets.length > 0 && (
           <section>
             <div className="flex items-center gap-3 mb-4 border-b border-amber-800/40 pb-2">
-              <h2 className="text-base font-bold text-amber-400">{t("Mis sets")}</h2>
+              <h2 className="text-lg font-bold text-amber-300">{t("Mis sets")}</h2>
               <Badge variant="damage">{customCount}</Badge>
             </div>
             <div className={listWrap}>
@@ -306,7 +306,7 @@ export default function ArmaduraPage() {
             {customShowMore.hasMore && (
               <button
                 onClick={customShowMore.showMore}
-                className="mt-4 w-full py-2 text-sm text-amber-400 hover:text-amber-300 bg-zinc-900 border border-zinc-800 rounded-lg hover:border-amber-800/60 transition-colors cursor-pointer"
+                className="mt-4 w-full py-2 text-base text-amber-300 hover:text-amber-300 bg-zinc-900 border border-zinc-800 rounded-lg hover:border-amber-800/60 transition-colors cursor-pointer"
               >
                 Mostrar mas ({customShowMore.totalCount - customShowMore.visibleCount} restantes)
               </button>
@@ -318,7 +318,7 @@ export default function ArmaduraPage() {
         {allBaseSets.length > 0 && (
           <section>
             <div className="flex items-center gap-3 mb-4 border-b border-zinc-700/60 pb-2">
-              <h2 className="text-base font-bold text-zinc-400">{t("Sets base")}</h2>
+              <h2 className="text-lg font-bold text-zinc-300">{t("Sets base")}</h2>
               <Badge variant="info">{baseCount}</Badge>
             </div>
             <div className={listWrap}>
@@ -339,7 +339,7 @@ export default function ArmaduraPage() {
             {baseShowMore.hasMore && (
               <button
                 onClick={baseShowMore.showMore}
-                className="mt-4 w-full py-2 text-sm text-zinc-400 hover:text-zinc-300 bg-zinc-900 border border-zinc-800 rounded-lg hover:border-zinc-700 transition-colors cursor-pointer"
+                className="mt-4 w-full py-2 text-base text-zinc-300 hover:text-zinc-200 bg-zinc-900 border border-zinc-800 rounded-lg hover:border-zinc-700 transition-colors cursor-pointer"
               >
                 Mostrar mas ({baseShowMore.totalCount - baseShowMore.visibleCount} restantes)
               </button>
@@ -348,7 +348,7 @@ export default function ArmaduraPage() {
         )}
 
         {sets.length === 0 && (
-          <div className="text-center py-12 text-zinc-500">
+          <div className="text-center py-12 text-zinc-400">
             <p>{t('Todos los sets están ocultos.')}</p>
             <Button className="mt-4" onClick={resetAll}>{t("Mostrar todo")}</Button>
           </div>

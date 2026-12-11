@@ -42,10 +42,10 @@ export function PowerTile({ power, level, cap, warmaster, selected, onRaise, onL
 
   const spec = POWER_ICONS[power.id];
   const state = locked
-    ? 'border-zinc-800 bg-zinc-900 text-zinc-600'
+    ? 'border-zinc-800 bg-zinc-900 text-zinc-500'
     : active
       ? 'border-amber-500 bg-amber-600/15 text-amber-300'
-      : 'border-zinc-700 bg-zinc-800 text-zinc-300 hover:border-zinc-500';
+      : 'border-zinc-700 bg-zinc-800 text-zinc-200 hover:border-zinc-500';
 
   return (
     <div className="flex flex-col items-center gap-1 min-w-0">
@@ -56,13 +56,13 @@ export function PowerTile({ power, level, cap, warmaster, selected, onRaise, onL
         onMouseEnter={onFocus}
         onFocus={onFocus}
         aria-label={`${name}: ${warmaster ? t(active ? 'Habilitado' : 'Bloqueado') : `${level}/${PODER_MAX}`}`}
-        className={`relative w-full aspect-square max-w-14 rounded-md border-2 overflow-hidden flex items-center justify-center font-bold text-sm transition-colors cursor-pointer select-none ${state} ${locked && !spec ? 'opacity-60' : ''} ${selected ? 'ring-2 ring-amber-300 ring-offset-1 ring-offset-zinc-900' : ''}`}
+        className={`relative w-full aspect-square max-w-14 rounded-md border-2 overflow-hidden flex items-center justify-center font-bold text-base transition-colors cursor-pointer select-none ${state} ${locked && !spec ? 'opacity-60' : ''} ${selected ? 'ring-2 ring-amber-300 ring-offset-1 ring-offset-zinc-900' : ''}`}
       >
         {spec ? (
           <PowerIcon spec={spec} className={`absolute inset-0 w-full h-full ${locked ? 'grayscale opacity-40' : !active ? 'saturate-50 opacity-75' : ''}`} />
         ) : initials(name)}
         {badge && (
-          <span className={`absolute top-0 left-0 w-3.5 h-3.5 rounded-br-sm text-[9px] leading-[14px] text-center font-bold ${badge.className}`} aria-hidden>
+          <span className={`absolute top-0 left-0 w-3.5 h-3.5 rounded-br-sm text-[11px] leading-[14px] text-center font-bold ${badge.className}`} aria-hidden>
             {badge.letter}
           </span>
         )}
@@ -79,7 +79,7 @@ export function PowerTile({ power, level, cap, warmaster, selected, onRaise, onL
           ))}
         </span>
       )}
-      <span title={name} className={`text-xs leading-tight tracking-tight text-center line-clamp-3 -mx-1 w-[calc(100%+0.5rem)] [overflow-wrap:anywhere] ${active ? 'text-zinc-100 font-medium' : 'text-zinc-400'}`}>{name}</span>
+      <span title={name} className={`text-sm leading-tight tracking-tight text-center line-clamp-3 -mx-1 w-[calc(100%+0.5rem)] [overflow-wrap:anywhere] ${active ? 'text-zinc-100 font-medium' : 'text-zinc-300'}`}>{name}</span>
     </div>
   );
 }

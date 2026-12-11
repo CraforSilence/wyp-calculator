@@ -94,7 +94,7 @@ export function SlotEditor<T extends SlotRow>({
         return (
           <div key={i} className="flex gap-2 items-end">
             <span
-              className={`shrink-0 w-5 pb-1.5 text-xs text-right ${invalid ? 'text-red-400' : 'text-zinc-500'}`}
+              className={`shrink-0 w-5 pb-1.5 text-sm text-right ${invalid ? 'text-red-400' : 'text-zinc-400'}`}
               title={extra ? t('Excede el límite de esta rareza') : invalid ? t("Esta rareza no admite este tipo") : undefined}
             >
               {i + 1}
@@ -111,7 +111,7 @@ export function SlotEditor<T extends SlotRow>({
                 // Se muestra el tipo no permitido para que se vea que hay que cambiarlo.
                 ...(isAllowed(row.tipo) ? [] : [{ value: row.tipo, label: `${t(row.tipo)} (${t('no permitido')})` }]),
               ]}
-              className={`w-full ${row.tipo ? '' : 'text-zinc-500'} ${invalid ? 'border-red-500/70' : ''}`}
+              className={`w-full ${row.tipo ? '' : 'text-zinc-400'} ${invalid ? 'border-red-500/70' : ''}`}
             />
             </div>
             <Input
@@ -137,19 +137,19 @@ export function SlotEditor<T extends SlotRow>({
         <button
           type="button"
           onClick={() => setAdding(true)}
-          className="w-full rounded border border-dashed border-zinc-700 hover:border-amber-600/60 hover:bg-amber-400/5 py-2 text-xs text-amber-400 hover:text-amber-300 transition-colors"
+          className="w-full rounded border border-dashed border-zinc-700 hover:border-amber-600/60 hover:bg-amber-400/5 py-2 text-sm text-amber-300 hover:text-amber-300 transition-colors"
         >
           + {t('Agregar {cosa}', { cosa: t(noun.one) })}
-          <span className="ml-1 text-zinc-500">({freeCount} {freeCount === 1 ? t("libre") : t("libres")})</span>
+          <span className="ml-1 text-zinc-400">({freeCount} {freeCount === 1 ? t("libre") : t("libres")})</span>
         </button>
       )}
       {overflow > 0 && (
-        <p className="text-xs text-red-400">
+        <p className="text-sm text-red-400">
           {t('{limite} permite {max} {cosas}. Sacá {sobran} (en rojo).', { limite: limitLabel, max, cosas: t(max === 1 ? noun.one : noun.many), sobran: overflow })}
         </p>
       )}
       {disallowed > 0 && (
-        <p className="text-xs text-red-400">
+        <p className="text-sm text-red-400">
           {t('{limite} solo admite: {opciones}. Cambiá o sacá lo marcado en rojo.', { limite: limitLabel, opciones: options.map((o) => t(o.label.replace(/^[^\p{L}]*/u, ''))).join(', ') })}
         </p>
       )}

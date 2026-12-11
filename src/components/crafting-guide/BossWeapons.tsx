@@ -10,7 +10,7 @@ import { DRAGON_BOSSES } from '@/data/dragon-weapons';
 import { REALM_BOSSES } from '@/data/realm-boss-weapons';
 import { formatHms } from '@/data/upgrades';
 import { DamageIcon } from '@/components/icons/StatIcons';
-import { LabelWithIcon } from './labelIcon';
+import { LabelWithIcon } from '@/components/ui/LabelWithIcon';
 import { ItemIcon } from './ItemIcon';
 
 const num = (n: number) => n.toLocaleString('es-AR');

@@ -24,7 +24,7 @@ export function ShareButton({ code, className = '' }: ShareButtonProps) {
   return (
     <button
       onClick={handleCopy}
-      className={`p-1 text-zinc-500 hover:text-emerald-400 transition-colors cursor-pointer ${className}`}
+      className={`p-1 text-zinc-400 hover:text-emerald-400 transition-colors cursor-pointer ${className}`}
       title={t("Compartir")}
     >
       <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

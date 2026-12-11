@@ -94,7 +94,7 @@ export function Navbar() {
   }, [openGroup]);
 
   const linkClass = (active: boolean) =>
-    active ? 'bg-amber-600/20 text-amber-400' : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800';
+    active ? 'bg-amber-600/20 text-amber-300' : 'text-zinc-300 hover:text-zinc-100 hover:bg-zinc-800';
 
   return (
     <nav id="main-nav" className="bg-zinc-950 border-b border-zinc-800 sticky top-0 z-50">
@@ -104,7 +104,7 @@ export function Navbar() {
             <img src="/logo/wypforge-mark.png" alt="" width={192} height={106} className="h-8 w-auto" />
             <span className="flex flex-col items-start gap-1">
               <img src="/logo/wypforge-name-dark.png" alt="WYP Forge" width={593} height={130} className="h-5 w-auto" />
-              <span className="font-logo text-[9px] leading-none uppercase tracking-[0.12em] text-zinc-400">Weapons and Protections</span>
+              <span className="font-logo text-[11px] leading-none uppercase tracking-[0.12em] text-zinc-300">Weapons and Protections</span>
             </span>
           </Link>
 
@@ -118,7 +118,7 @@ export function Navbar() {
                   <Link
                     key={group.label}
                     href={item.href}
-                    className={`px-3 py-1.5 rounded text-sm font-medium transition-colors ${linkClass(groupActive)}`}
+                    className={`px-3 py-1.5 rounded text-base font-medium transition-colors ${linkClass(groupActive)}`}
                   >
                     {t(group.label)}
                   </Link>
@@ -136,7 +136,7 @@ export function Navbar() {
                     onClick={() => setOpenGroup(open ? null : group.label)}
                     aria-haspopup="menu"
                     aria-expanded={open}
-                    className={`inline-flex items-center gap-1 px-3 py-1.5 rounded text-sm font-medium transition-colors cursor-pointer ${linkClass(groupActive)}`}
+                    className={`inline-flex items-center gap-1 px-3 py-1.5 rounded text-base font-medium transition-colors cursor-pointer ${linkClass(groupActive)}`}
                   >
                     {t(group.label)}
                     <svg className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
@@ -150,7 +150,7 @@ export function Navbar() {
                             key={item.href}
                             href={item.href}
                             role="menuitem"
-                            className={`flex items-center gap-2.5 whitespace-nowrap px-2 py-1.5 rounded text-sm font-medium transition-colors ${linkClass(pathname === item.href)}`}
+                            className={`flex items-center gap-2.5 whitespace-nowrap px-2 py-1.5 rounded text-base font-medium transition-colors ${linkClass(pathname === item.href)}`}
                           >
                             <NavIcon src={item.icon} />
                             {t(item.label)}
@@ -168,10 +168,10 @@ export function Navbar() {
           <Link
             href="/importar"
             title={t("Pegá un código o link compartido")}
-            className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded border text-sm font-medium transition-colors ${
+            className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded border text-base font-medium transition-colors ${
               pathname === '/importar'
-                ? 'border-amber-600/60 bg-amber-600/20 text-amber-400'
-                : 'border-zinc-700 text-zinc-300 hover:text-zinc-100 hover:border-zinc-500 hover:bg-zinc-800'
+                ? 'border-amber-600/60 bg-amber-600/20 text-amber-300'
+                : 'border-zinc-700 text-zinc-200 hover:text-zinc-100 hover:border-zinc-500 hover:bg-zinc-800'
             }`}
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4" /></svg>
@@ -179,13 +179,13 @@ export function Navbar() {
           </Link>
 
           {/* Idioma */}
-          <div className="hidden md:inline-flex ml-2 rounded border border-zinc-700 overflow-hidden text-xs font-semibold" role="group" aria-label="Idioma / Language">
+          <div className="hidden md:inline-flex ml-2 rounded border border-zinc-700 overflow-hidden text-sm font-semibold" role="group" aria-label="Idioma / Language">
             {LANGS.map((l) => (
               <button
                 key={l}
                 onClick={() => setLang(l)}
                 aria-pressed={lang === l}
-                className={`px-2 py-1.5 uppercase transition-colors cursor-pointer ${lang === l ? 'bg-amber-600/20 text-amber-400' : 'text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800'}`}
+                className={`px-2 py-1.5 uppercase transition-colors cursor-pointer ${lang === l ? 'bg-amber-600/20 text-amber-300' : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800'}`}
               >
                 {l}
               </button>
@@ -195,7 +195,7 @@ export function Navbar() {
           {/* Hamburger button - mobile only */}
           <button
             onClick={() => setMenuOpen((o) => !o)}
-            className="md:hidden ml-auto p-2 rounded text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 transition-colors cursor-pointer"
+            className="md:hidden ml-auto p-2 rounded text-zinc-300 hover:text-zinc-100 hover:bg-zinc-800 transition-colors cursor-pointer"
             aria-label={t('Menú')}
             aria-expanded={menuOpen}
           >
@@ -214,12 +214,12 @@ export function Navbar() {
           <div className="md:hidden border-t border-zinc-800 py-2 space-y-0.5">
             {NAV_GROUPS.map((group) => (
               <div key={group.label} className="pb-1">
-                <div className="px-3 pt-2 pb-1 text-[11px] uppercase tracking-wider text-zinc-500">{t(group.label)}</div>
+                <div className="px-3 pt-2 pb-1 text-xs uppercase tracking-wider text-zinc-400">{t(group.label)}</div>
                 {group.items.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`flex items-center gap-2.5 px-3 py-1.5 rounded text-sm font-medium transition-colors ${linkClass(pathname === item.href)}`}
+                    className={`flex items-center gap-2.5 px-3 py-1.5 rounded text-base font-medium transition-colors ${linkClass(pathname === item.href)}`}
                   >
                     <NavIcon src={item.icon} />
                     {t(item.label)}
@@ -229,8 +229,8 @@ export function Navbar() {
             ))}
             <Link
               href="/importar"
-              className={`flex items-center gap-1.5 px-3 py-2 rounded text-sm font-medium transition-colors ${
-                pathname === '/importar' ? 'bg-amber-600/20 text-amber-400' : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800'
+              className={`flex items-center gap-1.5 px-3 py-2 rounded text-base font-medium transition-colors ${
+                pathname === '/importar' ? 'bg-amber-600/20 text-amber-300' : 'text-zinc-300 hover:text-zinc-100 hover:bg-zinc-800'
               }`}
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4" /></svg>
@@ -242,7 +242,7 @@ export function Navbar() {
                   key={l}
                   onClick={() => setLang(l)}
                   aria-pressed={lang === l}
-                  className={`px-3 py-1.5 rounded text-xs font-semibold uppercase cursor-pointer ${lang === l ? 'bg-amber-600/20 text-amber-400' : 'text-zinc-400 hover:bg-zinc-800'}`}
+                  className={`px-3 py-1.5 rounded text-sm font-semibold uppercase cursor-pointer ${lang === l ? 'bg-amber-600/20 text-amber-300' : 'text-zinc-300 hover:bg-zinc-800'}`}
                 >
                   {l === 'es' ? t("Español") : t("English")}
                 </button>

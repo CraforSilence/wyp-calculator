@@ -39,12 +39,12 @@ const GLOSSARY: { term: string; text: string }[] = [
 function HowToStep({ n, done, title, text }: { n: number; done: boolean; title: string; text: string }) {
   return (
     <div className="flex items-start gap-2">
-      <span className={`shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-semibold ${done ? 'bg-emerald-600 text-white' : 'bg-amber-600 text-white'}`}>
+      <span className={`shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-full text-sm font-semibold ${done ? 'bg-emerald-600 text-white' : 'bg-amber-600 text-white'}`}>
         {done ? '✓' : n}
       </span>
       <div className="min-w-0">
-        <p className="text-sm font-medium text-zinc-200">{title}</p>
-        <p className="text-xs text-zinc-400">{text}</p>
+        <p className="text-base font-medium text-zinc-100">{title}</p>
+        <p className="text-sm text-zinc-300">{text}</p>
       </div>
     </div>
   );
@@ -131,7 +131,7 @@ export default function CompararPage() {
   const dpsDiff = (dps: number) => (bestDps > 0 ? ((dps - bestDps) / bestDps) * 100 : 0);
   const fastest = [...selected].sort((a, b) => b.result.golpesPorSeg - a.result.golpesPorSeg)[0];
   const emptySlots = MAX_COMPARE - selected.length;
-  const cell = (on: boolean, off = 'text-zinc-300') => (on ? 'text-emerald-400 font-semibold' : off);
+  const cell = (on: boolean, off = 'text-zinc-200') => (on ? 'text-emerald-400 font-semibold' : off);
 
   return (
     <div>
@@ -175,11 +175,11 @@ export default function CompararPage() {
           <HowToStep n={3} done={false} title={t("Revisá el detalle")} text={t("Cada card y el cuadro muestran de dónde sale cada número. En verde, el mejor.")} />
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pt-3 border-t border-amber-500/20">
-          <span className="text-xs text-zinc-400">{t("Calcular con:")}</span>
-          <div className="inline-flex rounded-md border border-zinc-700 overflow-hidden text-xs">
+          <span className="text-sm text-zinc-300">{t("Calcular con:")}</span>
+          <div className="inline-flex rounded-md border border-zinc-700 overflow-hidden text-sm">
             <button
               onClick={() => setWithJewelry(false)}
-              className={`px-3 py-1.5 transition-colors ${!applyJewelry ? 'bg-amber-600 text-white' : 'text-zinc-400 hover:text-zinc-200'}`}
+              className={`px-3 py-1.5 transition-colors ${!applyJewelry ? 'bg-amber-600 text-white' : 'text-zinc-300 hover:text-zinc-100'}`}
             >
               {t("Solo el arma")}
             </button>
@@ -187,12 +187,12 @@ export default function CompararPage() {
               onClick={() => setWithJewelry(true)}
               disabled={!hasJewelry}
               title={hasJewelry ? t("Suma los bonus de tus anillos y amuleto del Build") : t("Cargá tu joyería en el Build (paso 2) para usar esta opción")}
-              className={`px-3 py-1.5 border-l border-zinc-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${applyJewelry ? 'bg-amber-600 text-white' : 'text-zinc-400 hover:text-zinc-200'}`}
+              className={`px-3 py-1.5 border-l border-zinc-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${applyJewelry ? 'bg-amber-600 text-white' : 'text-zinc-300 hover:text-zinc-100'}`}
             >
               {t("Con mi joyería")}
             </button>
           </div>
-          <span className="text-xs text-zinc-500">
+          <span className="text-sm text-zinc-400">
             {t(applyJewelry
               ? t('Incluye los bonus de tu joyería del Build.')
               : hasJewelry
@@ -201,14 +201,14 @@ export default function CompararPage() {
           </span>
         </div>
         <details className="group">
-          <summary className="cursor-pointer select-none list-none text-xs text-amber-400/90 hover:text-amber-300 inline-flex items-center gap-1">
+          <summary className="cursor-pointer select-none list-none text-sm text-amber-400/90 hover:text-amber-300 inline-flex items-center gap-1">
             <span className="transition-transform group-open:rotate-90">▸</span> ¿Qué significa cada dato?
           </summary>
-          <dl className="mt-2 grid gap-x-6 gap-y-1.5 sm:grid-cols-2 text-xs">
+          <dl className="mt-2 grid gap-x-6 gap-y-1.5 sm:grid-cols-2 text-sm">
             {GLOSSARY.map((g) => (
               <div key={g.term}>
-                <dt className="inline font-semibold text-zinc-200">{t(g.term)}: </dt>
-                <dd className="inline text-zinc-400">{t(g.text)}</dd>
+                <dt className="inline font-semibold text-zinc-100">{t(g.term)}: </dt>
+                <dd className="inline text-zinc-300">{t(g.text)}</dd>
               </div>
             ))}
           </dl>
@@ -224,20 +224,20 @@ export default function CompararPage() {
         const lead = Math.abs(dpsDiff(second.result.dpsEfectivo));
         return (
           <div className="mb-4 rounded-lg border border-emerald-700/40 bg-emerald-500/5 px-4 py-3">
-            <p className="text-[12px] uppercase tracking-wider text-emerald-400/80 font-semibold mb-1">{t("Veredicto")}</p>
-            <p className="text-sm text-zinc-200">
-              🏆 {rich(t, 'La que más daño hace por segundo es {arma}', { arma: <strong className="text-amber-400">{top.weapon.nombre}</strong> })}
+            <p className="text-sm uppercase tracking-wider text-emerald-400/80 font-semibold mb-1">{t("Veredicto")}</p>
+            <p className="text-base text-zinc-100">
+              🏆 {rich(t, 'La que más daño hace por segundo es {arma}', { arma: <strong className="text-amber-300">{top.weapon.nombre}</strong> })}
               {lead !== 0
                 ? <> ({top.result.dpsEfectivo} DPS). {rich(t, 'La sigue {arma}, que rinde {menos}.', { arma: second.weapon.nombre, menos: <span className="text-emerald-400">{t('{pct}% menos', { pct: lead.toFixed(1) })}</span> })}</>
                 : <> ({t('empata con {arma}', { arma: second.weapon.nombre })}).</>}
             </p>
-            <ul className="mt-1.5 space-y-0.5 text-xs text-zinc-400">
+            <ul className="mt-1.5 space-y-0.5 text-sm text-zinc-300">
               {hardest.weapon.id !== top.weapon.id ? (
-                <li>💪 {rich(t, '{arma} pega más fuerte por golpe (promedio {prom}), pero rinde menos por segundo: conviene para golpes sueltos o habilidades.', { arma: <span className="text-zinc-200">{hardest.weapon.nombre}</span>, prom: hardest.result.danoPromedio })}</li>
+                <li>💪 {rich(t, '{arma} pega más fuerte por golpe (promedio {prom}), pero rinde menos por segundo: conviene para golpes sueltos o habilidades.', { arma: <span className="text-zinc-100">{hardest.weapon.nombre}</span>, prom: hardest.result.danoPromedio })}</li>
               ) : (
                 <li>💪 {t('También es la que pega más fuerte por golpe (promedio {prom}).', { prom: hardest.result.danoPromedio })}</li>
               )}
-              <li>⏩ {rich(t, 'La más rápida es {arma} ({vel} s por golpe).', { arma: <span className="text-zinc-200">{fastest.weapon.nombre}</span>, vel: fastest.result.velEfectiva })}</li>
+              <li>⏩ {rich(t, 'La más rápida es {arma} ({vel} s por golpe).', { arma: <span className="text-zinc-100">{fastest.weapon.nombre}</span>, vel: fastest.result.velEfectiva })}</li>
             </ul>
           </div>
         );
@@ -248,7 +248,7 @@ export default function CompararPage() {
         <div className="lg:relative lg:min-h-[32rem]">
           <div className="lg:absolute lg:inset-0 flex flex-col bg-zinc-900 border border-zinc-800 rounded-lg animate-fade-in-up">
             <div className="px-4 py-3 border-b border-zinc-800">
-              <h3 className="text-sm font-semibold text-zinc-200">{t("Armas")} <span className="text-zinc-500 font-normal">({selected.length}/{MAX_COMPARE})</span></h3>
+              <h3 className="text-base font-semibold text-zinc-100">{t("Armas")} <span className="text-zinc-400 font-normal">({selected.length}/{MAX_COMPARE})</span></h3>
             </div>
             <div className="p-4 flex-1 min-h-0">
               <WeaponPicker
@@ -278,12 +278,12 @@ export default function CompararPage() {
             const top = [...allResults].sort((a, b) => b.result.dpsEfectivo - a.result.dpsEfectivo).slice(0, 3);
             return (
               <div className="sm:col-span-2 xl:col-span-3 rounded-lg border border-amber-600/30 bg-gradient-to-br from-amber-500/10 to-transparent px-4 py-4">
-                <p className="text-sm font-medium text-zinc-200">{t("¿No sabés por dónde empezar?")}</p>
-                <p className="text-xs text-zinc-400 mt-0.5">{t('Compará las {n} armas con más DPS para tu personaje y después cambiá las que quieras.', { n: top.length })}</p>
+                <p className="text-base font-medium text-zinc-100">{t("¿No sabés por dónde empezar?")}</p>
+                <p className="text-sm text-zinc-300 mt-0.5">{t('Compará las {n} armas con más DPS para tu personaje y después cambiá las que quieras.', { n: top.length })}</p>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {top.map(({ weapon, result }) => (
-                    <span key={weapon.id} className="rounded border border-zinc-700 bg-zinc-900/80 px-2 py-0.5 text-xs text-zinc-300">
-                      {weapon.nombre} <span className="text-amber-400 font-semibold">{result.dpsEfectivo}</span>
+                    <span key={weapon.id} className="rounded border border-zinc-700 bg-zinc-900/80 px-2 py-0.5 text-sm text-zinc-200">
+                      {weapon.nombre} <span className="text-amber-300 font-semibold">{result.dpsEfectivo}</span>
                     </span>
                   ))}
                 </div>
@@ -296,11 +296,11 @@ export default function CompararPage() {
           {emptySlots > 0 && (
             <button
               onClick={() => searchRef.current?.focus()}
-              className="min-h-40 rounded-lg border-2 border-dashed border-zinc-800 hover:border-zinc-700 text-zinc-500 hover:text-zinc-300 transition-colors cursor-pointer flex flex-col items-center justify-center gap-1 text-sm"
+              className="min-h-40 rounded-lg border-2 border-dashed border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer flex flex-col items-center justify-center gap-1 text-base"
             >
               <span className="text-2xl leading-none">+</span>
               <span>{t("Agregar arma")}</span>
-              <span className="text-xs text-zinc-600">
+              <span className="text-sm text-zinc-500">
                 {selected.length === 0 ? t("Buscá y elegí en la lista") : (emptySlots === 1 ? t('Queda 1 lugar') : t('Quedan {n} lugares', { n: emptySlots }))}
               </span>
             </button>
@@ -312,9 +312,9 @@ export default function CompararPage() {
         <>
           <Card title={t("Cuadro comparativo")} className="mb-6">
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-base">
                 <thead>
-                  <tr className="border-b border-zinc-800 text-xs text-zinc-500 text-left">
+                  <tr className="border-b border-zinc-800 text-sm text-zinc-400 text-left">
                     <th className="py-2 px-2">#</th>
                     <th className="py-2 px-2">{t("Arma")}</th>
                     <th className="py-2 px-2 text-right">{t("Mín")}</th>
@@ -336,18 +336,18 @@ export default function CompararPage() {
                     const diff = dpsDiff(result.dpsEfectivo);
                     return (
                       <tr key={weapon.id} className={`border-b border-zinc-800/50 ${f.dps ? 'bg-amber-500/5' : ''}`}>
-                        <td className="py-2 px-2 text-zinc-500 tabular-nums">{rankOf(weapon.id)}</td>
-                        <td className="py-2 px-2 text-zinc-200">{result.nombre}</td>
-                        <td className="py-2 px-2 text-right text-zinc-300">{result.danoMin}</td>
-                        <td className="py-2 px-2 text-right text-zinc-300">{result.danoMax}</td>
+                        <td className="py-2 px-2 text-zinc-400 tabular-nums">{rankOf(weapon.id)}</td>
+                        <td className="py-2 px-2 text-zinc-100">{result.nombre}</td>
+                        <td className="py-2 px-2 text-right text-zinc-200">{result.danoMin}</td>
+                        <td className="py-2 px-2 text-right text-zinc-200">{result.danoMax}</td>
                         <td className={`py-2 px-2 text-right ${cell(f.prom)}`}>{result.danoPromedio}</td>
                         <td className={`py-2 px-2 text-right ${cell(f.crit)}`}>{result.critTotalPct}%</td>
-                        <td className="py-2 px-2 text-right text-zinc-400">x{result.critMult}</td>
+                        <td className="py-2 px-2 text-right text-zinc-300">x{result.critMult}</td>
                         <td className={`py-2 px-2 text-right ${cell(f.critHit)}`}>{critHitAvg(result)}</td>
-                        <td className={`py-2 px-2 text-right ${cell(f.vel, 'text-zinc-400')}`}>{result.velEfectiva}</td>
-                        <td className={`py-2 px-2 text-right ${cell(f.vel, 'text-zinc-400')}`}>{result.golpesPorSeg}</td>
-                        <td className="py-2 px-2 text-right font-bold text-amber-400">{result.dpsEfectivo}</td>
-                        <td className={`py-2 px-2 text-right text-xs ${f.dps ? 'text-emerald-400' : 'text-zinc-500'}`}>
+                        <td className={`py-2 px-2 text-right ${cell(f.vel, 'text-zinc-300')}`}>{result.velEfectiva}</td>
+                        <td className={`py-2 px-2 text-right ${cell(f.vel, 'text-zinc-300')}`}>{result.golpesPorSeg}</td>
+                        <td className="py-2 px-2 text-right font-bold text-amber-300">{result.dpsEfectivo}</td>
+                        <td className={`py-2 px-2 text-right text-sm ${f.dps ? 'text-emerald-400' : 'text-zinc-400'}`}>
                           {f.dps ? t("🏆 mejor") : diff === 0 ? t("empate") : `${diff.toFixed(1)}%`}
                         </td>
                         <td className={`py-2 px-2 text-right whitespace-nowrap ${f.ability ? 'font-semibold' : ''}`}>
@@ -359,17 +359,17 @@ export default function CompararPage() {
                 </tbody>
               </table>
             </div>
-            <p className="text-xs text-zinc-600 mt-2">{t("Ordenado por DPS. En verde, el mejor valor de cada columna.")} <span className="text-zinc-500">s/g</span> {t("= segundos por golpe (menos es mejor),")} <span className="text-zinc-500">g/s</span> {t("= golpes por segundo.")}</p>
+            <p className="text-sm text-zinc-500 mt-2">{t("Ordenado por DPS. En verde, el mejor valor de cada columna.")} <span className="text-zinc-400">s/g</span> {t("= segundos por golpe (menos es mejor),")} <span className="text-zinc-400">g/s</span> {t("= golpes por segundo.")}</p>
           </Card>
 
           <div className="grid sm:grid-cols-2 gap-4">
-            <Card title={<span>{t("DPS efectivo")} <span className="text-xs font-normal text-zinc-500">{t("· daño por segundo, el que más importa en una pelea")}</span></span>}>
+            <Card title={<span>{t("DPS efectivo")} <span className="text-sm font-normal text-zinc-400">{t("· daño por segundo, el que más importa en una pelea")}</span></span>}>
               <div className="space-y-2">
                 {byDps.map(({ weapon, result }) => (
                   <div key={weapon.id}>
-                    <div className="flex justify-between text-xs mb-1">
-                      <span className="text-zinc-400 truncate mr-2">{weapon.nombre}</span>
-                      <span className="text-amber-400 font-semibold">{result.dpsEfectivo}</span>
+                    <div className="flex justify-between text-sm mb-1">
+                      <span className="text-zinc-300 truncate mr-2">{weapon.nombre}</span>
+                      <span className="text-amber-300 font-semibold">{result.dpsEfectivo}</span>
                     </div>
                     <div className="h-3 bg-zinc-800 rounded-full overflow-hidden">
                       <div
@@ -382,12 +382,12 @@ export default function CompararPage() {
               </div>
             </Card>
 
-            <Card title={<span>{t("Daño promedio")} <span className="text-xs font-normal text-zinc-500">{t("· lo que hace cada golpe")}</span></span>}>
+            <Card title={<span>{t("Daño promedio")} <span className="text-sm font-normal text-zinc-400">{t("· lo que hace cada golpe")}</span></span>}>
               <div className="space-y-2">
                 {byProm.map(({ weapon, result }) => (
                   <div key={weapon.id}>
-                    <div className="flex justify-between text-xs mb-1">
-                      <span className="text-zinc-400 truncate mr-2">{weapon.nombre}</span>
+                    <div className="flex justify-between text-sm mb-1">
+                      <span className="text-zinc-300 truncate mr-2">{weapon.nombre}</span>
                       <span className="text-cyan-400 font-semibold">{result.danoPromedio}</span>
                     </div>
                     <div className="h-3 bg-zinc-800 rounded-full overflow-hidden">
@@ -405,7 +405,7 @@ export default function CompararPage() {
       )}
 
       {selected.length === 1 && (
-        <div className="text-center py-6 text-zinc-500 text-sm">{t("Agregá al menos una arma más para ver el veredicto y el cuadro comparativo.")}</div>
+        <div className="text-center py-6 text-zinc-400 text-base">{t("Agregá al menos una arma más para ver el veredicto y el cuadro comparativo.")}</div>
       )}
     </div>
   );

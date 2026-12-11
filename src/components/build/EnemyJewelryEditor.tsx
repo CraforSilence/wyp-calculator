@@ -132,7 +132,7 @@ export function EnemyJewelryEditor({ jewelry, onUpdate }: EnemyJewelryEditorProp
                       </div>
                       <button
                         onClick={() => removeBonus(slot, idx)}
-                        className="px-2 py-1.5 text-sm text-red-400 hover:text-red-300 hover:bg-red-400/10 rounded transition-colors"
+                        className="px-2 py-1.5 text-base text-red-400 hover:text-red-200 hover:bg-red-400/10 rounded transition-colors"
                         title={t("Eliminar bonus")}
                       >
                         ✕
@@ -144,14 +144,14 @@ export function EnemyJewelryEditor({ jewelry, onUpdate }: EnemyJewelryEditorProp
                 {piece.bonuses.length < MAX_BONUSES && (
                   <button
                     onClick={() => addBonus(slot)}
-                    className="text-sm text-amber-400 hover:text-amber-300 py-1 transition-colors text-left"
+                    className="text-base text-amber-300 hover:text-amber-300 py-1 transition-colors text-left"
                   >
                     {t("+ Agregar bonus")}
                   </button>
                 )}
 
                 {piece.bonuses.length === 0 && (
-                  <p className="text-xs text-zinc-500">{t("Sin bonus configurados")}</p>
+                  <p className="text-sm text-zinc-400">{t("Sin bonus configurados")}</p>
                 )}
               </div>
             </Card>
@@ -168,11 +168,11 @@ export function EnemyJewelryEditor({ jewelry, onUpdate }: EnemyJewelryEditorProp
               if (catEntries.length === 0) return null;
               return (
                 <div key={catName}>
-                  <p className="text-xs text-zinc-500 mb-1">{catName}</p>
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                  <p className="text-sm text-zinc-400 mb-1">{catName}</p>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-base">
                     {catEntries.map((dt) => (
                       <div key={dt}>
-                        <span className="text-zinc-400">{t(JEWELRY_BONUS_LABELS[dt])}:</span>{' '}
+                        <span className="text-zinc-300">{t(JEWELRY_BONUS_LABELS[dt])}:</span>{' '}
                         <span className="text-red-400 font-semibold">+{totals[dt]}</span>
                       </div>
                     ))}

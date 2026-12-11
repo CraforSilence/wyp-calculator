@@ -14,14 +14,14 @@ export function Input({ label, tooltip, className = '', id, ...props }: InputPro
   return (
     <div className="flex flex-col gap-1">
       {label && (
-        <label htmlFor={inputId} className="text-xs text-zinc-400 font-medium">
+        <label htmlFor={inputId} className="text-sm text-zinc-300 font-medium">
           {label}
           {tooltip && <HelpPopover text={tooltip} />}
         </label>
       )}
       <input
         id={inputId}
-        className={`bg-zinc-800 border border-zinc-700 rounded px-2.5 py-1.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/30 transition-colors ${className}`}
+        className={`bg-zinc-800 border border-zinc-700 rounded px-2.5 py-1.5 text-base text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/30 transition-colors ${className}`}
         {...props}
       />
     </div>

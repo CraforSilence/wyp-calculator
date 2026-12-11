@@ -196,7 +196,7 @@ export function ArmorSetForm({ onSave, editingSet, onCancel }: ArmorSetFormProps
 
         {/* Armor pieces */}
         <div>
-          <span className="text-xs font-medium text-zinc-400 mb-2 block">{t("Piezas de Armadura")}</span>
+          <span className="text-sm font-medium text-zinc-300 mb-2 block">{t("Piezas de Armadura")}</span>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {slots.map((slot) => {
               const piece = pieces[slot] || makeEmptyPiece(slot);
@@ -209,7 +209,7 @@ export function ArmorSetForm({ onSave, editingSet, onCancel }: ArmorSetFormProps
                     <span className="inline-flex items-center justify-center w-8 h-8 rounded border border-zinc-700 bg-zinc-800 p-0.5">
                       <img src={ARMOR_SLOT_ICONS[slot]} alt={slotLabel} className="w-full h-full object-contain" />
                     </span>
-                    <span className="text-sm font-medium text-zinc-200">{slotLabel}</span>
+                    <span className="text-base font-medium text-zinc-100">{slotLabel}</span>
                   </div>
 
                   {/* PBA + BCMT */}
@@ -228,13 +228,13 @@ export function ArmorSetForm({ onSave, editingSet, onCancel }: ArmorSetFormProps
 
                   {/* Protection factors */}
                   <div>
-                    <span className="text-[11px] text-zinc-500 mb-1 block">{t('Factor de protección')}</span>
+                    <span className="text-xs text-zinc-400 mb-1 block">{t('Factor de protección')}</span>
                     <div className="grid grid-cols-2 gap-1.5">
                       {DAMAGE_TYPES_PAIRED.map((dt) => (
                         <div key={dt} className="flex items-center gap-1.5">
-                          <DamageIcon type={dt} title={t(DAMAGE_TYPE_LABELS[dt])} className="w-[1.2em] h-[1.2em] shrink-0 text-sm" />
+                          <DamageIcon type={dt} title={t(DAMAGE_TYPE_LABELS[dt])} className="w-[1.2em] h-[1.2em] shrink-0 text-base" />
                           <select
-                            className={`flex-1 min-w-0 rounded border px-2 py-1.5 text-xs focus:outline-none focus:border-amber-500 transition-colors ${QUALITY_STYLES[piece.protectionFactors[dt] || 'Normal']}`}
+                            className={`flex-1 min-w-0 rounded border px-2 py-1.5 text-sm focus:outline-none focus:border-amber-500 transition-colors ${QUALITY_STYLES[piece.protectionFactors[dt] || 'Normal']}`}
                             value={piece.protectionFactors[dt] || ''}
                             onChange={(e) => {
                               const val = e.target.value as ProtectionQuality | '';
@@ -255,7 +255,7 @@ export function ArmorSetForm({ onSave, editingSet, onCancel }: ArmorSetFormProps
 
                   {/* Bonuses: los slots dependen de la rareza del set */}
                   <div>
-                    <span className="text-[11px] text-zinc-500 mb-1 block">Bonuses · {armorBonusLimitLabel(rareza, t)}</span>
+                    <span className="text-xs text-zinc-400 mb-1 block">Bonuses · {armorBonusLimitLabel(rareza, t)}</span>
                     <ArmorBonusSlots
                       bonuses={piece.bonuses}
                       slot={slot}
@@ -267,9 +267,9 @@ export function ArmorSetForm({ onSave, editingSet, onCancel }: ArmorSetFormProps
                   {/* Upgrades */}
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-[11px] text-zinc-500">
+                      <span className="text-xs text-zinc-400">
                         {t("Mejoras")}{' '}
-                        <span className={piece.upgrades.length > maxUpgrades ? 'text-red-400' : 'text-zinc-600'}>{piece.upgrades.length}/{maxUpgrades}</span>
+                        <span className={piece.upgrades.length > maxUpgrades ? 'text-red-400' : 'text-zinc-500'}>{piece.upgrades.length}/{maxUpgrades}</span>
                       </span>
                       {piece.upgrades.length < maxUpgrades && (
                         <Button size="sm" variant="ghost" onClick={() => addPieceUpgrade(slot)}>+</Button>
@@ -300,7 +300,7 @@ export function ArmorSetForm({ onSave, editingSet, onCancel }: ArmorSetFormProps
         {/* Bonus de conjunto */}
         <div>
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-medium text-zinc-400">{t("Bonus de Conjunto")}</span>
+            <span className="text-sm font-medium text-zinc-300">{t("Bonus de Conjunto")}</span>
             {bonusRows.length < 8 && (
               <Button size="sm" variant="ghost" onClick={() => setBonusRows([...bonusRows, { tipo: 'vida', valor: 0 }])}>{t("+ Bonus")}</Button>
             )}
@@ -326,11 +326,11 @@ export function ArmorSetForm({ onSave, editingSet, onCancel }: ArmorSetFormProps
 
         {/* Notes */}
         <div className="flex flex-col gap-1">
-          <label className="text-xs text-zinc-400 font-medium">{t("Notas")}</label>
+          <label className="text-sm text-zinc-300 font-medium">{t("Notas")}</label>
           <textarea
             value={notas}
             onChange={(e) => setNotas(e.target.value)}
-            className="bg-zinc-800 border border-zinc-700 rounded px-2.5 py-1.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500 resize-none h-16"
+            className="bg-zinc-800 border border-zinc-700 rounded px-2.5 py-1.5 text-base text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500 resize-none h-16"
           />
         </div>
 

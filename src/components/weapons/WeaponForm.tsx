@@ -203,14 +203,14 @@ export function WeaponForm({ onSave, editingWeapon, onCancel }: WeaponFormProps)
           <div className={`flex-1 min-w-0 grid gap-3 ${editingWeapon ? '' : 'sm:grid-cols-2'}`}>
             {!editingWeapon && (
               <div className="flex flex-col gap-1 min-w-0">
-                <label className="text-xs text-zinc-400 font-medium">{t("Partir de un arma existente")}</label>
+                <label className="text-sm text-zinc-300 font-medium">{t("Partir de un arma existente")}</label>
                 <select
                   value={baseId}
                   onChange={(e) => {
                     const found = savedWeapons.find((w) => w.id === e.target.value);
                     if (found) loadWeapon(found);
                   }}
-                  className="w-full bg-zinc-800 border border-zinc-700 rounded px-2.5 py-1.5 text-sm text-zinc-100 focus:outline-none focus:border-amber-500"
+                  className="w-full bg-zinc-800 border border-zinc-700 rounded px-2.5 py-1.5 text-base text-zinc-100 focus:outline-none focus:border-amber-500"
                 >
                   <option value="" disabled>{t("Elegir arma para cargar...")}</option>
                   {customOptions.length > 0 && (
@@ -247,7 +247,7 @@ export function WeaponForm({ onSave, editingWeapon, onCancel }: WeaponFormProps)
               <SectionHeader title={t('Daño Base')}>
                 {damageRows.length < 6 && (
                   <button type="button" onClick={() => setDamageRows([...damageRows, { tipo: 'punzante', min: 0, max: 0 }])}
-                    className="text-xs text-amber-400 hover:text-amber-300">{t("+ Tipo")}</button>
+                    className="text-sm text-amber-300 hover:text-amber-300">{t("+ Tipo")}</button>
                 )}
               </SectionHeader>
               <div className="space-y-2">
@@ -259,7 +259,7 @@ export function WeaponForm({ onSave, editingWeapon, onCancel }: WeaponFormProps)
                         renderIcon={(v) => <DamageIcon type={v as DamageTypeName} />} className="w-full" />
                     </div>
                     <Input type="number" placeholder={t('Mín')} value={row.min || ''} onChange={(e) => updateDamage(i, { min: Number(e.target.value) })} className="w-16 sm:w-20" />
-                    <span className="text-zinc-600">–</span>
+                    <span className="text-zinc-500">–</span>
                     <Input type="number" placeholder={t('Máx')} value={row.max || ''} onChange={(e) => updateDamage(i, { max: Number(e.target.value) })} className="w-16 sm:w-20" />
                     <span className="w-7 shrink-0">
                       {damageRows.length > 1 && (
@@ -274,7 +274,7 @@ export function WeaponForm({ onSave, editingWeapon, onCancel }: WeaponFormProps)
             {/* Muescas: 1, salvo las Arcanas que tienen 2 */}
             <section>
               <SectionHeader title={t("Muescas")}>
-                <span className="text-xs text-zinc-500">{slots.muescas} {slots.muescas === 1 ? t("muesca") : t("muescas")}</span>
+                <span className="text-sm text-zinc-400">{slots.muescas} {slots.muescas === 1 ? t("muesca") : t("muescas")}</span>
               </SectionHeader>
               <SlotEditor
                 rows={muescaRows}
@@ -292,7 +292,7 @@ export function WeaponForm({ onSave, editingWeapon, onCancel }: WeaponFormProps)
           {/* Derecha: bonus (la cantidad de slots depende de la rareza) */}
           <section>
             <SectionHeader title={t("Bonus")}>
-              <span className="text-xs text-zinc-500">{slots.bonus} {slots.bonus === 1 ? t("slot") : t("slots")}</span>
+              <span className="text-sm text-zinc-400">{slots.bonus} {slots.bonus === 1 ? t("slot") : t("slots")}</span>
             </SectionHeader>
             <SlotEditor
               rows={bonusRows}
@@ -309,12 +309,12 @@ export function WeaponForm({ onSave, editingWeapon, onCancel }: WeaponFormProps)
         {/* Notas y acciones en la misma franja */}
         <div className="flex flex-col sm:flex-row gap-3 sm:items-end pt-4 border-t border-zinc-800">
           <div className="flex-1 flex flex-col gap-1">
-            <label className="text-xs text-zinc-400 font-medium">{t("Notas")}</label>
+            <label className="text-sm text-zinc-300 font-medium">{t("Notas")}</label>
             <textarea
               value={notas}
               onChange={(e) => setNotas(e.target.value)}
               rows={1}
-              className="bg-zinc-800 border border-zinc-700 rounded px-2.5 py-1.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500 resize-y min-h-[2.125rem]"
+              className="bg-zinc-800 border border-zinc-700 rounded px-2.5 py-1.5 text-base text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500 resize-y min-h-[2.125rem]"
             />
           </div>
           <div className="flex gap-2 justify-end shrink-0">

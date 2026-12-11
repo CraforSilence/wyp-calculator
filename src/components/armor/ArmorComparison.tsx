@@ -81,9 +81,9 @@ export function ArmorComparison({ sets, armorClass }: ArmorComparisonProps) {
       {/* Protection comparison table */}
       <Card title={t('Protección por tipo de daño')}>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-base">
             <thead>
-              <tr className="border-b border-zinc-800 text-xs text-zinc-500 text-left">
+              <tr className="border-b border-zinc-800 text-sm text-zinc-400 text-left">
                 <th className="py-2 px-2">{t("Set")}</th>
                 {ALL_DAMAGE_TYPES.map((dt) => (
                   <th key={dt} className="py-2 px-2 text-right">{t(DAMAGE_TYPE_LABELS[dt])}</th>
@@ -96,17 +96,17 @@ export function ArmorComparison({ sets, armorClass }: ArmorComparisonProps) {
                 const isBest = totalProt === maxTotal && results.length > 1;
                 return (
                   <tr key={set.id} className="border-b border-zinc-800/50">
-                    <td className="py-2 px-2 text-zinc-200 max-w-48 truncate">{set.nombre}</td>
+                    <td className="py-2 px-2 text-zinc-100 max-w-48 truncate">{set.nombre}</td>
                     {ALL_DAMAGE_TYPES.map((dt) => {
                       const val = Math.round(prot.perType[dt] || 0);
                       const isTypeBest = val === Math.round(maxPerType[dt]) && results.length > 1;
                       return (
-                        <td key={dt} className={`py-2 px-2 text-right tabular-nums ${isTypeBest ? 'text-green-400 font-medium' : 'text-zinc-300'}`}>
+                        <td key={dt} className={`py-2 px-2 text-right tabular-nums ${isTypeBest ? 'text-green-400 font-medium' : 'text-zinc-200'}`}>
                           {val}
                         </td>
                       );
                     })}
-                    <td className={`py-2 px-2 text-right tabular-nums font-bold ${isBest ? 'text-green-400' : 'text-amber-400'}`}>
+                    <td className={`py-2 px-2 text-right tabular-nums font-bold ${isBest ? 'text-green-400' : 'text-amber-300'}`}>
                       {Math.round(totalProt)}
                     </td>
                   </tr>
@@ -125,9 +125,9 @@ export function ArmorComparison({ sets, armorClass }: ArmorComparisonProps) {
               .sort((a, b) => b.totalProt - a.totalProt)
               .map(({ set, totalProt }) => (
                 <div key={set.id}>
-                  <div className="flex justify-between text-xs mb-1">
-                    <span className="text-zinc-400 truncate mr-2">{set.nombre}</span>
-                    <span className="text-amber-400 font-semibold">{Math.round(totalProt)}</span>
+                  <div className="flex justify-between text-sm mb-1">
+                    <span className="text-zinc-300 truncate mr-2">{set.nombre}</span>
+                    <span className="text-amber-300 font-semibold">{Math.round(totalProt)}</span>
                   </div>
                   <div className="h-3 bg-zinc-800 rounded-full overflow-hidden">
                     <div
@@ -143,9 +143,9 @@ export function ArmorComparison({ sets, armorClass }: ArmorComparisonProps) {
         {allBonusTypes.length > 0 && (
           <Card title={t("Bonus Totales")}>
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-base">
                 <thead>
-                  <tr className="border-b border-zinc-800 text-xs text-zinc-500 text-left">
+                  <tr className="border-b border-zinc-800 text-sm text-zinc-400 text-left">
                     <th className="py-1 px-2">{t("Set")}</th>
                     {allBonusTypes.map((dt) => (
                       <th key={dt} className="py-1 px-2 text-right">{ARMOR_BONUS_LABELS[dt as keyof typeof ARMOR_BONUS_LABELS] ?? dt}</th>
@@ -157,11 +157,11 @@ export function ArmorComparison({ sets, armorClass }: ArmorComparisonProps) {
                     const bonuses = totalBonusesPerSet.get(set.id) || [];
                     return (
                       <tr key={set.id} className="border-b border-zinc-800/50">
-                        <td className="py-1 px-2 text-zinc-200 truncate max-w-32">{set.nombre}</td>
+                        <td className="py-1 px-2 text-zinc-100 truncate max-w-32">{set.nombre}</td>
                         {allBonusTypes.map((dt) => {
                           const val = getBonusValue(bonuses, dt);
                           return (
-                            <td key={dt} className={`py-1 px-2 text-right tabular-nums ${val > 0 ? 'text-amber-400' : 'text-zinc-600'}`}>
+                            <td key={dt} className={`py-1 px-2 text-right tabular-nums ${val > 0 ? 'text-amber-300' : 'text-zinc-500'}`}>
                               {val > 0 ? `+${val}` : '-'}
                             </td>
                           );
@@ -181,7 +181,7 @@ export function ArmorComparison({ sets, armorClass }: ArmorComparisonProps) {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {ALL_DAMAGE_TYPES.map((dt) => (
             <div key={dt}>
-              <p className="text-xs text-zinc-500 mb-2">{t(DAMAGE_TYPE_LABELS[dt])}</p>
+              <p className="text-sm text-zinc-400 mb-2">{t(DAMAGE_TYPE_LABELS[dt])}</p>
               <div className="space-y-1.5">
                 {[...results]
                   .sort((a, b) => (b.prot.perType[dt] || 0) - (a.prot.perType[dt] || 0))
@@ -189,9 +189,9 @@ export function ArmorComparison({ sets, armorClass }: ArmorComparisonProps) {
                     const val = Math.round(prot.perType[dt] || 0);
                     return (
                       <div key={set.id}>
-                        <div className="flex justify-between text-xs mb-0.5">
-                          <span className="text-zinc-400 truncate mr-2">{set.nombre}</span>
-                          <span className="text-zinc-300 font-medium">{val}</span>
+                        <div className="flex justify-between text-sm mb-0.5">
+                          <span className="text-zinc-300 truncate mr-2">{set.nombre}</span>
+                          <span className="text-zinc-200 font-medium">{val}</span>
                         </div>
                         <div className="h-2 bg-zinc-800 rounded-full overflow-hidden">
                           <div

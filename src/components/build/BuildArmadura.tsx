@@ -109,12 +109,12 @@ export function BuildArmadura() {
   return (
     <div>
       <div className="flex items-center justify-between gap-2 mb-4">
-        <p className="text-xs text-zinc-500">
+        <p className="text-sm text-zinc-400">
           {t(clase)} — {t('{n} piezas configuradas', { n: pieceCount })} | {t('Clase de Armadura:')} {armorClass}
         </p>
         <button
           onClick={() => { clearAll(); setActivePresetId(''); }}
-          className="text-xs text-red-400 hover:text-red-300 hover:bg-red-400/10 px-2 py-1 rounded transition-colors"
+          className="text-sm text-red-400 hover:text-red-200 hover:bg-red-400/10 px-2 py-1 rounded transition-colors"
           title={t("Borrar todas las piezas y modificadores")}
         >
           {t("Limpiar armadura")}
@@ -123,9 +123,9 @@ export function BuildArmadura() {
 
       {/* Referencia de siglas */}
       <Card className="mb-4">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-xs">
-          <div><span className="text-amber-400 font-semibold">{t("PBA")}</span> <span className="text-zinc-500">{t('— Puntos Base de Armadura. Valor base mostrado en el tooltip del ítem.')}</span></div>
-          <div><span className="text-amber-400 font-semibold">{t("BCMT")}</span> <span className="text-zinc-500">{t("— Bonus Calidad-Material-Tipo. Valor \"(+X)\" junto al PBA.")}</span></div>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
+          <div><span className="text-amber-300 font-semibold">{t("PBA")}</span> <span className="text-zinc-400">{t('— Puntos Base de Armadura. Valor base mostrado en el tooltip del ítem.')}</span></div>
+          <div><span className="text-amber-300 font-semibold">{t("BCMT")}</span> <span className="text-zinc-400">{t("— Bonus Calidad-Material-Tipo. Valor \"(+X)\" junto al PBA.")}</span></div>
         </div>
       </Card>
 
@@ -136,7 +136,7 @@ export function BuildArmadura() {
         if (defaultOptions.length === 0 && customOptions.length === 0) return null;
         return (
           <Card className="mb-4">
-            <label className="text-xs text-zinc-400 font-medium mb-1 block">{t("Precargar set de armadura")}</label>
+            <label className="text-sm text-zinc-300 font-medium mb-1 block">{t("Precargar set de armadura")}</label>
             <select
               value={activePreset?.id || ''}
               onChange={(e) => {
@@ -160,7 +160,7 @@ export function BuildArmadura() {
                   setEditing(new Set());
                 }
               }}
-              className="w-full bg-zinc-800 border border-zinc-700 rounded px-2.5 py-1.5 text-sm text-zinc-100 focus:outline-none focus:border-amber-500"
+              className="w-full bg-zinc-800 border border-zinc-700 rounded px-2.5 py-1.5 text-base text-zinc-100 focus:outline-none focus:border-amber-500"
             >
               <option value="" disabled>{t("Elegir set para cargar...")}</option>
               {customOptions.length > 0 && (
@@ -179,7 +179,7 @@ export function BuildArmadura() {
               )}
             </select>
             {activePreset?.rareza === 'Artesano' && (
-              <p className="text-[12px] text-zinc-500 mt-1.5">
+              <p className="text-sm text-zinc-400 mt-1.5">
                 <Badge variant="info" className="mr-1.5">{t("Artesano")}</Badge>
                 {t('Los bonus de cada pieza vienen fijos con el set; solo podés ajustar PBA, calidades y mejoras.')}
               </p>
@@ -192,8 +192,8 @@ export function BuildArmadura() {
       {pieceCount > 0 && (
         <Card className="mb-4">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-2">
-            <span className="text-xs font-medium text-zinc-300">{t("Calidad para todas las piezas")}</span>
-            <span className="text-[12px] text-zinc-500">{t("Cambia ese tipo en todas las piezas cargadas a la vez.")}</span>
+            <span className="text-sm font-medium text-zinc-200">{t("Calidad para todas las piezas")}</span>
+            <span className="text-sm text-zinc-400">{t("Cambia ese tipo en todas las piezas cargadas a la vez.")}</span>
           </div>
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
             {ALL_DAMAGE_TYPES.map((dt) => {
@@ -202,14 +202,14 @@ export function BuildArmadura() {
               const shared = qualities.size === 1 ? [...qualities][0] : '';
               return (
                 <label key={dt} className="flex flex-col gap-0.5">
-                  <span className="text-[12px] text-zinc-500"><DamageIcon type={dt} /> {t(DAMAGE_TYPE_LABELS[dt])}</span>
+                  <span className="text-sm text-zinc-400"><DamageIcon type={dt} /> {t(DAMAGE_TYPE_LABELS[dt])}</span>
                   <select
                     value={shared}
                     onChange={(e) => {
                       const val = e.target.value as ProtectionQuality;
                       for (const p of loaded) updateSlot(p.slot, { protectionFactors: { ...p.protectionFactors, [dt]: val } });
                     }}
-                    className={`w-full rounded border px-1.5 py-1 text-xs focus:outline-none focus:border-amber-500 ${shared ? QUALITY_STYLES[shared] : 'bg-zinc-800 border-zinc-700 text-zinc-400'}`}
+                    className={`w-full rounded border px-1.5 py-1 text-sm focus:outline-none focus:border-amber-500 ${shared ? QUALITY_STYLES[shared] : 'bg-zinc-800 border-zinc-700 text-zinc-300'}`}
                   >
                     {!shared && <option value="" disabled>{t("Mixta")}</option>}
                     {QUALITY_OPTIONS.map((opt) => (
@@ -246,7 +246,7 @@ export function BuildArmadura() {
                     <span className="flex flex-col items-start gap-0.5 min-w-0">
                       <span>
                         {slotLabel}
-                        <span className="ml-1.5 text-[12px] font-normal text-zinc-500" title={t("Parte del cuerpo que cubre: su peso en la protección total")}>
+                        <span className="ml-1.5 text-sm font-normal text-zinc-400" title={t("Parte del cuerpo que cubre: su peso en la protección total")}>
                           {Math.round((ITEM_DISTRIBUTION[slot] ?? 0) * 100)}%
                         </span>
                       </span>
@@ -257,7 +257,7 @@ export function BuildArmadura() {
                     {!isEmpty && (
                       <button
                         onClick={() => setSlotEditing(slot, !isEditing)}
-                        className={`text-xs font-normal px-2 py-1 rounded transition-colors ${isEditing ? 'bg-amber-600 text-white hover:bg-amber-500' : 'text-amber-400 hover:text-amber-300 hover:bg-amber-400/10'}`}
+                        className={`text-sm font-normal px-2 py-1 rounded transition-colors ${isEditing ? 'bg-amber-600 text-white hover:bg-amber-500' : 'text-amber-300 hover:text-amber-300 hover:bg-amber-400/10'}`}
                         title={isEditing ? t("Cerrar el formulario") : t("Editar esta pieza")}
                       >
                         {isEditing ? t("Listo") : t("Editar")}
@@ -266,7 +266,7 @@ export function BuildArmadura() {
                     {piece && (
                       <button
                         onClick={() => { clearSlot(slot); setSlotEditing(slot, false); }}
-                        className="text-xs font-normal text-red-400 hover:text-red-300 hover:bg-red-400/10 px-2 py-1 rounded transition-colors"
+                        className="text-sm font-normal text-red-400 hover:text-red-200 hover:bg-red-400/10 px-2 py-1 rounded transition-colors"
                         title={t("Borrar esta pieza")}
                       >
                         {t("Limpiar")}
@@ -281,10 +281,10 @@ export function BuildArmadura() {
                 <ArmorPieceSummary piece={piece} />
               ) : !isEditing ? (
                 <div className="flex flex-col items-center justify-center gap-2 py-6 text-center">
-                  <span className="text-xs text-zinc-500">{t("Pieza vacía")}</span>
+                  <span className="text-sm text-zinc-400">{t("Pieza vacía")}</span>
                   <button
                     onClick={() => setSlotEditing(slot, true)}
-                    className="text-xs text-amber-400 hover:text-amber-300 border border-amber-600/50 hover:bg-amber-400/10 px-3 py-1.5 rounded transition-colors"
+                    className="text-sm text-amber-300 hover:text-amber-300 border border-amber-600/50 hover:bg-amber-400/10 px-3 py-1.5 rounded transition-colors"
                   >
                     {t("+ Cargar a mano")}
                   </button>
@@ -311,13 +311,13 @@ export function BuildArmadura() {
                 </div>
 
                 <div>
-                  <span className="text-xs font-medium text-zinc-500 block mb-1">{t('Calidad de Protección')}</span>
+                  <span className="text-sm font-medium text-zinc-400 block mb-1">{t('Calidad de Protección')}</span>
                   <div className="grid grid-cols-2 gap-1.5">
                     {DAMAGE_TYPES_PAIRED.map((dt) => (
                       <div key={dt} className="flex items-center gap-1.5">
-                        <DamageIcon type={dt} title={t(DAMAGE_TYPE_LABELS[dt])} className="w-[1.2em] h-[1.2em] shrink-0 text-sm" />
+                        <DamageIcon type={dt} title={t(DAMAGE_TYPE_LABELS[dt])} className="w-[1.2em] h-[1.2em] shrink-0 text-base" />
                         <select
-                          className={`flex-1 min-w-0 rounded border px-2 py-1.5 text-xs focus:outline-none focus:border-amber-500 transition-colors ${QUALITY_STYLES[piece?.protectionFactors[dt] || 'Normal']}`}
+                          className={`flex-1 min-w-0 rounded border px-2 py-1.5 text-sm focus:outline-none focus:border-amber-500 transition-colors ${QUALITY_STYLES[piece?.protectionFactors[dt] || 'Normal']}`}
                           value={piece?.protectionFactors[dt] || 'Normal'}
                           title={t(DAMAGE_TYPE_LABELS[dt])}
                           onChange={(e) => {
@@ -340,8 +340,8 @@ export function BuildArmadura() {
                 {/* Bonus de pieza: los slots dependen de la rareza */}
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <span className="text-xs font-medium text-zinc-500">
-                      Bonus <span className="font-normal text-zinc-600">· {armorBonusLimitLabel(rareza, t)}</span>
+                    <span className="text-sm font-medium text-zinc-400">
+                      Bonus <span className="font-normal text-zinc-500">· {armorBonusLimitLabel(rareza, t)}</span>
                     </span>
                     <ArmorRarezaSelect value={rareza} onChange={(r) => updateSlot(slot, { rareza: r })} />
                   </div>
@@ -358,9 +358,9 @@ export function BuildArmadura() {
                 {!isEmpty && (
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs font-medium text-zinc-500">
+                      <span className="text-sm font-medium text-zinc-400">
                         {t("Mejoras")}{' '}
-                        <span className={extraUpgrades > 0 ? 'text-red-400' : 'text-zinc-600'}>{upgrades.length}/{maxUpgrades}</span>{' '}
+                        <span className={extraUpgrades > 0 ? 'text-red-400' : 'text-zinc-500'}>{upgrades.length}/{maxUpgrades}</span>{' '}
                         <HelpPopover text={t('Mejoras de armadura: cada una agrega Resistir +1% o +2% a un tipo de daño. Cuántas lleva depende del set: Magnanitas 4 (magos 7), Champion 3 (magos 5), Dragon 2 (magos 4). El escudo y el brazalete no llevan.')} />
                       </span>
                       {upgrades.length < maxUpgrades && (
@@ -369,7 +369,7 @@ export function BuildArmadura() {
                             const newUpgrades = [...upgrades, { type: 'punzante' as DamageTypeName, value: 1 }];
                             updateSlot(slot, { upgrades: newUpgrades });
                           }}
-                          className="text-xs text-amber-400 hover:text-amber-300 transition-colors"
+                          className="text-sm text-amber-300 hover:text-amber-300 transition-colors"
                         >
                           {t("+ Mejora")}
                         </button>
@@ -408,7 +408,7 @@ export function BuildArmadura() {
                               const newUpgrades = upgrades.filter((_, j) => j !== idx);
                               updateSlot(slot, { upgrades: newUpgrades });
                             }}
-                            className="shrink-0 w-7 h-7 flex items-center justify-center text-sm text-red-400 hover:text-red-300 hover:bg-red-400/10 rounded transition-colors"
+                            className="shrink-0 w-7 h-7 flex items-center justify-center text-base text-red-400 hover:text-red-200 hover:bg-red-400/10 rounded transition-colors"
                             title={t("Eliminar mejora")}
                           >
                             ✕
@@ -417,10 +417,10 @@ export function BuildArmadura() {
                       ))}
                     </div>
                     {maxUpgrades === 0 && upgrades.length === 0 && (
-                      <p className="text-xs text-zinc-600">{t('Esta pieza no lleva mejoras.')}</p>
+                      <p className="text-sm text-zinc-500">{t('Esta pieza no lleva mejoras.')}</p>
                     )}
                     {extraUpgrades > 0 && (
-                      <p className="mt-1 text-xs text-red-400">
+                      <p className="mt-1 text-sm text-red-400">
                         {maxUpgrades === 0
                           ? t('Esta pieza no lleva mejoras: sacalas.')
                           : t('Esta pieza lleva hasta {max} mejoras: sacá {n}.', { max: maxUpgrades, n: extraUpgrades })}
@@ -431,7 +431,7 @@ export function BuildArmadura() {
                 {isEmpty && (
                   <button
                     onClick={() => setSlotEditing(slot, false)}
-                    className="w-full text-xs text-zinc-400 hover:text-zinc-200 py-1"
+                    className="w-full text-sm text-zinc-300 hover:text-zinc-100 py-1"
                   >
                     {t("Cancelar")}
                   </button>
@@ -447,12 +447,12 @@ export function BuildArmadura() {
       {hasResistances && (
         <Card title={t("Resistencias Totales (post-armadura)")} className="mb-4">
           {(armorSet.generalResistance.fisico > 0 || armorSet.generalResistance.magico > 0) && (
-            <div className="flex gap-6 mb-3 text-sm">
+            <div className="flex gap-6 mb-3 text-base">
               {armorSet.generalResistance.fisico > 0 && (
-                <div><span className="text-zinc-400">{t('Física general:')}</span> <span className="text-orange-400 font-semibold">{armorSet.generalResistance.fisico}%</span></div>
+                <div><span className="text-zinc-300">{t('Física general:')}</span> <span className="text-orange-400 font-semibold">{armorSet.generalResistance.fisico}%</span></div>
               )}
               {armorSet.generalResistance.magico > 0 && (
-                <div><span className="text-zinc-400">{t('Mágica general:')}</span> <span className="text-blue-400 font-semibold">{armorSet.generalResistance.magico}%</span></div>
+                <div><span className="text-zinc-300">{t('Mágica general:')}</span> <span className="text-blue-400 font-semibold">{armorSet.generalResistance.magico}%</span></div>
               )}
             </div>
           )}
@@ -464,14 +464,14 @@ export function BuildArmadura() {
               const upgradeRes = val - baseRes;
               return (
                 <div key={dt} className="text-center">
-                  <div className="text-xs text-zinc-500 mb-1"><DamageIcon type={dt} /> {t(DAMAGE_TYPE_LABELS[dt])}</div>
-                  <div className={`text-lg font-bold ${val > 0 ? (isPhysical ? 'text-orange-400' : 'text-blue-400') : 'text-zinc-600'}`}>
+                  <div className="text-sm text-zinc-400 mb-1"><DamageIcon type={dt} /> {t(DAMAGE_TYPE_LABELS[dt])}</div>
+                  <div className={`text-xl font-bold ${val > 0 ? (isPhysical ? 'text-orange-400' : 'text-blue-400') : 'text-zinc-500'}`}>
                     {val}%
                   </div>
                   {upgradeRes > 0 && (
-                    <div className="text-xs text-zinc-500">
+                    <div className="text-sm text-zinc-400">
                       {baseRes > 0 && <span>{baseRes}% base</span>}
-                      {baseRes > 0 && ' + '}<span className="text-amber-400">+{upgradeRes}% mejoras</span>
+                      {baseRes > 0 && ' + '}<span className="text-amber-300">+{upgradeRes}% mejoras</span>
                     </div>
                   )}
                 </div>
@@ -487,16 +487,16 @@ export function BuildArmadura() {
           title={
             <span className="flex items-center gap-2">
               {t("Bonus Totales de Armadura")}
-              {activePreset && <span className="text-xs text-zinc-500 font-normal">({t('piezas + conjunto')}: {activePreset.nombre})</span>}
+              {activePreset && <span className="text-sm text-zinc-400 font-normal">({t('piezas + conjunto')}: {activePreset.nombre})</span>}
             </span>
           }
           className="mb-4"
         >
-          <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+          <div className="flex flex-wrap gap-x-5 gap-y-1 text-base">
             {ARMOR_BONUS_TYPES.filter((dt) => bonusTotals[dt]).map((dt) => (
               <div key={dt}>
-                <span className="text-zinc-400">{t(ARMOR_BONUS_LABELS[dt])}:</span>{' '}
-                <span className="text-amber-400 font-semibold">+{bonusTotals[dt]}</span>
+                <span className="text-zinc-300">{t(ARMOR_BONUS_LABELS[dt])}:</span>{' '}
+                <span className="text-amber-300 font-semibold">+{bonusTotals[dt]}</span>
               </div>
             ))}
           </div>
@@ -505,9 +505,9 @@ export function BuildArmadura() {
 
       {/* Modificadores */}
       <ArmorModifiersSection title={t("Modificadores (habilidades activas)")} armorSet={armorSet}>
-        <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-xs mb-4 mt-3">
-          <div><span className="text-amber-400 font-semibold">{t("Armadura %")}</span> <span className="text-zinc-500">{t("— Bonus porcentual global de habilidades/buffs a toda la armadura.")}</span></div>
-          <div><span className="text-amber-400 font-semibold">{t("FP")}</span> <span className="text-zinc-500">{t('— Factor de Protección. Calidad de la pieza contra cada tipo de daño.')}</span></div>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm mb-4 mt-3">
+          <div><span className="text-amber-300 font-semibold">{t("Armadura %")}</span> <span className="text-zinc-400">{t("— Bonus porcentual global de habilidades/buffs a toda la armadura.")}</span></div>
+          <div><span className="text-amber-300 font-semibold">{t("FP")}</span> <span className="text-zinc-400">{t('— Factor de Protección. Calidad de la pieza contra cada tipo de daño.')}</span></div>
         </div>
         <div className="space-y-4">
           <div className="grid grid-cols-3 gap-3">
@@ -541,7 +541,7 @@ export function BuildArmadura() {
           </div>
 
           <div>
-            <span className="text-xs font-medium text-zinc-400 block mb-2">{t("Resistencia por Tipo %")} <HelpPopover text={t('Reducción porcentual específica por tipo de daño. Se aplica después de la protección de armadura.')} /></span>
+            <span className="text-sm font-medium text-zinc-300 block mb-2">{t("Resistencia por Tipo %")} <HelpPopover text={t('Reducción porcentual específica por tipo de daño. Se aplica después de la protección de armadura.')} /></span>
             <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
               {ALL_DAMAGE_TYPES.map((dt) => (
                 <Input
@@ -579,7 +579,7 @@ export function BuildArmadura() {
           </div>
 
           <div>
-            <span className="text-xs font-medium text-zinc-400 block mb-2">{t('Barrera Mágica por Tipo')} <HelpPopover text={t('Puntos de barrera mágica que absorben daño de ese tipo antes de que llegue a tu vida. Se consumen con cada golpe.')} /></span>
+            <span className="text-sm font-medium text-zinc-300 block mb-2">{t('Barrera Mágica por Tipo')} <HelpPopover text={t('Puntos de barrera mágica que absorben daño de ese tipo antes de que llegue a tu vida. Se consumen con cada golpe.')} /></span>
             <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
               {ALL_DAMAGE_TYPES.map((dt) => (
                 <Input

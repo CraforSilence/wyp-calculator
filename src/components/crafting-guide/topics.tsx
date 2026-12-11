@@ -4,6 +4,7 @@ import { BossWeapons } from './BossWeapons';
 import { MagnaniteSets } from './MagnaniteSets';
 import { Materials } from './Materials';
 import { Upgrades } from './Upgrades';
+import { UpgradeSimulator } from './UpgradeSimulator';
 import { ResourceMap } from './ResourceMap';
 
 // Una pestaña de una página de Crafteo. El id va en la URL (#id) para poder compartirla.
@@ -25,5 +26,6 @@ export const GEAR_TOPICS: GuideTopic[] = [
 export const MATERIAL_TOPICS: GuideTopic[] = [
   { id: 'materiales', label: 'Materiales', render: (t) => <Materials t={t} /> },
   { id: 'mejoras', label: 'Mejoras', render: (t) => <Upgrades t={t} /> },
+  { id: 'simulador', label: 'Simular mejora', render: (t) => <UpgradeSimulator t={t} /> },
   { id: 'mapa', label: 'Mapa de materiales', render: (t) => <ResourceMap t={t} /> },
 ];

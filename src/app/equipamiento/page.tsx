@@ -9,6 +9,7 @@ import { useT, type TFunction } from '@/i18n/I18nProvider';
 import { BOX_GROUPS, EQUIPMENT_BOXES, formatBoxValue, type EquipmentBox } from '@/data/equipment-boxes';
 import { FORGE_BOXES } from '@/data/weapon-forge';
 import { WeaponForge } from '@/components/equipment/WeaponForge';
+import { LabelWithIcon } from '@/components/ui/LabelWithIcon';
 
 export default function EquipamientoPage() {
   const t = useT();
@@ -34,7 +35,7 @@ export default function EquipamientoPage() {
           const groupLabel = g.sub ? `${t(g.label)} · ${t(g.sub)}` : t(g.label);
           return (
             <div key={g.id}>
-              <div className="mb-1 text-[11px] uppercase tracking-wider text-zinc-500">{groupLabel}</div>
+              <div className="mb-1 text-xs uppercase tracking-wider text-zinc-400">{groupLabel}</div>
               <nav className="inline-flex flex-wrap rounded-md border border-zinc-800 bg-zinc-900 p-0.5" aria-label={groupLabel}>
                 {boxes.map((b) => {
                   const active = b.id === boxId;
@@ -43,8 +44,8 @@ export default function EquipamientoPage() {
                       key={b.id}
                       onClick={() => setBoxId(b.id)}
                       aria-pressed={active}
-                      className={`flex items-center gap-2 px-3 py-1.5 rounded text-sm font-medium transition-colors cursor-pointer ${
-                        active ? 'bg-amber-900/30 text-amber-400' : 'text-zinc-400 hover:text-zinc-200'
+                      className={`flex items-center gap-2 px-3 py-1.5 rounded text-base font-medium transition-colors cursor-pointer ${
+                        active ? 'bg-amber-900/30 text-amber-300' : 'text-zinc-300 hover:text-zinc-100'
                       }`}
                     >
                       <img src={b.icon} alt="" className="w-5 h-5" />
@@ -74,14 +75,14 @@ export default function EquipamientoPage() {
                 className={`rounded-lg border px-4 py-2.5 text-left transition-colors cursor-pointer ${
                   active
                     ? 'border-amber-500/70 bg-amber-900/25 text-amber-300'
-                    : 'border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-600 hover:text-zinc-100'
+                    : 'border-zinc-800 bg-zinc-900 text-zinc-200 hover:border-zinc-600 hover:text-zinc-100'
                 }`}
               >
-                <span className="flex items-center gap-2 text-sm font-semibold">
+                <span className="flex items-center gap-2 text-base font-semibold">
                   {v.label}
                   {v.id === 'simulador' && !active && <Badge variant="legendary">{t('Nuevo')}</Badge>}
                 </span>
-                <span className="block text-xs text-zinc-500 mt-0.5">{v.sub}</span>
+                <span className="block text-sm text-zinc-400 mt-0.5">{v.sub}</span>
               </button>
             );
           })}
@@ -93,7 +94,7 @@ export default function EquipamientoPage() {
       ) : (
         <>
           <BoxTable key={box.id} box={box} t={t} />
-          <p className="text-xs text-zinc-500 mt-3">
+          <p className="text-sm text-zinc-400 mt-3">
             <Badge variant="legendary" className="mr-1">L</Badge>
             {t('Solo se puede elegir en la Caja Legendaria.')}
           </p>
@@ -109,7 +110,7 @@ function BoxTable({ box, t }: { box: EquipmentBox; t: TFunction }) {
 
   const title = (
     <span className="flex items-center justify-between gap-3">
-      <span className="flex items-center gap-2.5 text-base">
+      <span className="flex items-center gap-2.5 text-lg">
         <img src={box.icon} alt="" className="w-7 h-7" />
         {t(box.label)}
       </span>
@@ -130,23 +131,23 @@ function BoxTable({ box, t }: { box: EquipmentBox; t: TFunction }) {
 
   const row = (m: EquipmentBox['modifiers'][number], i: number) => (
     <tr key={`${m.name}-${i}`} className="border-b border-zinc-800/50 last:border-0 hover:bg-zinc-800/40 transition-colors">
-      <td className="py-3 px-3 text-zinc-200">
+      <td className="py-3 px-3 text-zinc-100">
         <span className="inline-flex items-center gap-2">
           {m.legendary && <Badge variant="legendary">L</Badge>}
-          {t(m.name)}
+          <LabelWithIcon label={m.name} text={t(m.name)} />
         </span>
       </td>
-      <td className="py-3 px-3 text-right text-zinc-300">{formatBoxValue(m, m.base)}</td>
-      <td className="py-3 px-3 text-right font-semibold text-amber-400">{formatBoxValue(m, m.max)}</td>
+      <td className="py-3 px-3 text-right text-zinc-200">{formatBoxValue(m, m.base)}</td>
+      <td className="py-3 px-3 text-right font-semibold text-amber-300">{formatBoxValue(m, m.max)}</td>
     </tr>
   );
 
   return (
     <Card title={title}>
       <div className="overflow-x-auto -mx-2">
-        <table className="w-full min-w-[22rem] text-base tabular-nums">
+        <table className="w-full min-w-[22rem] text-lg tabular-nums">
           <thead>
-            <tr className="border-b border-zinc-800 text-sm text-zinc-500">
+            <tr className="border-b border-zinc-800 text-base text-zinc-400">
               <th className="py-2.5 px-3 text-left font-medium">{t('Modificador')}</th>
               <th className="py-2.5 px-3 text-right font-medium w-28">{t('Base')}</th>
               <th className="py-2.5 px-3 text-right font-medium w-32">{t('Elevable a')}</th>
@@ -156,7 +157,7 @@ function BoxTable({ box, t }: { box: EquipmentBox; t: TFunction }) {
             {common.map(row)}
             {legendary.length > 0 && (
               <tr>
-                <td colSpan={3} className="pt-4 pb-1.5 px-3 text-xs uppercase tracking-wider text-zinc-500">
+                <td colSpan={3} className="pt-4 pb-1.5 px-3 text-sm uppercase tracking-wider text-zinc-400">
                   {t('Extra de la Caja Legendaria')}
                 </td>
               </tr>

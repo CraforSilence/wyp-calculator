@@ -25,7 +25,7 @@ export function useToast() {
 const VARIANT_STYLES: Record<ToastVariant, string> = {
   success: 'bg-emerald-900/90 border-emerald-700 text-emerald-200',
   error: 'bg-red-900/90 border-red-700 text-red-200',
-  info: 'bg-zinc-800/90 border-zinc-600 text-zinc-200',
+  info: 'bg-zinc-800/90 border-zinc-600 text-zinc-100',
 };
 
 const VARIANT_ICONS: Record<ToastVariant, string> = {
@@ -42,13 +42,13 @@ function ToastItem({ toast: t, onRemove }: { toast: Toast; onRemove: (id: number
 
   return (
     <div
-      className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border text-sm font-medium shadow-lg animate-toast-in ${VARIANT_STYLES[t.variant]}`}
+      className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border text-base font-medium shadow-lg animate-toast-in ${VARIANT_STYLES[t.variant]}`}
     >
-      <span className="text-xs font-bold w-4 text-center shrink-0">{VARIANT_ICONS[t.variant]}</span>
+      <span className="text-sm font-bold w-4 text-center shrink-0">{VARIANT_ICONS[t.variant]}</span>
       <span>{t.message}</span>
       <button
         onClick={() => onRemove(t.id)}
-        className="ml-2 opacity-60 hover:opacity-100 transition-opacity text-base leading-none cursor-pointer"
+        className="ml-2 opacity-60 hover:opacity-100 transition-opacity text-lg leading-none cursor-pointer"
         aria-label="Cerrar"
       >
         &times;

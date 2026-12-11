@@ -38,8 +38,8 @@ export function Modal({ open, onClose, title, children, size = 'lg' }: ModalProp
       className={`m-auto bg-zinc-900 border border-zinc-700 rounded-lg shadow-2xl text-zinc-100 p-0 ${SIZE_CLASSES[size]} w-[calc(100%-2rem)] backdrop:bg-black/60`}
     >
       <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-800">
-        <h2 className="text-base font-semibold">{title}</h2>
-        <button onClick={onClose} className="text-zinc-400 hover:text-zinc-200 text-lg cursor-pointer">&times;</button>
+        <h2 className="text-lg font-semibold">{title}</h2>
+        <button onClick={onClose} className="text-zinc-300 hover:text-zinc-100 text-xl cursor-pointer">&times;</button>
       </div>
       <div className="p-4 max-h-[80vh] overflow-y-auto">{children}</div>
     </dialog>

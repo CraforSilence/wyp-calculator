@@ -61,24 +61,24 @@ export function ImportModal({ open, onClose, expectedType, onImport }: ImportMod
     <Modal open={open} onClose={handleClose} title={t("Importar")}>
       <div className="space-y-4">
         <div>
-          <label className="block text-xs text-zinc-400 mb-1">{t('Pegá el código para compartir')}</label>
+          <label className="block text-sm text-zinc-300 mb-1">{t('Pegá el código para compartir')}</label>
           <textarea
             value={code}
             onChange={(e) => handleCodeChange(e.target.value)}
             placeholder="WYP-W:..."
             rows={4}
-            className="w-full bg-zinc-800 border border-zinc-700 rounded px-3 py-2 text-sm text-zinc-200 placeholder:text-zinc-600 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500/30 font-mono resize-none"
+            className="w-full bg-zinc-800 border border-zinc-700 rounded px-3 py-2 text-base text-zinc-100 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500/30 font-mono resize-none"
           />
         </div>
 
         {error && (
-          <div className="text-sm text-red-400 bg-red-900/20 border border-red-800/50 rounded px-3 py-2">
+          <div className="text-base text-red-400 bg-red-900/20 border border-red-800/50 rounded px-3 py-2">
             {error}
           </div>
         )}
 
         {preview && (
-          <div className="text-sm text-emerald-400 bg-emerald-900/20 border border-emerald-800/50 rounded px-3 py-2">
+          <div className="text-base text-emerald-400 bg-emerald-900/20 border border-emerald-800/50 rounded px-3 py-2">
             {getSharePreview(preview, t)}
           </div>
         )}

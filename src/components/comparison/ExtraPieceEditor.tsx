@@ -69,7 +69,7 @@ export function ExtraPieceEditor({ slot, piece, onChange, onReset }: ExtraPieceE
           <span className="inline-flex items-center justify-center w-8 h-8 rounded border border-zinc-700 bg-zinc-800 p-0.5">
             <img src={ARMOR_SLOT_ICONS[slot]} alt="" className="w-full h-full object-contain" />
           </span>
-          <span className="text-sm font-medium text-zinc-200">{t(ARMOR_SLOT_LABELS[slot])}</span>
+          <span className="text-base font-medium text-zinc-100">{t(ARMOR_SLOT_LABELS[slot])}</span>
           <Button size="sm" variant="ghost" className="ml-auto" onClick={onReset}>{t("Restaurar")}</Button>
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -77,14 +77,14 @@ export function ExtraPieceEditor({ slot, piece, onChange, onReset }: ExtraPieceE
           <Input label={t("BCMT")} type="number" min={0} value={piece.bcmt} onChange={(e) => update({ bcmt: Number(e.target.value) })} />
         </div>
         <div>
-          <span className="text-[11px] text-zinc-500 mb-1 block">{t('Factor de protección')}</span>
+          <span className="text-xs text-zinc-400 mb-1 block">{t('Factor de protección')}</span>
           <div className="grid grid-cols-2 gap-1.5">
             {DAMAGE_TYPES_PAIRED.map((dt) => (
               <div key={dt} className="flex items-center gap-1.5">
-                <DamageIcon type={dt} title={t(DAMAGE_TYPE_LABELS[dt])} className="w-[1.2em] h-[1.2em] shrink-0 text-sm" />
+                <DamageIcon type={dt} title={t(DAMAGE_TYPE_LABELS[dt])} className="w-[1.2em] h-[1.2em] shrink-0 text-base" />
                 <select
                   aria-label={`${t(DAMAGE_TYPE_LABELS[dt])}: ${t('Factor de protección')}`}
-                  className={`flex-1 min-w-0 rounded border px-2 py-1.5 text-xs focus:outline-none focus:border-amber-500 transition-colors ${QUALITY_STYLES[piece.protectionFactors[dt] || 'Normal']}`}
+                  className={`flex-1 min-w-0 rounded border px-2 py-1.5 text-sm focus:outline-none focus:border-amber-500 transition-colors ${QUALITY_STYLES[piece.protectionFactors[dt] || 'Normal']}`}
                   value={piece.protectionFactors[dt] || 'Normal'}
                   onChange={(e) => update({ protectionFactors: { ...piece.protectionFactors, [dt]: e.target.value as ProtectionQuality } })}
                 >
@@ -96,7 +96,7 @@ export function ExtraPieceEditor({ slot, piece, onChange, onReset }: ExtraPieceE
         </div>
       </div>
       <div>
-        <span className="text-[11px] text-zinc-500 mb-1 block">{t("Bonuses")}</span>
+        <span className="text-xs text-zinc-400 mb-1 block">{t("Bonuses")}</span>
         <ArmorBonusSlots
           bonuses={piece.bonuses}
           slot={slot}

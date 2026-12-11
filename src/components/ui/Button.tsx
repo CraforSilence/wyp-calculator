@@ -10,14 +10,14 @@ const variantStyles: Record<Variant, string> = {
   secondary: 'bg-zinc-700 hover:bg-zinc-600 text-zinc-100',
   danger: 'bg-red-700 hover:bg-red-600 text-white',
   // Para acciones de borrar/ocultar que se repiten en listas: no compiten con el contenido
-  'danger-ghost': 'bg-transparent hover:bg-red-500/10 text-red-400 hover:text-red-300',
-  ghost: 'bg-transparent hover:bg-zinc-800 text-zinc-300',
+  'danger-ghost': 'bg-transparent hover:bg-red-500/10 text-red-400 hover:text-red-200',
+  ghost: 'bg-transparent hover:bg-zinc-800 text-zinc-200',
 };
 
 const sizeStyles: Record<Size, string> = {
-  sm: 'px-2 py-1 text-xs',
-  md: 'px-3 py-1.5 text-sm',
-  lg: 'px-4 py-2 text-base',
+  sm: 'px-2 py-1 text-sm',
+  md: 'px-3 py-1.5 text-base',
+  lg: 'px-4 py-2 text-lg',
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

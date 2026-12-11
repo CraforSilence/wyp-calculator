@@ -222,7 +222,7 @@ function WeaponForm({ weapon, onWeaponChange, showPreload = true, fixedClase, al
           <div className={`flex-1 min-w-0 grid gap-3 ${showPreload ? 'sm:grid-cols-2' : ''}`}>
             {showPreload && (
               <div className="flex flex-col gap-1 min-w-0">
-                <label className="text-xs text-zinc-400 font-medium flex items-center gap-1.5">
+                <label className="text-sm text-zinc-300 font-medium flex items-center gap-1.5">
                   {t("Precargar arma existente")}
                   {loadedWeapon && <span className="text-emerald-400">{t("✓ cargada")}</span>}
                 </label>
@@ -232,7 +232,7 @@ function WeaponForm({ weapon, onWeaponChange, showPreload = true, fixedClase, al
                     const found = savedWeapons.find((w) => w.id === e.target.value);
                     if (found) loadWeapon(found);
                   }}
-                  className={`w-full bg-zinc-800 border rounded px-2.5 py-1.5 text-sm text-zinc-100 focus:outline-none ${
+                  className={`w-full bg-zinc-800 border rounded px-2.5 py-1.5 text-base text-zinc-100 focus:outline-none ${
                     loadedWeapon
                       ? 'border-emerald-500 ring-1 ring-emerald-500/40 focus:border-emerald-400'
                       : 'border-zinc-700 focus:border-amber-500'
@@ -279,7 +279,7 @@ function WeaponForm({ weapon, onWeaponChange, showPreload = true, fixedClase, al
               <SectionHeader title={t("Daño Base")} help={t('Daño nominal del arma visible en el tooltip del juego. Poné el tipo de daño y los valores mínimo y máximo.')}>
                 {damageRows.length < 6 && (
                   <button type="button" onClick={() => setDamageRows([...damageRows, { tipo: 'punzante', min: 0, max: 0 }])}
-                    className="text-xs text-amber-400 hover:text-amber-300">{t("+ Tipo")}</button>
+                    className="text-sm text-amber-300 hover:text-amber-300">{t("+ Tipo")}</button>
                 )}
               </SectionHeader>
               <div className="space-y-2">
@@ -291,7 +291,7 @@ function WeaponForm({ weapon, onWeaponChange, showPreload = true, fixedClase, al
                         renderIcon={(v) => <DamageIcon type={v as DamageTypeName} />} className="w-full" />
                     </div>
                     <Input tooltip={t('Daño mínimo del arma para este tipo')} type="number" placeholder={t('Mín')} value={row.min || ''} onChange={(e) => updateDamage(i, { min: Number(e.target.value) })} className="w-16 sm:w-20" />
-                    <span className="text-zinc-600">–</span>
+                    <span className="text-zinc-500">–</span>
                     <Input tooltip={t('Daño máximo del arma para este tipo')} type="number" placeholder={t('Máx')} value={row.max || ''} onChange={(e) => updateDamage(i, { max: Number(e.target.value) })} className="w-16 sm:w-20" />
                     <span className="w-7 shrink-0">
                       {damageRows.length > 1 && (
@@ -306,7 +306,7 @@ function WeaponForm({ weapon, onWeaponChange, showPreload = true, fixedClase, al
             {/* Muescas: 1, salvo las Arcanas que tienen 2 */}
             <section>
               <SectionHeader title={t("Muescas")} help={t('Gemas incrustadas en el arma. Las de daño agregan daño especial que solo reduce el Factor de Protección (FP), no la armadura completa. Las de Vel. Ataque / Vel. Invocación agregan % de velocidad. Solo las Arcanas tienen 2 muescas.')}>
-                <span className="text-xs text-zinc-500">{slots.muescas} {slots.muescas === 1 ? t("muesca") : t("muescas")}</span>
+                <span className="text-sm text-zinc-400">{slots.muescas} {slots.muescas === 1 ? t("muesca") : t("muescas")}</span>
               </SectionHeader>
               <SlotEditor
                 rows={muescaRows}
@@ -325,7 +325,7 @@ function WeaponForm({ weapon, onWeaponChange, showPreload = true, fixedClase, al
           {/* Derecha: bonus (la cantidad de slots depende de la rareza) */}
           <section>
             <SectionHeader title={t("Bonus")} help={t('Modificadores adicionales del arma: atributos, crítico, velocidad de ataque y daño extra por tipo. Se ven en el tooltip del arma. La cantidad de slots depende de la rareza.')}>
-              <span className="text-xs text-zinc-500">{slots.bonus} {slots.bonus === 1 ? t("slot") : t("slots")}</span>
+              <span className="text-sm text-zinc-400">{slots.bonus} {slots.bonus === 1 ? t("slot") : t("slots")}</span>
             </SectionHeader>
             <SlotEditor
               rows={bonusRows}
@@ -402,7 +402,7 @@ function ArrowForm({ arrows, onArrowsChange }: ArrowFormProps) {
       {/* Damage types */}
       <div>
         <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-medium text-zinc-400">{t('Daño de Flecha')} <HelpPopover text={t('Daño base de las flechas. Se suma al daño del arco.')} /></span>
+          <span className="text-sm font-medium text-zinc-300">{t('Daño de Flecha')} <HelpPopover text={t('Daño base de las flechas. Se suma al daño del arco.')} /></span>
           {damageRows.length < 4 && (
             <Button size="sm" variant="ghost" onClick={() => setDamageRows([...damageRows, { tipo: 'punzante', min: 0, max: 0 }])}>{t("+ Tipo")}</Button>
           )}
@@ -425,7 +425,7 @@ function ArrowForm({ arrows, onArrowsChange }: ArrowFormProps) {
       {/* Bonuses */}
       <div>
         <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-medium text-zinc-400">{t("Bonus de Flecha")} <HelpPopover text={t('Modificadores de las flechas: Destreza, crítico y daño extra por tipo.')} /></span>
+          <span className="text-sm font-medium text-zinc-300">{t("Bonus de Flecha")} <HelpPopover text={t('Modificadores de las flechas: Destreza, crítico y daño extra por tipo.')} /></span>
           {bonusRows.length < 6 && (
             <Button size="sm" variant="ghost" onClick={() => setBonusRows([...bonusRows, { tipo: 'Destreza', valor: 0 }])}>{t("+ Bonus")}</Button>
           )}
@@ -505,24 +505,24 @@ export function BuildArma() {
       {/* Weapon mode toggle for Bárbaro */}
       {isBarbaro && (
         <div>
-          <label className="text-xs text-zinc-400 font-medium mb-1 block">{t("Modo de Arma")}</label>
+          <label className="text-sm text-zinc-300 font-medium mb-1 block">{t("Modo de Arma")}</label>
           <div className="flex gap-1 bg-zinc-800 rounded-lg p-1">
             <button
               onClick={() => setWeaponMode('2manos')}
-              className={`flex-1 px-3 py-1.5 text-sm rounded-md transition-colors ${
+              className={`flex-1 px-3 py-1.5 text-base rounded-md transition-colors ${
                 weaponMode === '2manos'
                   ? 'bg-amber-600 text-white font-medium'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  : 'text-zinc-300 hover:text-zinc-100'
               }`}
             >
               {t("2 Manos")}
             </button>
             <button
               onClick={() => setWeaponMode('duales')}
-              className={`flex-1 px-3 py-1.5 text-sm rounded-md transition-colors ${
+              className={`flex-1 px-3 py-1.5 text-base rounded-md transition-colors ${
                 weaponMode === 'duales'
                   ? 'bg-amber-600 text-white font-medium'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  : 'text-zinc-300 hover:text-zinc-100'
               }`}
             >
               {t("Duales")}
@@ -532,7 +532,7 @@ export function BuildArma() {
       )}
 
       {invalid.length > 0 && (
-        <div className="rounded-md border border-red-800/60 bg-red-900/20 px-3 py-2 text-sm text-red-300 flex flex-wrap items-center gap-3">
+        <div className="rounded-md border border-red-800/60 bg-red-900/20 px-3 py-2 text-base text-red-200 flex flex-wrap items-center gap-3">
           <span className="flex-1 min-w-48">
             {invalid.map((x) => t('"{arma}" es {tipo}: el {subclase} no puede usarla.', { arma: x.w.nombre || t('El arma'), tipo: t(x.w.subcategoria), subclase: t(character.subclase) })).join(' ')}{' '}
             {t('Los daños de abajo no corresponden a tu personaje.')}

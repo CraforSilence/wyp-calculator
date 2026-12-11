@@ -10,6 +10,7 @@ import { useCharacter } from '@/hooks/useCharacter';
 import { useWeapons } from '@/hooks/useWeapons';
 import { calcWeaponDamage } from '@/lib/engine/damage';
 import { DAMAGE_TYPE_LABELS } from '@/lib/engine/constants';
+import { DamageText } from '@/components/ui/LabelWithIcon';
 import { useT, type TFunction } from '@/i18n/I18nProvider';
 import {
   FORGE_RARITIES, forgeWeaponDamage, formatForgeValue,
@@ -127,7 +128,7 @@ export function WeaponForge({ forge }: { forge: ForgeBox }) {
 
   return (
     <Card title={t('Simulador de la caja')}>
-      <p className="text-sm text-zinc-400 mb-4">
+      <p className="text-base text-zinc-300 mb-4">
         {t('Armá el arma como en la caja del juego: un modificador por grupo. A la derecha se ve cómo queda mejorada a {material} y con los elevables al máximo.', { material: t(forge.maxMaterial) })}
       </p>
 
@@ -142,15 +143,15 @@ export function WeaponForge({ forge }: { forge: ForgeBox }) {
             : [{ value: '', label: t('Todavía no hay armas cargadas') }]}
         />
         <div>
-          <span className="block text-xs font-medium text-zinc-400 mb-1">{t('Rareza')}</span>
+          <span className="block text-sm font-medium text-zinc-300 mb-1">{t('Rareza')}</span>
           <div className="inline-flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5" role="group" aria-label={t('Rareza')}>
             {FORGE_RARITIES.map((r) => (
               <button
                 key={r.name}
                 onClick={() => changeRareza(r.name)}
                 aria-pressed={rareza === r.name}
-                className={`px-3 py-1.5 rounded text-sm font-medium transition-colors cursor-pointer ${
-                  rareza === r.name ? 'bg-amber-900/30 text-amber-400' : 'text-zinc-400 hover:text-zinc-200'
+                className={`px-3 py-1.5 rounded text-base font-medium transition-colors cursor-pointer ${
+                  rareza === r.name ? 'bg-amber-900/30 text-amber-300' : 'text-zinc-300 hover:text-zinc-100'
                 }`}
               >
                 {t(r.name)}
@@ -181,7 +182,7 @@ export function WeaponForge({ forge }: { forge: ForgeBox }) {
               />
               </div>
               <label
-                className={`flex items-center gap-1.5 pb-2 text-sm whitespace-nowrap ${canElevate ? 'text-zinc-300 cursor-pointer' : 'text-zinc-600'}`}
+                className={`flex items-center gap-1.5 pb-2 text-base whitespace-nowrap ${canElevate ? 'text-zinc-200 cursor-pointer' : 'text-zinc-500'}`}
                 title={!picked ? t('Elegí un modificador primero') : !canElevate ? t('Ya marcaste {n} elevables', { n: maxElevables }) : undefined}
               >
                 <input
@@ -197,13 +198,13 @@ export function WeaponForge({ forge }: { forge: ForgeBox }) {
           );
         })}
       </div>
-      <p className="text-xs text-zinc-500 mb-5">
+      <p className="text-sm text-zinc-400 mb-5">
         {t('Elevables: {usados} de {max}.', { usados: usedElevables, max: maxElevables })}
         {rareza === 'Épica' && ` ${t('La Épica no tiene el modificador extra de la Legendaria.')}`}
       </p>
 
       {!base || !boxWeapon || !maxWeapon ? (
-        <div className="rounded-lg border border-dashed border-zinc-700 p-4 text-sm text-zinc-400">
+        <div className="rounded-lg border border-dashed border-zinc-700 p-4 text-base text-zinc-300">
           {t('Las armas de esta caja se agregan más adelante. Por ahora se pueden ver los modificadores y sus valores.')}
         </div>
       ) : (
@@ -222,7 +223,7 @@ export function WeaponForge({ forge }: { forge: ForgeBox }) {
       </div>
       )}
 
-      <p className="text-xs text-zinc-500 mt-3">
+      <p className="text-sm text-zinc-400 mt-3">
         {isOwnClass
           ? t('El resumen usa los stats de tu personaje.')
           : t('El resumen usa los stats de tu personaje, que no es {clase}: los números no van a servir de mucho.', { clase: t(forge.claseRequerida) })}
@@ -247,45 +248,45 @@ function ForgeColumn({
   return (
     <div className="flex flex-col">
       <div className="mb-2">
-        <div className="text-sm font-semibold text-zinc-200">{title}</div>
-        <div className="text-xs text-zinc-500 h-4">{subtitle}</div>
+        <div className="text-base font-semibold text-zinc-100">{title}</div>
+        <div className="text-sm text-zinc-400 h-4">{subtitle}</div>
       </div>
 
       {/* Tooltip con el mismo orden que el del juego */}
-      <div className="rounded-lg border border-sky-900/60 bg-slate-900/80 p-3 text-sm leading-relaxed tabular-nums flex-1">
+      <div className="rounded-lg border border-sky-900/60 bg-slate-900/80 p-3 text-base leading-relaxed tabular-nums flex-1">
         <div className="font-semibold text-orange-400">{base.nombre} ({base.nivel})</div>
         <div className="text-orange-400/90 mb-2">{t('de {material}', { material: t(material) })} ({t(base.calidad)})</div>
-        <div className="text-zinc-200">{t('Daño')} (+{weapon.bonusAtributo}):</div>
-        <div className="text-zinc-200 mb-1">
+        <div className="text-zinc-100">{t('Daño')} (+{weapon.bonusAtributo}):</div>
+        <div className="text-zinc-100 mb-1">
           {Object.entries(base.tiposDano).map(([tipo, [min, max]]) => (
-            <span key={tipo} className="mr-3">
-              <span className="text-zinc-400">{t(DAMAGE_TYPE_LABELS[tipo as DamageTypeName])}</span> {min}-{max}
+            <span key={tipo} className="mr-3 inline-flex items-center gap-1">
+              <DamageText type={tipo as DamageTypeName} text={t(DAMAGE_TYPE_LABELS[tipo as DamageTypeName])} /> <b>{min}-{max}</b>
             </span>
           ))}
         </div>
-        <div className="text-zinc-300">{t('Categoría')}: {t(base.tipoItem)}</div>
-        <div className="text-zinc-300">{t('Velocidad de ataque')}: {t(VELOCIDAD_LABELS[base.velocidad])}</div>
-        <div className="text-zinc-300">{t('Rango')}: {base.rango}</div>
-        <div className="text-zinc-300">{t('Durabilidad')}: {base.durabilidad}</div>
-        <div className="text-zinc-300">{t('Peso')}: {base.peso} Kgs</div>
-        <div className="text-zinc-300">{t('Ítem nivel')} {base.nivel}</div>
-        <div className="text-zinc-300 mb-2">{t('Requiere {clase} nivel {n}', { clase: t(forge.claseRequerida), n: base.nivel })}</div>
+        <div className="text-zinc-200">{t('Categoría')}: {t(base.tipoItem)}</div>
+        <div className="text-zinc-200">{t('Velocidad de ataque')}: {t(VELOCIDAD_LABELS[base.velocidad])}</div>
+        <div className="text-zinc-200">{t('Rango')}: {base.rango}</div>
+        <div className="text-zinc-200">{t('Durabilidad')}: {base.durabilidad}</div>
+        <div className="text-zinc-200">{t('Peso')}: {base.peso} Kgs</div>
+        <div className="text-zinc-200">{t('Ítem nivel')} {base.nivel}</div>
+        <div className="text-zinc-200 mb-2">{t('Requiere {clase} nivel {n}', { clase: t(forge.claseRequerida), n: base.nivel })}</div>
 
-        <div className="text-sky-300">{t('Chance de crítico')} +{forge.critFijo}%</div>
+        <div className="text-sky-200">{t('Chance de crítico')} +{forge.critFijo}%</div>
         {mods.map(({ option: o, elevable }) => {
           const v = atMax && elevable ? o.max : o.base;
           return (
-            <div key={o.id} className={atMax && elevable ? 'text-amber-300' : 'text-sky-300'}>
+            <div key={o.id} className={atMax && elevable ? 'text-amber-300' : 'text-sky-200'}>
               {t(o.label)} {formatForgeValue(o, v)}
               {elevable && !atMax && <span className="text-sky-400/80"> ({t('Elevable a {v}', { v: formatForgeValue(o, o.max) })})</span>}
             </div>
           );
         })}
         {Array.from({ length: slotsCount - mods.length }, (_, k) => (
-          <div key={`empty-${k}`} className="text-zinc-500">{t('Modificador vacío')}</div>
+          <div key={`empty-${k}`} className="text-zinc-400">{t('Modificador vacío')}</div>
         ))}
         <div className={`mt-2 ${rareza === 'Legendaria' ? 'text-amber-500' : 'text-purple-400'}`}>{t(rareza)}</div>
-        <div className="text-zinc-400">{t('Vinculado al personaje')}</div>
+        <div className="text-zinc-300">{t('Vinculado al personaje')}</div>
       </div>
 
       {/* Resumen como en Armas */}
@@ -309,8 +310,8 @@ function ForgeColumn({
 function Stat({ label, value, accent }: { label: string; value: string | number; accent?: boolean }) {
   return (
     <div>
-      <div className="text-xs text-zinc-500">{label}</div>
-      <div className={`text-sm font-semibold ${accent ? 'text-amber-400' : 'text-zinc-200'}`}>{value}</div>
+      <div className="text-sm text-zinc-400">{label}</div>
+      <div className={`text-base font-semibold ${accent ? 'text-amber-300' : 'text-zinc-100'}`}>{value}</div>
     </div>
   );
 }

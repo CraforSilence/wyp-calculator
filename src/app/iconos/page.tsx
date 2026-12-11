@@ -24,7 +24,7 @@ function IconCard({ label, render }: { label: string; render: (size: string) => 
   return (
     <div className="rounded-lg border border-zinc-700 bg-zinc-900 p-4 flex flex-col items-center gap-3">
       <div className="flex items-end gap-4">{SIZES.map((s) => <span key={s}>{render(s)}</span>)}</div>
-      <span className="text-sm text-zinc-300">{label}</span>
+      <span className="text-base text-zinc-200">{label}</span>
     </div>
   );
 }
@@ -35,11 +35,11 @@ export default function IconosPage() {
   return (
     <main className="max-w-5xl mx-auto px-4 py-8 space-y-6">
       <h1 className="text-2xl font-bold">Íconos de personaje</h1>
-      <h2 className="text-lg font-semibold text-amber-400">Clases</h2>
+      <h2 className="text-xl font-semibold text-amber-300">Clases</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {clases.map((c) => <IconCard key={c} label={c} render={(s) => <ClassIcon clase={c} className={s} />} />)}
       </div>
-      <h2 className="text-lg font-semibold text-amber-400">Daño y bonus</h2>
+      <h2 className="text-xl font-semibold text-amber-300">Daño y bonus</h2>
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2">
         {STATS.map((id) => (
           <div key={id} className="rounded-lg border border-zinc-700 bg-zinc-900 p-3 flex flex-col items-center gap-2">
@@ -48,15 +48,15 @@ export default function IconosPage() {
               <StatIcon id={id} className="w-6 h-6" />
               <StatIcon id={id} className="w-12 h-12" />
             </div>
-            <span className="text-xs text-zinc-400">{id}</span>
+            <span className="text-sm text-zinc-300">{id}</span>
           </div>
         ))}
       </div>
-      <h2 className="text-lg font-semibold text-amber-400">Equipo</h2>
+      <h2 className="text-xl font-semibold text-amber-300">Equipo</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {EQUIPO.map((n) => <IconCard key={n} label={n} render={(s) => <img src={`/icons/${n}.svg`} alt="" className={s} />} />)}
       </div>
-      <h2 className="text-lg font-semibold text-amber-400">Subclases</h2>
+      <h2 className="text-xl font-semibold text-amber-300">Subclases</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {subclases.map((sub) => <IconCard key={sub} label={sub} render={(s) => <SubclassIcon subclase={sub} className={s} />} />)}
       </div>

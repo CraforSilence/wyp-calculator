@@ -142,7 +142,7 @@ export function EnemyArmorEditor({ armorSet, enemyClase, enemySubclase, onChange
                 {!isEmpty && (
                   <button
                     onClick={() => setSlotEditing(slot, !isEditing)}
-                    className={`shrink-0 text-xs font-normal px-2 py-1 rounded transition-colors ${isEditing ? 'bg-amber-600 text-white hover:bg-amber-500' : 'text-amber-400 hover:text-amber-300 hover:bg-amber-400/10'}`}
+                    className={`shrink-0 text-sm font-normal px-2 py-1 rounded transition-colors ${isEditing ? 'bg-amber-600 text-white hover:bg-amber-500' : 'text-amber-300 hover:text-amber-300 hover:bg-amber-400/10'}`}
                     title={isEditing ? t("Cerrar el formulario") : t("Editar esta pieza")}
                   >
                     {isEditing ? t("Listo") : t("Editar")}
@@ -154,10 +154,10 @@ export function EnemyArmorEditor({ armorSet, enemyClase, enemySubclase, onChange
                 <ArmorPieceSummary piece={piece} />
               ) : !isEditing ? (
                 <div className="flex flex-col items-center justify-center gap-2 py-6 text-center">
-                  <span className="text-xs text-zinc-500">{t("Pieza vacía")}</span>
+                  <span className="text-sm text-zinc-400">{t("Pieza vacía")}</span>
                   <button
                     onClick={() => setSlotEditing(slot, true)}
-                    className="text-xs text-amber-400 hover:text-amber-300 border border-amber-600/50 hover:bg-amber-400/10 px-3 py-1.5 rounded transition-colors"
+                    className="text-sm text-amber-300 hover:text-amber-300 border border-amber-600/50 hover:bg-amber-400/10 px-3 py-1.5 rounded transition-colors"
                   >
                     {t("+ Cargar a mano")}
                   </button>
@@ -181,9 +181,9 @@ export function EnemyArmorEditor({ armorSet, enemyClase, enemySubclase, onChange
                 <div className="grid grid-cols-2 gap-1.5">
                   {DAMAGE_TYPES_PAIRED.map((dt) => (
                     <div key={dt} className="flex items-center gap-1.5">
-                      <DamageIcon type={dt} title={t(DAMAGE_TYPE_LABELS[dt])} className="w-[1.2em] h-[1.2em] shrink-0 text-sm" />
+                      <DamageIcon type={dt} title={t(DAMAGE_TYPE_LABELS[dt])} className="w-[1.2em] h-[1.2em] shrink-0 text-base" />
                       <select
-                        className={`flex-1 min-w-0 rounded border px-2 py-1.5 text-xs focus:outline-none focus:border-amber-500 transition-colors ${piece.protectionFactors[dt] ? QUALITY_STYLES[piece.protectionFactors[dt] as ProtectionQuality] : 'bg-zinc-800 border-zinc-700 text-zinc-100'}`}
+                        className={`flex-1 min-w-0 rounded border px-2 py-1.5 text-sm focus:outline-none focus:border-amber-500 transition-colors ${piece.protectionFactors[dt] ? QUALITY_STYLES[piece.protectionFactors[dt] as ProtectionQuality] : 'bg-zinc-800 border-zinc-700 text-zinc-100'}`}
                         value={piece.protectionFactors[dt] || ''}
                         title={`${t(DAMAGE_TYPE_LABELS[dt])}: ${t('Factor de protección')}`}
                         onChange={(e) => {
@@ -204,7 +204,7 @@ export function EnemyArmorEditor({ armorSet, enemyClase, enemySubclase, onChange
                 {isEmpty && (
                   <button
                     onClick={() => setSlotEditing(slot, false)}
-                    className="w-full text-xs text-zinc-400 hover:text-zinc-200 py-1"
+                    className="w-full text-sm text-zinc-300 hover:text-zinc-100 py-1"
                   >
                     {t("Cancelar")}
                   </button>
@@ -246,7 +246,7 @@ export function EnemyArmorEditor({ armorSet, enemyClase, enemySubclase, onChange
 
           {/* Resistencia por tipo */}
           <div>
-            <p className="text-xs text-zinc-500 mb-1">
+            <p className="text-sm text-zinc-400 mb-1">
               {t("Resistencia por tipo %")}
               <HelpTip text={t('Resistencia específica por tipo de daño. Se aplica después de la resistencia general.')} />
             </p>
@@ -267,7 +267,7 @@ export function EnemyArmorEditor({ armorSet, enemyClase, enemySubclase, onChange
 
           {/* Barrera magica */}
           <div>
-            <p className="text-xs text-zinc-500 mb-1">
+            <p className="text-sm text-zinc-400 mb-1">
               {t('Barrera mágica (puntos)')}
               <HelpTip text={t('Puntos de barrera que absorben daño directamente. Se resta del daño final por tipo.')} />
             </p>

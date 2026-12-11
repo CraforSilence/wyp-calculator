@@ -42,14 +42,14 @@ export function ArmorSetCards({
                 </span>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-sm font-semibold text-zinc-100 truncate" title={set.nombre}>{set.nombre}</h3>
+                    <h3 className="text-base font-semibold text-zinc-100 truncate" title={set.nombre}>{set.nombre}</h3>
                     {!set.isDefault && <Badge variant="info">{t("Propio")}</Badge>}
                     {modified && <Badge variant="damage">{t("Modificado")}</Badge>}
                   </div>
-                  <div className="text-xs text-zinc-500 mt-0.5">
+                  <div className="text-sm text-zinc-400 mt-0.5">
                     {t(set.clase)}{set.subclase && <> &middot; {t(set.subclase)}</>} &middot; {t('{n} piezas', { n: pieceCount })}
                   </div>
-                  {set.notas && <p className="text-xs text-zinc-500 mt-0.5 line-clamp-2">{set.notas}</p>}
+                  {set.notas && <p className="text-sm text-zinc-400 mt-0.5 line-clamp-2">{set.notas}</p>}
                 </div>
               </div>
               <div className="flex gap-1 shrink-0 items-center">
@@ -75,28 +75,28 @@ export function ArmorSetCards({
             <div className="grid grid-cols-4 sm:grid-cols-7 gap-2 text-center">
               {ALL_DAMAGE_TYPES.map((dt) => (
                 <div key={dt} title={t(DAMAGE_TYPE_LABELS[dt])}>
-                  <div className="text-xs text-zinc-500 flex items-center justify-center gap-0.5">
+                  <div className="text-sm text-zinc-400 flex items-center justify-center gap-0.5">
                     <DamageIcon type={dt} /> <span className="truncate">{t(DAMAGE_TYPE_LABELS[dt]).slice(0, 4)}</span>
                   </div>
-                  <div className="text-sm font-semibold text-zinc-200 tabular-nums">{Math.round(prot.perType[dt] || 0)}</div>
+                  <div className="text-base font-semibold text-zinc-100 tabular-nums">{Math.round(prot.perType[dt] || 0)}</div>
                 </div>
               ))}
               <div>
-                <div className="text-xs text-zinc-500">{t("Total")}</div>
-                <div className="text-sm font-bold text-amber-400 tabular-nums">{Math.round(totalProt)}</div>
+                <div className="text-sm text-zinc-400">{t("Total")}</div>
+                <div className="text-base font-bold text-amber-300 tabular-nums">{Math.round(totalProt)}</div>
               </div>
             </div>
 
             <div className="mt-2 pt-2 border-t border-zinc-800 flex flex-wrap items-center gap-x-3 gap-y-1">
               {bonuses.map((b) => (
-                <span key={b.type} className="text-xs text-zinc-400">
-                  <BonusIcon bonus={b.type} /> {t(ARMOR_BONUS_LABELS[b.type])}: <span className="font-medium text-amber-400">+{b.value}</span>
+                <span key={b.type} className="text-sm text-zinc-300">
+                  <BonusIcon bonus={b.type} /> {t(ARMOR_BONUS_LABELS[b.type])}: <span className="font-medium text-amber-300">+{b.value}</span>
                 </span>
               ))}
-              {needsSubclase && <span className="text-xs text-zinc-500 italic">{t('Seleccioná la subclase')}</span>}
-              {bonuses.length === 0 && !needsSubclase && <span className="text-xs text-zinc-600">{t('Sin bonus')}</span>}
+              {needsSubclase && <span className="text-sm text-zinc-400 italic">{t('Seleccioná la subclase')}</span>}
+              {bonuses.length === 0 && !needsSubclase && <span className="text-sm text-zinc-500">{t('Sin bonus')}</span>}
               {onToggleSelect && (
-                <label className="ml-auto flex items-center gap-1.5 text-xs text-zinc-400 cursor-pointer hover:text-zinc-200">
+                <label className="ml-auto flex items-center gap-1.5 text-sm text-zinc-300 cursor-pointer hover:text-zinc-100">
                   <input type="checkbox" checked={isSelected} onChange={() => onToggleSelect(set.id)} className="accent-amber-500 cursor-pointer" />
                   {t("Comparar")}
                 </label>
