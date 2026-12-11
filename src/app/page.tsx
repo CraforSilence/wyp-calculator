@@ -65,6 +65,18 @@ const CRAFT_SECTIONS = [
     icon: '/icons/crafteo.svg',
     description: 'El daño (+X) de cada arma, arco y báculo crafteado según material, calidad y rareza.',
   },
+  {
+    href: '/crafteo/armas-y-armaduras',
+    title: 'Armas y armaduras',
+    icon: '/icons/arma.svg',
+    description: 'Qué pide cada arma y armadura que se craftea, con sus stats.',
+  },
+  {
+    href: '/crafteo/materiales',
+    title: 'Materiales y mejoras',
+    icon: '/icons/crafteo.svg',
+    description: 'Qué pide cada material, cómo se mejora un ítem al material siguiente y dónde se recolecta todo.',
+  },
 ];
 
 const EQUIPMENT_SECTIONS = [

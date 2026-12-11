@@ -13,7 +13,7 @@ export default function CrafteoPage() {
   const family = CRAFT_FAMILIES.find((f) => f.id === familyId)!;
 
   return (
-    <div className="max-w-3xl">
+    <div className="max-w-4xl">
       <PageHeader
         title={t('Crafteo')}
         description={t('Daño (+X) que sale en el tooltip de un arma crafteada, según material, calidad y rareza.')}
@@ -28,11 +28,11 @@ export default function CrafteoPage() {
               key={f.id}
               onClick={() => setFamilyId(f.id)}
               aria-pressed={active}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${
-                active ? 'bg-amber-900/30 text-amber-400' : 'text-zinc-400 hover:text-zinc-200'
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded text-base font-medium transition-colors cursor-pointer ${
+                active ? 'bg-amber-900/30 text-amber-300' : 'text-zinc-300 hover:text-zinc-100'
               }`}
             >
-              <img src={f.icon} alt="" className="w-3.5 h-3.5" />
+              <img src={f.icon} alt="" className="w-4 h-4" />
               {t(f.label)}
             </button>
           );
@@ -47,8 +47,8 @@ export default function CrafteoPage() {
       </div>
 
       {family.estimatedQualities.length > 0 && (
-        <p className="text-xs text-zinc-500 mt-3">
-          <span className="text-zinc-400">*</span>{' '}
+        <p className="text-base text-zinc-400 mt-3">
+          <span className="text-zinc-300">*</span>{' '}
           {t('Estimado: todavía no vimos ningún arma de esa calidad o material en el juego, el valor sale solo de la fórmula.')}
         </p>
       )}
@@ -57,14 +57,14 @@ export default function CrafteoPage() {
 }
 
 function FormulaCard({ family, t }: { family: CraftFamily; t: TFunction }) {
-  const chip = 'inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-800 px-2 py-0.5 text-xs text-zinc-300';
-  const label = 'w-16 shrink-0 text-xs text-zinc-500';
+  const chip = 'inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-800 px-2.5 py-1 text-base text-zinc-200';
+  const label = 'w-24 shrink-0 text-base text-zinc-400';
   return (
     <Card>
-      <div className="font-mono text-sm text-zinc-200">
+      <div className="font-mono text-lg text-zinc-100">
         {t('Daño')} = {t('material')} + {t('calidad')} + {t('rareza')}
       </div>
-      <div className="mt-3 space-y-1.5">
+      <div className="mt-3 space-y-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className={label}>{t('Material')}</span>
           {family.materials.map((m) => (
@@ -80,7 +80,7 @@ function FormulaCard({ family, t }: { family: CraftFamily; t: TFunction }) {
         <div className="flex flex-wrap items-center gap-1.5">
           <span className={label}>{t('Rareza')}</span>
           {RARITIES.map((r) => (
-            <Badge key={r.name} variant={rarezaToBadgeVariant(r.name)}>
+            <Badge key={r.name} variant={rarezaToBadgeVariant(r.name)} className="!text-base !px-2.5 !py-1">
               {t(r.name)} <b className="ml-1">+{r.bonus}</b>
             </Badge>
           ))}
@@ -96,9 +96,9 @@ function MaterialTable({ family, material, t }: { family: CraftFamily; material:
 
   const title = (
     <span className="flex items-baseline justify-between gap-2">
-      <span>{t(material.name)}</span>
+      <span className="text-lg">{t(material.name)}</span>
       {(material.note || material.estimated) && (
-        <span className="text-[11px] font-normal text-zinc-500">
+        <span className="text-sm font-normal text-zinc-400">
           {material.estimated ? `* ${t('Sin datos todavía, sale de la fórmula.')}` : t(material.note!)}
         </span>
       )}
@@ -109,16 +109,16 @@ function MaterialTable({ family, material, t }: { family: CraftFamily; material:
     <Card title={title}>
       <div className="overflow-x-auto -mx-2">
         {/* table-fixed + anchos iguales: las columnas quedan alineadas entre todas las tablas */}
-        <table className="w-full min-w-[26rem] table-fixed text-sm tabular-nums" onMouseLeave={() => setHover(null)}>
+        <table className="w-full min-w-[26rem] table-fixed text-lg tabular-nums" onMouseLeave={() => setHover(null)}>
           <colgroup>
-            <col className="w-28" />
+            <col className="w-32" />
             {QUALITIES.map((q) => <col key={q.name} />)}
           </colgroup>
           <thead>
-            <tr className="border-b border-zinc-800 text-xs text-zinc-500">
+            <tr className="border-b border-zinc-800 text-base text-zinc-400">
               <th className="py-2 px-2 text-left font-medium">{t('Rareza')}</th>
               {QUALITIES.map((q, qi) => (
-                <th key={q.name} className={`py-2 px-2 text-right font-medium transition-colors ${hover?.q === qi ? 'text-zinc-200' : ''}`}>
+                <th key={q.name} className={`py-2 px-2 text-right font-medium transition-colors ${hover?.q === qi ? 'text-zinc-100' : ''}`}>
                   {t(q.name)}
                   {family.estimatedQualities.includes(q.name) && '*'}
                 </th>
@@ -129,7 +129,7 @@ function MaterialTable({ family, material, t }: { family: CraftFamily; material:
             {RARITIES.map((r, ri) => (
               <tr key={r.name} className="border-b border-zinc-800/50 last:border-0">
                 <td className="py-2 px-2">
-                  <Badge variant={rarezaToBadgeVariant(r.name)}>{r.name}</Badge>
+                  <Badge variant={rarezaToBadgeVariant(r.name)} className="!text-base">{t(r.name)}</Badge>
                 </td>
                 {QUALITIES.map((q, qi) => {
                   const estimated = material.estimated || family.estimatedQualities.includes(q.name);
@@ -141,8 +141,8 @@ function MaterialTable({ family, material, t }: { family: CraftFamily; material:
                       onMouseEnter={() => setHover({ r: ri, q: qi })}
                       className={`py-2 px-2 text-right transition-colors ${
                         isCell
-                          ? 'bg-amber-900/30 text-amber-400 font-semibold'
-                          : `${inLine ? 'bg-zinc-800/60' : ''} ${estimated ? 'text-zinc-500 italic' : 'text-zinc-200'}`
+                          ? 'bg-amber-900/30 text-amber-300 font-semibold'
+                          : `${inLine ? 'bg-zinc-800/60' : ''} ${estimated ? 'text-zinc-400 italic' : 'text-zinc-100'}`
                       }`}
                     >
                       {craftDamage(family, material.base, q.bonus, r.bonus)}

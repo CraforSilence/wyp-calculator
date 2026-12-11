@@ -106,9 +106,11 @@ export function calcWeaponDamage(
   const bonusStat = (getWeaponAttributes(weapon)[mainStat] || 0) + (arrows?.bonusStat || 0);
 
   // Antes de Paso 1: el % de Atributo de Clase sube solo el stat base del personaje.
-  // Lo que da la joyería (STR/DXT/INT + Atributo de Clase plano) se suma después, sin el %, igual que el stat del arma.
-  const statBonus = (jBonus[mainStat] || 0) + (jBonus.classAttribute || 0);
-  const mainStatValue = character.stats[mainStat] * (1 + atributoClasePct / 100) + statBonus;
+  // Joyería (STR/DXT/INT + Atributo de Clase plano), armadura y arma se suman después, sin el %.
+  const statBase = character.stats[mainStat];
+  const statJoyeria = (jBonus[mainStat] || 0) + (jBonus.classAttribute || 0);
+  const statArmadura = character.equipStats?.[mainStat] || 0;
+  const mainStatValue = statBase * (1 + atributoClasePct / 100) + statJoyeria + statArmadura;
 
   // Paso 1a: Daño del arma por tipo, con las líneas "Daño [tipo] +X" del arma y de las flechas.
   // Según Formulas.md se suman acá, así que pasan por los % y cuentan para repartir el bonus.
@@ -249,6 +251,7 @@ export function calcWeaponDamage(
     pasos: {
       mainStat,
       statEfectivo: roundTo(mainStatValue + bonusStat, 2),
+      statPartes: { base: statBase, pct: atributoClasePct, joyeria: statJoyeria, armadura: statArmadura, arma: bonusStat },
       attributeMultiplier,
       bonusAtributo: roundTo(extraTotal, 1),
       danoBase: [roundTo(baseMin, 1), roundTo(baseMax, 1)],

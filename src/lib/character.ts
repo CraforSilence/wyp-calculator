@@ -66,11 +66,12 @@ export function armorAttributes(armor: ArmorSet | null | undefined): Partial<Rec
   return out;
 }
 
-/** El personaje con lo que suma la armadura: es el que usan los cálculos de daño del Build */
+/**
+ * El personaje con lo que suma la armadura: es el que usan los cálculos de daño del Build.
+ * Va en `equipStats` y no en `stats`: el % de Atributo de Clase solo sube la base.
+ */
 export function withArmorAttributes(c: CharacterProfile, armor: ArmorSet | null | undefined): CharacterProfile {
   const extra = armorAttributes(armor);
   if (Object.keys(extra).length === 0) return c;
-  const stats = { ...c.stats };
-  for (const [k, v] of Object.entries(extra) as [AttrKey, number][]) stats[k] = (stats[k] ?? 0) + v;
-  return { ...c, stats };
+  return { ...c, equipStats: extra };
 }

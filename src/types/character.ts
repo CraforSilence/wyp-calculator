@@ -26,6 +26,11 @@ export interface CharacterProfile {
     CON?: number;
     CONC?: number;
   };
+  /**
+   * Atributos que suma el equipo (hoy la armadura del Build). Van aparte de `stats` porque el
+   * % de Atributo de Clase solo sube la base: esto se suma después, igual que joyería y arma.
+   */
+  equipStats?: Partial<Record<'STR' | 'DXT' | 'INT' | 'CON' | 'CONC', number>>;
   critBase: number;
   critMult: number;
 }

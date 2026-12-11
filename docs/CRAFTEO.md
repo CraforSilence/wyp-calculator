@@ -1,0 +1,111 @@
+# Crafteo
+
+`/crafteo` muestra el **Daño (+X)** que sale en el tooltip de un arma crafteada según su
+material, calidad y rareza. Ese (+X) es el BCMT de `Formulas.md` (Bonus de
+Calidad-Material-Tipo), el que se suma al bonus de atributo en el paso 2 del daño.
+
+- Datos y fórmula: `src/data/crafting.ts` (`CRAFT_FAMILIES`, `craftDamage`).
+- Página: `src/app/crafteo/page.tsx`. Una pestaña por familia y una tabla por material, una
+  debajo de la otra con las columnas alineadas.
+- Ícono: `public/icons/crafteo.svg`, dibujado a mano con la paleta de `public/icons`. No sale de
+  `scripts/build-icons.mjs`, igual que `battlezone.svg`.
+
+## Fórmula
+
+```
+daño = floor(factor × (base del material + bonus de calidad + bonus de rareza))
+```
+
+Los bonus de calidad y rareza son los mismos para todas las familias. Lo único que cambia es el
+`factor`.
+
+| Calidad  | Bonus |   | Rareza     | Bonus |
+|----------|------:|---|------------|------:|
+| Común    | +0    |   | Mágica     | +0    |
+| Mejorado | +4    |   | Épica      | +4    |
+| Superior | +8    |   | Legendaria | +6    |
+| Gran     | +10   |   |            |       |
+| Maestre  | +15   |   |            |       |
+
+| Familia | Factor | Materiales (base) | De dónde sale |
+|---|---:|---|---|
+| Armas de guerrero | 1 | Acero 14 · Acero fino 22 · Aleación de acero 30 · Xymerald 42 | Tabla del juego (60 celdas, todas coinciden con la suma) |
+| Arcos | 0,8 | Madera fina 7 · Madera endurecida 15 · Madera endurecida fina 23 · Madera reforzada 31 · Lámina de Xymerald 43 | 19 tooltips, 13 combinaciones distintas, 0 fallos |
+| Báculos | 0,5 | Mismas maderas que arcos | 6 tooltips: 5 coinciden, el Thorkul no (ver abajo) |
+
+Las bases suben de a +8, +8, +12 en metales y de a +8, +8, +8, +12 en maderas.
+
+El tipo de arma no cambia el (+X). Arco corto, largo, compuesto y de proyección dan lo mismo con
+igual material, calidad y rareza. El rango de daño (por ejemplo 79–99) depende del modelo y no del
+material.
+
+En la página la fórmula se muestra como `material + calidad + rareza` en todas las pestañas, sin
+el factor. Lo decidió el usuario. En arcos y báculos la suma de las cifras de arriba no da
+directamente el valor de la tabla.
+
+## Lo que falta confirmar
+
+Las celdas sin ningún tooltip real se ven en gris, en itálica y con asterisco
+(`estimatedQualities` por familia y `estimated` por material).
+
+| Pendiente | Qué dato lo resuelve |
+|---|---|
+| Columna Común de arcos y báculos | Cualquier arco o báculo Común |
+| Base de Madera reforzada en arcos: 31 o 32 (los dos dan Gran Épica 36) | Reforzada Superior Mágica: da 31 con base 31 y 32 con base 32 |
+| Báculos de Madera fina y Madera reforzada | Cualquier tooltip de esos materiales |
+| Báculos de Acero fino: base 22 (la de guerrero) o 23 (como Madera endurecida fina) | Acero fino Maestre Mágica: da 18 con base 22 y 19 con base 23 |
+| Aliento desintegrador de Thorkul (Acero fino Maestre Épica) da 21, la fórmula da 20 | Otro báculo Acero fino Maestre que no sea especial. Por ahora se toma como arma especial (ítem nivel 72, doble tipo de daño) |
+| Madera blanda (arco Maestre Mágica 16) | No está en el orden de materiales. Su base sería 5 o 6 |
+
+## Crítico (no está en la página)
+
+Para arcos, coincide en los 19 tooltips:
+
+```
+crítico = 0,8 × crítico del material + bonus de calidad
+```
+
+| Material | Crítico del material | ×0,8 |
+|---|---:|---:|
+| Madera fina | 0 | 0 |
+| Madera endurecida | 10 | 8 |
+| Madera endurecida fina | 20 | 16 |
+| Madera reforzada | 30 | 24 |
+| Lámina de Xymerald | 50 | 40 |
+
+Calidad: Común ? · Mejorado +4 · Superior +4 · Gran +8 · Maestre +10. La rareza no influye.
+Madera blanda tiene crítico 0.
+
+Para báculos no cierra. Los tooltips dan Madera endurecida Mejorado 8, Madera endurecida fina
+Superior 12 y Maestre 16, Acero fino Superior 12 y Lámina de Xymerald Gran 30. Con
+`0,5 × crítico del material`, la calidad tendría que sumar +3 / +2 / +5 / +6, una forma rara.
+Faltan datos. Para armas de guerrero no hay tooltips todavía.
+
+Solo cuenta la primera línea de crítico del tooltip. Las demás (+30, +21, +18…) son bonus
+extra del arma.
+
+## Tabla de materiales vieja
+
+Circula una tabla con crítico, bono de daño, durabilidad y peso por material (Hierro → Xymerald,
+maderas y telas). Contra los tooltips actuales:
+
+- **Probabilidad de crítico**: es la que se usa arriba.
+- **Bono de daño** (+5 / +15 / +22 / +32): no coincide con el (+X) de ninguna familia. La
+  distancia entre materiales también es otra (+10, +7, +10 contra +8, +8, +12). Parece de una
+  versión vieja del juego.
+- **Multiplicador de peso**: no aplica. Todos los arcos de los tooltips pesan 8 kg, sea cual sea el
+  material.
+- **Durabilidad**: depende del modelo. Dentro de un mismo modelo, la calidad suma +8 de Mejorado
+  a Superior, nada de Superior a Gran y +8 de Gran a Maestre. Por material sube unos 20–22 por
+  escalón, sin seguir el multiplicador de la tabla. No cerrada.
+
+## Cómo agregar datos
+
+1. Anotar del tooltip: material, calidad, rareza y el número de "Daño (+X)".
+2. Comparar con `floor(factor × (base + calidad + rareza))`.
+3. Si coincide y era una celda estimada, sacarla de `estimatedQualities` o quitar `estimated`
+   cuando ya haya datos suficientes.
+4. Si no coincide, revisar primero que no sea un arma especial (nombre propio, ítem nivel alto,
+   doble tipo de daño) antes de tocar bases o factores.
+5. Una familia nueva es otra entrada en `CRAFT_FAMILIES` con su `factor`, ícono y materiales, más
+   las traducciones en `src/i18n/en.ts`.

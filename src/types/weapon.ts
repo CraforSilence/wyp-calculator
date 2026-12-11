@@ -85,8 +85,10 @@ export interface WeaponCalcResult {
 
 export interface DamageSteps {
   mainStat: 'STR' | 'DXT' | 'INT';
-  /** Stat principal: base × (1 + atributo de clase %) + joyería + bonus del arma */
+  /** Stat principal: base × (1 + atributo de clase %) + joyería + armadura + arma */
   statEfectivo: number;
+  /** De dónde sale el stat principal (para mostrar la cuenta) */
+  statPartes?: { base: number; pct: number; joyeria: number; armadura: number; arma: number };
   attributeMultiplier: number;
   /** (stat - 20) x multiplicador + bonus de atributo del arma; se reparte entre los tipos */
   bonusAtributo: number;

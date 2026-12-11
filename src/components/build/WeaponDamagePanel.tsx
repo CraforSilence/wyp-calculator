@@ -132,6 +132,15 @@ export function DamagePanel({ calc: c, subclase, jewelry = null, title }: {
           </summary>
           <div className="px-2.5 pb-2 text-xs">
             <Row label={t('{stat} efectiva', { stat: t(MAIN_STAT_LABELS[p.mainStat]) })} value={p.statEfectivo} />
+            {p.statPartes && (
+              <p className="mb-1 text-[12px] text-zinc-500 tabular-nums">
+                {p.statPartes.base}{p.statPartes.pct ? ` × ${(1 + p.statPartes.pct / 100).toFixed(2)}` : ''}
+                {' '}<span className="text-zinc-600">{t('base')}</span>
+                {p.statPartes.joyeria !== 0 && <> + {p.statPartes.joyeria} <span className="text-zinc-600">{t('joyería')}</span></>}
+                {p.statPartes.armadura !== 0 && <> + {p.statPartes.armadura} <span className="text-zinc-600">{t('armadura')}</span></>}
+                {p.statPartes.arma !== 0 && <> + {p.statPartes.arma} <span className="text-zinc-600">{t('arma')}</span></>}
+              </p>
+            )}
             <Row label={t("Daño base del arma")} value={`${p.danoBase[0]} – ${p.danoBase[1]}`} />
             <Row label={t("+ Bonus de atributo")} value={`+${p.bonusAtributo}`} className="text-zinc-300" />
             {p.bonusPlano > 0 && <Row label={t("+ Daño del arma (+X)")} value={`+${p.bonusPlano}`} className="text-zinc-300" />}

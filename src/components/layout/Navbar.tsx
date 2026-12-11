@@ -29,7 +29,11 @@ const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: 'Crafteo',
-    items: [{ href: '/crafteo', label: 'Crafteo', icon: '/icons/crafteo.svg' }],
+    items: [
+      { href: '/crafteo', label: 'Tabla de daño', icon: '/icons/crafteo.svg' },
+      { href: '/crafteo/armas-y-armaduras', label: 'Armas y armaduras', icon: '/icons/arma.svg' },
+      { href: '/crafteo/materiales', label: 'Materiales y mejoras', icon: '/icons/crafteo.svg' },
+    ],
   },
   {
     label: 'Equipamiento',
@@ -146,7 +150,7 @@ export function Navbar() {
                             key={item.href}
                             href={item.href}
                             role="menuitem"
-                            className={`flex items-center gap-2.5 px-2 py-1.5 rounded text-sm font-medium transition-colors ${linkClass(pathname === item.href)}`}
+                            className={`flex items-center gap-2.5 whitespace-nowrap px-2 py-1.5 rounded text-sm font-medium transition-colors ${linkClass(pathname === item.href)}`}
                           >
                             <NavIcon src={item.icon} />
                             {t(item.label)}

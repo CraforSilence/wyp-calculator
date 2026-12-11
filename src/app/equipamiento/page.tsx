@@ -7,11 +7,17 @@ import { Badge } from '@/components/ui/Badge';
 import { SubclassIcon } from '@/components/icons/CharacterIcons';
 import { useT, type TFunction } from '@/i18n/I18nProvider';
 import { BOX_GROUPS, EQUIPMENT_BOXES, formatBoxValue, type EquipmentBox } from '@/data/equipment-boxes';
+import { FORGE_BOXES } from '@/data/weapon-forge';
+import { WeaponForge } from '@/components/equipment/WeaponForge';
 
 export default function EquipamientoPage() {
   const t = useT();
   const [boxId, setBoxId] = useState(EQUIPMENT_BOXES[0].id);
   const box = EQUIPMENT_BOXES.find((b) => b.id === boxId)!;
+  const forge = FORGE_BOXES.find((f) => f.boxId === boxId);
+  // Se recuerda entre cajas: si estás simulando y cambiás de arma, seguís en el simulador.
+  const [view, setView] = useState<'tabla' | 'simulador'>('tabla');
+  const showForge = !!forge && view === 'simulador';
 
   return (
     <div className="max-w-3xl">
@@ -52,12 +58,47 @@ export default function EquipamientoPage() {
         })}
       </div>
 
-      <BoxTable key={box.id} box={box} t={t} />
+      {forge && (
+        <div className="mb-3 grid grid-cols-2 gap-2" role="tablist" aria-label={t('Vista')}>
+          {([
+            { id: 'tabla', label: t('Bonus de la caja'), sub: t('Valores base y máximos') },
+            { id: 'simulador', label: t('Simulador de la caja'), sub: t('Armá tu arma y mirá el daño') },
+          ] as const).map((v) => {
+            const active = view === v.id;
+            return (
+              <button
+                key={v.id}
+                role="tab"
+                aria-selected={active}
+                onClick={() => setView(v.id)}
+                className={`rounded-lg border px-4 py-2.5 text-left transition-colors cursor-pointer ${
+                  active
+                    ? 'border-amber-500/70 bg-amber-900/25 text-amber-300'
+                    : 'border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-600 hover:text-zinc-100'
+                }`}
+              >
+                <span className="flex items-center gap-2 text-sm font-semibold">
+                  {v.label}
+                  {v.id === 'simulador' && !active && <Badge variant="legendary">{t('Nuevo')}</Badge>}
+                </span>
+                <span className="block text-xs text-zinc-500 mt-0.5">{v.sub}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
-      <p className="text-xs text-zinc-500 mt-3">
-        <Badge variant="legendary" className="mr-1">L</Badge>
-        {t('Solo se puede elegir en la Caja Legendaria.')}
-      </p>
+      {showForge ? (
+        <WeaponForge key={`forge-${forge.boxId}`} forge={forge} />
+      ) : (
+        <>
+          <BoxTable key={box.id} box={box} t={t} />
+          <p className="text-xs text-zinc-500 mt-3">
+            <Badge variant="legendary" className="mr-1">L</Badge>
+            {t('Solo se puede elegir en la Caja Legendaria.')}
+          </p>
+        </>
+      )}
     </div>
   );
 }

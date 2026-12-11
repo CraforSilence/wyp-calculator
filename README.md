@@ -17,8 +17,11 @@ Todo corre en el navegador: no hay cuentas ni servidor. Lo que cargás queda gua
 | `/armadura` | Sets de armadura, protección por pieza y comparación |
 | `/rankings` | Armas ordenadas por DPS, promedio, crítico o velocidad con tu personaje, con ficha de detalle |
 | `/comparar` | Hasta 5 armas lado a lado, con veredicto y cuadro comparativo (incluye el golpe crítico promedio) |
+| `/comparar-armaduras` | Hasta 5 sets de armadura lado a lado contra los mismos golpes, con editor de escudo |
 | `/entrenador` | Entrenador de poderes de las 6 subclases: puntos de disciplina y de poder como en el juego, setups guardados y compartibles (`WYP-T:`) |
+| `/crafteo` | Daño (+X) de armas, arcos y báculos crafteados por material, calidad y rareza ([docs/CRAFTEO.md](docs/CRAFTEO.md)) |
 | `/guerra` | Estado de guerra de RA en vivo: fuertes, castillos, murallas, gemas y reliquias, con mapa propio |
+| `/battlezone` | Battlezones: si está abierta, cuenta regresiva y horarios de la semana en tu hora local |
 | `/importar` | Import general: pegás cualquier código o link y te lleva a su sección |
 
 ## Compartir
@@ -106,6 +109,16 @@ npm run test:e2e:report           # abre el reporte HTML de la última corrida
 - `e2e/helpers.ts` tiene atajos para lo que se repite (elegir en un `<select>` por su opción vacía,
   elegir en los selectores con íconos, agregar un bonus de joyería).
 - En caso de falla quedan captura y traza en `test-results/` (`npx playwright show-trace <zip>`).
+
+## Crafteo
+
+`/crafteo` tiene una tabla por material con el Daño (+X) de cada calidad y rareza, en tres
+pestañas: Armas, Arcos y Báculos. Todas salen de la misma fórmula,
+`floor(factor × (material + calidad + rareza))`: factor 1 en armas de guerrero, 0,8 en arcos y 0,5
+en báculos. Las celdas sin datos reales del juego se marcan como estimadas.
+
+Datos en `src/data/crafting.ts`. Cómo se armó, qué falta confirmar y cómo agregar tooltips nuevos:
+[docs/CRAFTEO.md](docs/CRAFTEO.md).
 
 ## Guerra
 

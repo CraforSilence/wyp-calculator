@@ -1,0 +1,57 @@
+// Íconos originales de los ítems de crafting, recortados de las capturas del juego
+// (Regnum/Crafting/Materiales y mejoras, 2026-12-11). Archivos en public/crafteo/iconos.
+
+import { norm } from './materials';
+
+const SLUGS: Record<string, string> = {
+  "Jabón de savia de árbol": "jabon-de-savia-de-arbol",
+  "Savia de árbol": "savia-de-arbol",
+  "Lingote de bronce": "lingote-de-bronce",
+  "Mineral de cobre y casiterita": "mineral-de-cobre-y-casiterita",
+  "Palo de hueso": "palo-de-hueso",
+  "Bolsa de huesos": "bolsa-de-huesos",
+  "Lingote de cobre": "lingote-de-cobre",
+  "Mineral de cobre": "mineral-de-cobre",
+  "Palo de hueso duro": "palo-de-hueso-duro",
+  "Mineral de carbón": "mineral-de-carbon",
+  "Lingote de plata": "lingote-de-plata",
+  "Mineral de plata": "mineral-de-plata",
+  "Tablón de madera blanda": "tablon-de-madera-blanda",
+  "Tronco de pino": "tronco-de-pino",
+  "Lingote de hierro": "lingote-de-hierro",
+  "Mineral de hierro": "mineral-de-hierro",
+  "Tablón de madera fina": "tablon-de-madera-fina",
+  "Tronco de nogal": "tronco-de-nogal",
+  "Lingote de acero": "lingote-de-acero",
+  "Tela fina de algodón": "tela-fina-de-algodon",
+  "Líber de lino": "liber-de-lino",
+  "Cápsulas de algodón": "capsulas-de-algodon",
+  "Tablón de madera endurecida": "tablon-de-madera-endurecida",
+  "Encantamiento menor": "encantamiento-menor",
+  "Esencia de enemigo": "esencia-de-enemigo",
+  "Encantamiento": "encantamiento",
+  "Huesos de enemigo": "huesos-de-enemigo",
+  "Lingote de acero fino": "lingote-de-acero-fino",
+  "Carbón": "carbon",
+  "Tela de tejido etéreo": "tela-de-tejido-etereo",
+  "Tablón de madera endurecida fina": "tablon-de-madera-endurecida-fina",
+  "Encantamiento mayor": "encantamiento-mayor",
+  "Aliento de alma antigua": "aliento-de-alma-antigua",
+  "Tablón de madera reforzada": "tablon-de-madera-reforzada",
+  "Resina": "resina",
+  "Lingote de titanio": "lingote-de-titanio",
+  "Mineral de titanio": "mineral-de-titanio",
+  "Tela de seda real": "tela-de-seda-real",
+  "Capullo de seda": "capullo-de-seda",
+  "Lingote de aleación de acero": "lingote-de-aleacion-de-acero",
+  "Xymerald": "xymerald",
+  "Mineral de xymerald": "mineral-de-xymerald",
+};
+
+const BY_NORM = new Map(Object.entries(SLUGS).map(([k, v]) => [norm(k), v]));
+
+/** Ruta del ícono de un ítem por su nombre (sin importar tildes ni mayúsculas), o undefined */
+export function itemIcon(name: string): string | undefined {
+  const s = BY_NORM.get(norm(name));
+  return s ? '/crafteo/iconos/' + s + '.webp' : undefined;
+}

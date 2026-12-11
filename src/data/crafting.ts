@@ -4,7 +4,7 @@
  * Guerrero: tabla del juego, aditiva exacta en las 60 celdas.
  * Arcos: misma suma × 0.8 redondeado para abajo. Ajustado a 19 tooltips reales (13 combinaciones,
  * 0 fallos). La columna Común no tiene ningún dato real y la base de Madera reforzada puede ser 31 o 32.
- * Detalle en Tablas-Crafteo.md.
+ * Detalle, pendientes y cómo agregar datos: docs/CRAFTEO.md.
  */
 
 export const QUALITIES = [
