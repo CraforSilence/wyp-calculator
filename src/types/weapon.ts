@@ -1,4 +1,4 @@
-import type { Clase } from './character';
+import type { Clase, Subclase } from './character';
 
 export type DamageTypeName =
   | 'punzante' | 'aplastante' | 'cortante'
@@ -14,7 +14,7 @@ export type MuescaType = DamageTypeName | MuescaSpeedType;
 export type WeaponAttr = 'STR' | 'DXT' | 'INT' | 'CON' | 'FOC';
 
 export type Velocidad = 'lenta' | 'media' | 'rapida';
-export type Rareza = 'Épica' | 'Mágica' | 'Legendaria' | 'Arcana';
+export type Rareza = 'Épica' | 'Mágica' | 'Legendaria' | 'Arcana' | 'Artesano';
 export type Subcategoria =
   | 'Lanza' | 'Maza' | 'Espada' | 'Hacha'
   | 'Martillo' | 'Florin' | 'Garrote'
@@ -24,6 +24,8 @@ export interface Weapon {
   id: string;
   nombre: string;
   clase: Clase;
+  /** Solo si el tooltip pide una subclase puntual ("Requiere Bárbaro"); sin definir = cualquiera de la clase */
+  subclase?: Subclase;
   subcategoria: Subcategoria;
   rareza: Rareza;
   velocidad: Velocidad;
@@ -40,7 +42,10 @@ export interface Weapon {
   atributoClasePct: number;
   tiposDano: Partial<Record<DamageTypeName, [number, number]>>;
   bonusDano: Partial<Record<DamageTypeName, number>>;
+  /** Total por tipo: lo que usa el cálculo */
   muescas: Partial<Record<MuescaType, number>>;
+  /** Cada muesca en su slot, para mostrarlas y editarlas por separado (opcional: armas viejas no la traen) */
+  muescasLista?: { tipo: MuescaType; valor: number }[];
   notas: string;
   isDefault?: boolean;
   createdAt: string;

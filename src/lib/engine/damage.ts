@@ -5,6 +5,7 @@ import { ATTRIBUTE_MULTIPLIERS, SUBCLASE_MAIN_STAT, VELOCIDADES, SUBCATEGORIA_TO
 import { aggregateJewelryBonuses } from '@/hooks/useJewelry';
 import { roundTo } from '../utils';
 import { getWeaponAttributes, sumWeaponAttributes } from '../weaponAttributes';
+import { muescaSlots } from '@/lib/muescas';
 
 /**
  * Daño promedio de un golpe crítico: el multiplicador afecta solo el daño normal,
@@ -308,6 +309,8 @@ export function calcDualDamage(
     tiposDano: mergedTipos as Weapon['tiposDano'],
     bonusDano: mergedBonusDano as Weapon['bonusDano'],
     muescas: mergedMuescas as Weapon['muescas'],
+    // Las gemas de las dos armas, cada una en su slot (para mostrarlas igual que el total)
+    muescasLista: [...muescaSlots(primary), ...muescaSlots(secondary)],
     bonusStat: 0,
     atributos: sumWeaponAttributes(getWeaponAttributes(primary), getWeaponAttributes(secondary)),
     bonusAtributo: primary.bonusAtributo + secondary.bonusAtributo,

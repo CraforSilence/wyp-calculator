@@ -182,7 +182,7 @@ export function ArmorSetForm({ onSave, editingSet, onCancel }: ArmorSetFormProps
           />
           <Select
             label={t("Tipo de set")}
-            tooltip={t('Define cuántas mejoras lleva cada pieza. Magnanitas 4 (magos 7), Champion 3 (magos 5), Dragon 2 (magos 4); el escudo y el brazalete no llevan.')}
+            tooltip={t('Define cuántas mejoras lleva cada pieza. Magnanitas 4 (magos 7), Champion 3 (magos 5), Dragon 2 (magos 4), Mercenario 2 (magos 3, la túnica 4); el escudo y el brazalete no llevan.')}
             value={familia}
             onChange={(e) => setFamilia(e.target.value as ArmorFamilia | '')}
             options={[
@@ -190,6 +190,7 @@ export function ArmorSetForm({ onSave, editingSet, onCancel }: ArmorSetFormProps
               { value: 'magnanitas', label: 'Magnanitas' },
               { value: 'champion', label: 'Champion' },
               { value: 'dragon', label: 'Dragon' },
+              { value: 'mercenario', label: 'Mercenario' },
             ]}
           />
         </div>

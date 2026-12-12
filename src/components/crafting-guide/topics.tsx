@@ -13,6 +13,8 @@ import { ResourceMap } from './ResourceMap';
 export type GuideTopic = {
   id: string;
   label: string;
+  /** Empieza un grupo nuevo: se dibuja una línea separadora antes de esta pestaña */
+  newGroup?: boolean;
   render: (t: TFunction) => ReactNode;
 };
 
@@ -25,7 +27,7 @@ export const GEAR_TOPICS: GuideTopic[] = [
 /** /crafteo/materiales: recetas de materiales, mejoras de material y dónde se recolecta cada cosa */
 export const MATERIAL_TOPICS: GuideTopic[] = [
   { id: 'materiales', label: 'Materiales', render: (t) => <Materials t={t} /> },
-  { id: 'mejoras', label: 'Mejoras', render: (t) => <Upgrades t={t} /> },
-  { id: 'simulador', label: 'Simular mejora', render: (t) => <UpgradeSimulator t={t} /> },
   { id: 'mapa', label: 'Mapa de materiales', render: (t) => <ResourceMap t={t} /> },
+  { id: 'mejoras', label: 'Mejoras', newGroup: true, render: (t) => <Upgrades t={t} /> },
+  { id: 'simulador', label: 'Simular mejora', render: (t) => <UpgradeSimulator t={t} /> },
 ];

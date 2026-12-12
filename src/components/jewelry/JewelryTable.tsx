@@ -1,6 +1,7 @@
 'use client';
 
 import { JEWELRY_BONUS_LABELS } from '@/lib/engine/constants';
+import { BonusIcon } from '@/components/icons/StatIcons';
 import type { JewelryItem } from '@/types/jewelry';
 import { useT } from '@/i18n/I18nProvider';
 
@@ -45,17 +46,27 @@ export function JewelryTable({ items, onEdit, onDelete, onDuplicate, onShare, on
                 } ${!item.isDefault ? 'bg-amber-900/5' : ''}`}
               >
                 <td className="py-2 px-3">
-                  <span className="text-zinc-100 font-medium">{item.nombre}</span>
-                  {item.notas && (
-                    <span className="block text-sm text-zinc-400 mt-0.5">{item.notas}</span>
-                  )}
+                  <div className="flex items-center gap-2.5">
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md border border-zinc-700 bg-zinc-800">
+                      {(() => {
+                        const icon = item.icon?.startsWith('/joyeria/') ? item.icon : undefined;
+                        return <img src={icon ?? `/icons/${item.slot}.svg`} alt="" className={icon ? 'h-full w-full object-cover' : 'h-6 w-6 object-contain'} loading="lazy" />;
+                      })()}
+                    </span>
+                    <div className="min-w-0">
+                      <span className="text-zinc-100 font-medium">{item.nombre}</span>
+                      {item.notas && (
+                        <span className="block text-sm text-zinc-400 mt-0.5">{item.notas}</span>
+                      )}
+                    </div>
+                  </div>
                 </td>
                 <td className="py-2 px-3 text-zinc-300">{t(SLOT_LABELS[item.slot])}</td>
                 <td className="py-2 px-3">
                   <div className="flex flex-wrap gap-x-3 gap-y-0.5">
                     {item.bonuses.map((b, i) => (
                       <span key={i} className="text-sm">
-                        <span className="text-zinc-300">{t(JEWELRY_BONUS_LABELS[b.type])}:</span>{' '}
+                        <span className="text-zinc-300"><BonusIcon bonus={b.type} /> {t(JEWELRY_BONUS_LABELS[b.type])}:</span>{' '}
                         <span className="text-amber-300 font-medium">+{b.value}</span>
                       </span>
                     ))}

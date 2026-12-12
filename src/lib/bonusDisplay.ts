@@ -37,7 +37,7 @@ const RESIST: Record<string, StatIconId> = {
 };
 
 const OTHER: Record<string, StatIconId> = {
-  vida: 'vida', mana: 'mana', rangoAtaque: 'rango', bonusCuracion: 'curacion', weaponDmgPct: 'weaponDmg',
+  vida: 'vida', mana: 'mana', rangoAtaque: 'rango', bonusCuracion: 'curacion', regeneracionSalud: 'vida', weaponDmgPct: 'weaponDmg',
 };
 
 /** Tipo de dano al que apunta un bonus de dano ("dano_fuego", "Dano Fuego"), si lo es. */

@@ -106,6 +106,8 @@ export const RAREZA_SLOTS: Record<Rareza, { bonus: number; muescas: number; bonu
   'Épica': { bonus: 4, muescas: 1 },
   'Legendaria': { bonus: 5, muescas: 1 },
   'Arcana': { bonus: 1, muescas: 2, bonusTypes: ['Chance de critico %'] },
+  // Armas crafteadas de Magnanita: como las Arcanas, solo crítico y dos muescas
+  'Artesano': { bonus: 1, muescas: 2, bonusTypes: ['Chance de critico %'] },
 };
 
 export const ARMOR_RAREZAS: ArmorRareza[] = ['Mágica', 'Épica', 'Legendaria', 'Arcana', 'Artesano'];
@@ -131,10 +133,12 @@ export function pieceRareza(piece: Pick<ArmorPiece, 'rareza'> | undefined, setRa
  * Mejoras de armadura (Resistir +1% / +2%) por pieza segun el set. Los magos tienen menos
  * piezas y por eso cada una lleva mas. El escudo y el brazalete no llevan mejoras.
  */
-export const ARMOR_UPGRADES_POR_FAMILIA: Record<ArmorFamilia, { mago: number; resto: number }> = {
+export const ARMOR_UPGRADES_POR_FAMILIA: Record<ArmorFamilia, { mago: number; resto: number; magoPorSlot?: Partial<Record<ArmorSlot, number>> }> = {
   magnanitas: { mago: 7, resto: 4 },
   champion: { mago: 5, resto: 3 },
   dragon: { mago: 4, resto: 2 },
+  // Mercenario (capturas 2026-12-11): la túnica lleva 4 y el sombrero y los guantes 3
+  mercenario: { mago: 4, resto: 2, magoPorSlot: { casco: 3, guanteletes: 3 } },
 };
 
 /** Maximo de mejoras de una pieza. Sin familia (armadura cargada a mano) se usa el mayor de su clase. */
@@ -142,7 +146,8 @@ export function maxArmorUpgrades(familia: ArmorFamilia | undefined, clase: Clase
   if (!familia) return clase === 'Mago' ? 7 : 4;
   if (slot === 'escudo' || slot === 'brazalete') return 0;
   const limits = ARMOR_UPGRADES_POR_FAMILIA[familia];
-  return clase === 'Mago' ? limits.mago : limits.resto;
+  if (clase === 'Mago') return limits.magoPorSlot?.[slot] ?? limits.mago;
+  return limits.resto;
 }
 
 /** Opciones de bonus de arma permitidas para una rareza. */
@@ -211,16 +216,6 @@ export const SUBCATEGORIAS_POR_CLASE: Record<Clase, string[]> = {
   'Mago': ['Baculo'],
 };
 
-// Subcategorías por subclase (armas específicas de cada subclase)
-export const SUBCATEGORIAS_POR_SUBCLASE: Record<Subclase, string[]> = {
-  'Caballero': ['Lanza', 'Maza', 'Espada'],
-  'Bárbaro': ['Hacha', 'Martillo', 'Florin', 'Garrote'],
-  'Cazador': ['Arco Corto'],
-  'Tirador': ['Arco Largo'],
-  'Conjurador': ['Baculo'],
-  'Brujo': ['Baculo'],
-};
-
 // Tipos de bonus de joyería disponibles
 export const JEWELRY_BONUS_TYPES: JewelryBonusType[] = [
   'dano_punzante', 'dano_aplastante', 'dano_cortante',
@@ -232,6 +227,7 @@ export const JEWELRY_BONUS_TYPES: JewelryBonusType[] = [
   'weaponDmgPct',
   'critChance',
   'reduccionMelee', 'reduccionRango',
+  'bonusCuracion', 'duracionPoder',
 ];
 
 /** Hoy el anillo o amuleto con mas bonus tiene 4. */
@@ -258,6 +254,8 @@ export const JEWELRY_BONUS_LABELS: Record<JewelryBonusType, string> = {
   critChance: 'Chance de Crítico %',
   reduccionMelee: 'Daño Melee recibido -%',
   reduccionRango: 'Daño Rango recibido -%',
+  bonusCuracion: 'Bonus de Curación %',
+  duracionPoder: 'Duración de Poder %',
 };
 
 // Categorías de bonus de joyería para el resumen
@@ -267,7 +265,7 @@ export const JEWELRY_BONUS_CATEGORIES: Record<string, JewelryBonusType[]> = {
   'Velocidad': ['attackSpeed', 'castSpeed'],
   'Combate': ['critChance'],
   'Defensa': ['reduccionMelee', 'reduccionRango'],
-  'Otros': ['vida', 'mana', 'weaponDmgPct'],
+  'Otros': ['vida', 'mana', 'weaponDmgPct', 'bonusCuracion', 'duracionPoder'],
 };
 
 // Tipos de bonus de armadura disponibles
@@ -276,7 +274,7 @@ export const ARMOR_BONUS_TYPES: ArmorBonusType[] = [
   'concentracion', 'inteligencia', 'destreza',
   'velocidadAtaque', 'velocidadIncantacion',
   'critChance',
-  'armaduraPct', 'rangoAtaque', 'velocidadMovimiento', 'velocidadMovimientoBZ', 'bonusCuracion',
+  'armaduraPct', 'rangoAtaque', 'velocidadMovimiento', 'velocidadMovimientoBZ', 'bonusCuracion', 'regeneracionSalud',
   'resistirFisico', 'resistirMagico',
   'resistirFuego', 'resistirHielo', 'resistirElectricidad',
   'resistirAplastante', 'resistirCortante', 'resistirPunzante',
@@ -303,6 +301,7 @@ export const ARMOR_BONUS_LABELS: Record<ArmorBonusType, string> = {
   velocidadMovimiento: 'Vel. Movimiento %',
   velocidadMovimientoBZ: 'Vel. Movimiento % (BZ)',
   bonusCuracion: 'Bonus de Curación %',
+  regeneracionSalud: 'Regeneración de Salud %',
   resistirFisico: 'Res. Daño Físico %',
   resistirMagico: 'Res. Daño Mágico %',
   resistirFuego: 'Res. Fuego %',

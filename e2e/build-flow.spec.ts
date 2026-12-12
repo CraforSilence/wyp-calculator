@@ -5,7 +5,7 @@ import { STEPS, selectByPlaceholder, continueTo, sidePanel, addJewelryBonus } fr
 // Cada test arranca con el navegador limpio (sin localStorage), así que parte del personaje por defecto.
 // Los números esperados salen del motor con ese personaje: si cambian las fórmulas, hay que actualizarlos.
 
-const WEAPON = '[G] Martillo de Magnas';
+const WEAPON = '[G] Martillo ancestral de Magnanita (Nv 55)';
 const ARMOR_SET = 'Set de Magnanitas de Caballero';
 
 async function chooseCaballero(page: Page) {
@@ -34,16 +34,16 @@ test.describe('Build', () => {
     const panel = sidePanel(page);
     await expect(panel).toContainText('Cargá un arma');
     await loadWeapon(page);
-    await expect(panel).toContainText('Martillo de Magnas');
+    await expect(panel).toContainText('Martillo ancestral de Magnanita (Nv 55)');
     await expect(panel).toContainText('301 – 336');
-    await expect(panel).toContainText('176.4');
+    await expect(panel).toContainText('176.2');
 
     // Joyería: Fuerza +10 sube el daño
     await addJewelryBonus(page, 'Anillo 1', 'Fuerza', 10);
     await expect(panel).toContainText('Joyería aplicada');
     await expect(panel).toContainText('Fuerza +10');
     await expect(panel).toContainText('316 – 351');
-    await expect(panel).toContainText('184.7');
+    await expect(panel).toContainText('184.5');
 
     // 3. Armadura: set precargado y su estado en el panel
     await continueTo(page, STEPS.armadura);
@@ -60,7 +60,7 @@ test.describe('Build', () => {
     await presets.selectOption({ index: 1 });
     await expect(page.getByText(/Armadura Enemiga \([1-9]\d* piezas\)/)).toBeVisible();
     await page.getByRole('button', { name: /Simular 10 golpes tuyos/ }).click();
-    await expect(page.getByRole('heading', { name: /Resultado: daño que le hacés a un .* con tu Martillo de Magnas/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Resultado: daño que le hacés a un .* con tu Martillo ancestral de Magnanita \(Nv 55\)/ })).toBeVisible();
     await expect(page.getByTestId('sim-hit')).toHaveCount(10);
 
     // Simulación defensiva: un arma enemiga contra tu armadura
@@ -81,7 +81,7 @@ test.describe('Build', () => {
     await page.reload();
     // Sigue en el mismo paso, con el arma y la joyería
     await expect(page.getByText('✓ cargada')).toBeVisible();
-    await expect(sidePanel(page)).toContainText('Martillo de Magnas');
+    await expect(sidePanel(page)).toContainText('Martillo ancestral de Magnanita (Nv 55)');
     await expect(sidePanel(page)).toContainText('316 – 351');
   });
 

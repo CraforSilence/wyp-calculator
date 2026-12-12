@@ -11,7 +11,7 @@ export type ProtectionQuality =
 export type ArmorRareza = 'Mágica' | 'Épica' | 'Legendaria' | 'Arcana' | 'Artesano';
 
 /** Familia de los sets precargados: define cuantas mejoras de armadura lleva cada pieza. */
-export type ArmorFamilia = 'magnanitas' | 'champion' | 'dragon';
+export type ArmorFamilia = 'magnanitas' | 'champion' | 'dragon' | 'mercenario';
 
 export type GeneralDamageType = 'fisico' | 'magico';
 
@@ -20,7 +20,7 @@ export type ArmorBonusType =
   | 'concentracion' | 'inteligencia' | 'destreza'
   | 'velocidadAtaque' | 'velocidadIncantacion'
   | 'critChance'
-  | 'armaduraPct' | 'rangoAtaque' | 'velocidadMovimiento' | 'velocidadMovimientoBZ' | 'bonusCuracion'
+  | 'armaduraPct' | 'rangoAtaque' | 'velocidadMovimiento' | 'velocidadMovimientoBZ' | 'bonusCuracion' | 'regeneracionSalud'
   | 'resistirFisico' | 'resistirMagico'
   | 'resistirFuego' | 'resistirHielo' | 'resistirElectricidad'
   | 'resistirAplastante' | 'resistirCortante' | 'resistirPunzante'

@@ -10,6 +10,7 @@ import { critHitAvg } from '@/lib/engine/damage';
 import { useT } from '@/i18n/I18nProvider';
 import { BonusIcon, DamageIcon } from '@/components/icons/StatIcons';
 import { WeaponIcon } from '@/components/icons/WeaponIcon';
+import { muescaSlots } from '@/lib/muescas';
 
 export interface BestFlags {
   dps: boolean;
@@ -58,7 +59,7 @@ export function CompareCard({ weapon, result, best, rank, dpsDiffPct = 0, onRemo
   const { arma, muescas } = result.attackSpeedSources;
   // Las muescas de velocidad ya se muestran en la seccion Velocidad
   const attrEntries = (Object.entries(getWeaponAttributes(weapon)) as [WeaponAttr, number][]).filter(([, v]) => v);
-  const muescaEntries = Object.entries(weapon.muescas).filter(([dt, v]) => v && !isMuescaSpeedType(dt)) as [MuescaType, number][];
+  const muescaEntries = muescaSlots(weapon).filter((m) => !isMuescaSpeedType(m.tipo)).map((m) => [m.tipo, m.valor] as [MuescaType, number]);
 
   return (
     <div className={`bg-zinc-900 border rounded-lg p-4 flex flex-col animate-fade-in-up ${best.dps ? 'border-amber-600/60' : 'border-zinc-800'}`}>
@@ -157,8 +158,8 @@ export function CompareCard({ weapon, result, best, rank, dpsDiffPct = 0, onRemo
             <Row key={attr} label={<><BonusIcon bonus={attr} /> {t(WEAPON_ATTR_LABELS[attr])}</>}>+{valor}</Row>
           ))}
           {weapon.atributoClasePct !== 0 && <Row label={t("Atributo de clase")}>{fmtPct(weapon.atributoClasePct)}</Row>}
-          {muescaEntries.map(([tipo, valor]) => (
-            <Row key={tipo} label={<><BonusIcon bonus={tipo} /> {t('Muesca {tipo}', { tipo: t(MUESCA_TYPE_LABELS[tipo] || tipo) })}</>}>+{valor}</Row>
+          {muescaEntries.map(([tipo, valor], i) => (
+            <Row key={`${tipo}-${i}`} label={<><BonusIcon bonus={tipo} /> {t('Muesca {tipo}', { tipo: t(MUESCA_TYPE_LABELS[tipo] || tipo) })}</>}>+{valor}</Row>
           ))}
         </Section>
       )}

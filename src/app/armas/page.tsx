@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useCharacter } from '@/hooks/useCharacter';
 import { useWeapons } from '@/hooks/useWeapons';
 import { useShowMore } from '@/hooks/useShowMore';
@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { useToast } from '@/components/ui/Toast';
 import { DEFAULT_WEAPONS } from '@/data/default-weapons';
-import { CLASE_SUBCLASES, SUBCATEGORIAS_POR_SUBCLASE, SUBCATEGORIAS_POR_CLASE } from '@/lib/engine/constants';
+import { CLASE_SUBCLASES, SUBCATEGORIAS_POR_CLASE } from '@/lib/engine/constants';
 import { ImportModal } from '@/components/ui/ImportModal';
 import { stripWeapon } from '@/lib/share';
 import { useShare } from '@/components/ui/ShareProvider';
@@ -52,18 +52,26 @@ export default function ArmasPage() {
   }, [weapons, character]);
 
   const subclaseOptions = claseFilter === 'Todas' ? [] : CLASE_SUBCLASES[claseFilter] ?? [];
+
+  // Clase y subclase: un arma sin subclase sirve para las dos subclases de su clase
+  const matchesClass = useCallback((w: Weapon) =>
+    (claseFilter === 'Todas' || w.clase === claseFilter) &&
+    (subclaseFilter === 'Todas' || !w.subclase || w.subclase === subclaseFilter), [claseFilter, subclaseFilter]);
+
+  // Tipos: los que hay entre las armas de esa clase/subclase, en el orden de siempre
   const subcatOptions = useMemo(() => {
-    if (subclaseFilter !== 'Todas') return SUBCATEGORIAS_POR_SUBCLASE[subclaseFilter] ?? [];
-    if (claseFilter !== 'Todas') return SUBCATEGORIAS_POR_CLASE[claseFilter] ?? [];
-    return [];
-  }, [claseFilter, subclaseFilter]);
+    if (claseFilter === 'Todas') return [];
+    const present = new Set(weapons.filter(matchesClass).map((w) => w.subcategoria as string));
+    return (SUBCATEGORIAS_POR_CLASE[claseFilter] ?? []).filter((s) => present.has(s));
+  }, [claseFilter, weapons, matchesClass]);
+
+  // Si el tipo elegido deja de existir (por ejemplo, al ocultar armas), se vuelve a "Todas"
+  useEffect(() => {
+    if (subcatFilter !== 'Todas' && !subcatOptions.includes(subcatFilter)) setSubcatFilter('Todas');
+  }, [subcatFilter, subcatOptions]);
 
   const filterItems = (r: CalcItem) => {
-    if (claseFilter !== 'Todas' && r.weapon.clase !== claseFilter) return false;
-    if (subclaseFilter !== 'Todas') {
-      const allowedSubcats = SUBCATEGORIAS_POR_SUBCLASE[subclaseFilter] ?? [];
-      if (!allowedSubcats.includes(r.weapon.subcategoria)) return false;
-    }
+    if (!matchesClass(r.weapon)) return false;
     if (subcatFilter !== 'Todas' && r.weapon.subcategoria !== subcatFilter) return false;
     return true;
   };

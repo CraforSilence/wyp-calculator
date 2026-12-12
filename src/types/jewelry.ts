@@ -9,7 +9,8 @@ export type JewelryBonusType =
   | 'attackSpeed' | 'castSpeed'
   | 'weaponDmgPct'
   | 'critChance'
-  | 'reduccionMelee' | 'reduccionRango';
+  | 'reduccionMelee' | 'reduccionRango'
+  | 'bonusCuracion' | 'duracionPoder';
 
 export interface JewelryBonus {
   type: JewelryBonusType;
@@ -31,6 +32,8 @@ export interface JewelryItem {
   id: string;
   nombre: string;
   slot: JewelryItemSlot;
+  /** Miniatura del juego (solo precargadas); sin definir se usa el ícono genérico del slot */
+  icon?: string;
   bonuses: JewelryBonus[];
   notas: string;
   isDefault: boolean;

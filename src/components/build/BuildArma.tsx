@@ -22,6 +22,7 @@ import { WeaponIcon, weaponIconSrc } from '@/components/icons/WeaponIcon';
 import { IconSelect } from '@/components/ui/IconSelect';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { DamageIcon } from '@/components/icons/StatIcons';
+import { cleanMuescas, muescaSlots, sumMuescas } from '@/lib/muescas';
 
 interface DamageRow {
   tipo: DamageTypeName;
@@ -78,12 +79,7 @@ function weaponToBonusRows(w: Weapon): BonusRow[] {
 }
 
 function weaponToMuescaRows(w: Weapon): MuescaRow[] {
-  if (w.muescas && Object.keys(w.muescas).length > 0) {
-    return Object.entries(w.muescas)
-      .filter(([, valor]) => valor)
-      .map(([tipo, valor]) => ({ tipo: tipo as MuescaType, valor: valor as number }));
-  }
-  return [];
+  return muescaSlots(w);
 }
 
 function arrowsToDamageRows(a: ArrowSet): DamageRow[] {
@@ -116,9 +112,11 @@ interface WeaponFormProps {
   fixedClase?: Clase;
   /** Tipos de arma que puede usar la subclase del personaje */
   allowedSubcats?: string[];
+  /** Subclase del personaje: no se ofrecen armas que piden otra ("Requiere Bárbaro") */
+  subclase?: string;
 }
 
-function WeaponForm({ weapon, onWeaponChange, showPreload = true, fixedClase, allowedSubcats }: WeaponFormProps) {
+function WeaponForm({ weapon, onWeaponChange, showPreload = true, fixedClase, allowedSubcats, subclase }: WeaponFormProps) {
   const t = useT();
   const [nombre, setNombre] = useState(weapon.nombre);
   const [claseLocal, setClase] = useState<Clase>(weapon.clase);
@@ -131,6 +129,8 @@ function WeaponForm({ weapon, onWeaponChange, showPreload = true, fixedClase, al
   const [damageRows, setDamageRows] = useState<DamageRow[]>(() => weaponToDamageRows(weapon));
   const [bonusRows, setBonusRows] = useState<BonusRow[]>(() => weaponToBonusRows(weapon));
   const [muescaRows, setMuescaRows] = useState<MuescaRow[]>(() => weaponToMuescaRows(weapon));
+  // Subclase que pide el arma (solo precargadas que la traen); se toma del arma cargada, no del Build anterior
+  const [weaponSubclase, setWeaponSubclase] = useState(weapon.subclase);
 
   const loadWeapon = useCallback((w: Weapon) => {
     setNombre(w.nombre);
@@ -142,11 +142,13 @@ function WeaponForm({ weapon, onWeaponChange, showPreload = true, fixedClase, al
     setDamageRows(weaponToDamageRows(w));
     setBonusRows(weaponToBonusRows(w));
     setMuescaRows(weaponToMuescaRows(w));
+    setWeaponSubclase(w.subclase);
   }, []);
 
   const { weapons: allSaved } = useWeapons();
   // Solo las armas que puede usar el personaje
-  const savedWeapons = allowedSubcats ? allSaved.filter((w) => allowedSubcats.includes(w.subcategoria)) : allSaved;
+  const savedWeapons = allSaved.filter((w) =>
+    (!allowedSubcats || allowedSubcats.includes(w.subcategoria)) && (!subclase || !w.subclase || w.subclase === subclase));
   const customOptions = savedWeapons.filter((w) => !w.isDefault);
   const defaultOptions = savedWeapons.filter((w) => w.isDefault);
   // El arma cargada se reconoce por nombre (prioriza Mis armas): sobrevive a recargas y se
@@ -184,20 +186,17 @@ function WeaponForm({ weapon, onWeaponChange, showPreload = true, fixedClase, al
       }
     }
 
-    const muescas: Partial<Record<MuescaType, number>> = {};
-    for (const row of muescaRows) {
-      if (!row.tipo || !row.valor) continue;
-      muescas[row.tipo] = (muescas[row.tipo] || 0) + row.valor;
-    }
+    const muescas = sumMuescas(muescaRows);
+    const muescasLista = cleanMuescas(muescaRows);
 
     onWeaponChange({
       ...weapon,
       nombre, clase, subcategoria: subcategoria as Subcategoria, velocidad, rareza,
       bonusStat: 0, atributos, bonusAtributo, critChanceExtra, critDmgExtra, attackSpeedPct, castSpeedPct, atributoClasePct,
-      tiposDano, bonusDano, muescas, notas: '',
+      tiposDano, bonusDano, muescas, muescasLista, subclase: weaponSubclase, notas: '',
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nombre, clase, subcategoria, velocidad, rareza, bonusAtributo, damageRows, bonusRows, muescaRows]);
+  }, [nombre, clase, subcategoria, velocidad, rareza, bonusAtributo, damageRows, bonusRows, muescaRows, weaponSubclase]);
 
   const subcatOptions = (allowedSubcats ?? SUBCATEGORIAS_POR_CLASE[clase]).map((s) => ({ value: s, label: s }));
   const slots = RAREZA_SLOTS[rareza];
@@ -268,7 +267,7 @@ function WeaponForm({ weapon, onWeaponChange, showPreload = true, fixedClase, al
           <Select label={t("Velocidad")} tooltip={t("Velocidad de ataque del arma. Afecta el DPS final.")} value={velocidad} onChange={(e) => setVelocidad(e.target.value as Velocidad)}
             options={[{ value: 'lenta', label: 'Lenta' }, { value: 'media', label: 'Media' }, { value: 'rapida', label: 'Rapida' }]} />
           <Select label={t("Rareza")} tooltip={t('Calidad del arma. Las armas de mayor rareza tienen mejores stats base y más slots de muescas.')} value={rareza} onChange={(e) => setRareza(e.target.value as Rareza)}
-            options={[{ value: 'Épica', label: 'Épica' }, { value: 'Mágica', label: 'Mágica' }, { value: 'Legendaria', label: 'Legendaria' }, { value: 'Arcana', label: 'Arcana' }]} />
+            options={[{ value: 'Épica', label: 'Épica' }, { value: 'Mágica', label: 'Mágica' }, { value: 'Legendaria', label: 'Legendaria' }, { value: 'Arcana', label: 'Arcana' }, { value: 'Artesano', label: 'Artesano' }]} />
           <Input label={t('Stat Base (+daño)')} tooltip={t('Bonus de atributo base del arma (Fuerza, Inteligencia, etc). Se suma al atributo del personaje para calcular el daño extra.')} type="number" value={bonusAtributo} onChange={(e) => setBonusAtributo(Number(e.target.value))} />
         </div>
 
@@ -305,7 +304,7 @@ function WeaponForm({ weapon, onWeaponChange, showPreload = true, fixedClase, al
 
             {/* Muescas: 1, salvo las Arcanas que tienen 2 */}
             <section>
-              <SectionHeader title={t("Muescas")} help={t('Gemas incrustadas en el arma. Las de daño agregan daño especial que solo reduce el Factor de Protección (FP), no la armadura completa. Las de Vel. Ataque / Vel. Invocación agregan % de velocidad. Solo las Arcanas tienen 2 muescas.')}>
+              <SectionHeader title={t("Muescas")} help={t('Gemas incrustadas en el arma. Las de daño agregan daño especial que solo reduce el Factor de Protección (FP), no la armadura completa. Las de Vel. Ataque / Vel. Invocación agregan % de velocidad. Las Arcanas y las Artesano tienen 2 muescas.')}>
                 <span className="text-sm text-zinc-400">{slots.muescas} {slots.muescas === 1 ? t("muesca") : t("muescas")}</span>
               </SectionHeader>
               <SlotEditor
@@ -468,16 +467,18 @@ export function BuildArma() {
   const allowedSubcats = SUBCATEGORIAS_POR_CLASE[character.clase];
   // Al limpiar desde el aviso se vuelve a montar el formulario para que tome el arma nueva
   const [formKey, setFormKey] = useState(0);
+  // Inválida si es de otro tipo de arma o si pide otra subclase ("Requiere Bárbaro" para un Caballero)
+  const notForMe = (w: Weapon) => !allowedSubcats.includes(w.subcategoria) || (!!w.subclase && w.subclase !== character.subclase);
   const invalid = [
-    hasWeapon && !allowedSubcats.includes(weapon.subcategoria) ? { w: weapon, set: setWeapon, id: DEFAULT_WEAPON.id } : null,
-    isBarbaro && weaponMode === 'duales' && hasSecondaryWeapon && !allowedSubcats.includes(secondaryWeapon.subcategoria)
+    hasWeapon && notForMe(weapon) ? { w: weapon, set: setWeapon, id: DEFAULT_WEAPON.id } : null,
+    isBarbaro && weaponMode === 'duales' && hasSecondaryWeapon && notForMe(secondaryWeapon)
       ? { w: secondaryWeapon, set: setSecondaryWeapon, id: 'build-weapon-secondary' } : null,
   ].filter(Boolean) as { w: Weapon; set: (w: Weapon) => void; id: string }[];
   const clearInvalid = () => {
     for (const x of invalid) x.set({ ...DEFAULT_WEAPON, id: x.id, clase: character.clase, subcategoria: allowedSubcats[0] as Subcategoria });
     setFormKey((k) => k + 1);
   };
-  const formProps = { fixedClase: character.clase, allowedSubcats };
+  const formProps = { fixedClase: character.clase, allowedSubcats, subclase: character.subclase };
 
   const MAX_CUSTOM = 50;
   const canSave = customCount < MAX_CUSTOM;
@@ -534,7 +535,9 @@ export function BuildArma() {
       {invalid.length > 0 && (
         <div className="rounded-md border border-red-800/60 bg-red-900/20 px-3 py-2 text-base text-red-200 flex flex-wrap items-center gap-3">
           <span className="flex-1 min-w-48">
-            {invalid.map((x) => t('"{arma}" es {tipo}: el {subclase} no puede usarla.', { arma: x.w.nombre || t('El arma'), tipo: t(x.w.subcategoria), subclase: t(character.subclase) })).join(' ')}{' '}
+            {invalid.map((x) => (x.w.subclase && x.w.subclase !== character.subclase
+              ? t('"{arma}" es de {otra}: el {subclase} no puede usarla.', { arma: x.w.nombre || t('El arma'), otra: t(x.w.subclase), subclase: t(character.subclase) })
+              : t('"{arma}" es {tipo}: el {subclase} no puede usarla.', { arma: x.w.nombre || t('El arma'), tipo: t(x.w.subcategoria), subclase: t(character.subclase) }))).join(' ')}{' '}
             {t('Los daños de abajo no corresponden a tu personaje.')}
           </span>
           <Button size="sm" variant="danger" onClick={clearInvalid}>{t('Limpiar arma')}</Button>

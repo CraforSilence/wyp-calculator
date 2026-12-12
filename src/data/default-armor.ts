@@ -437,4 +437,56 @@ export const DEFAULT_ARMOR_SETS: DefaultArmorSet[] = [
       ],
     },
   },
+  // Set de Mercenario (capturas del juego, 2026-12-11): va por clase, lo usan las dos subclases.
+  // Guerrero y Arquero de Acero fino, Mago de Tejido etéreo, todos Maestre. Las protecciones cambian por pieza.
+  {
+    id: 'mercenario-guerrero',
+    familia: 'mercenario',
+    rareza: 'Artesano',
+    nombre: 'Set de Mercenario de Guerrero',
+    clase: 'Guerrero',
+    pieces: {
+      casco: { slot: 'casco', pba: 240, bcmt: 8, protectionFactors: { cortante: 'Normal', punzante: 'Buena', aplastante: 'Normal', fuego: 'Mala', hielo: 'Normal', electrico: 'Normal' }, bonusProteccionPct: {}, bonuses: [{ type: 'armaduraPct', value: 3 }], upgrades: [] },
+      hombreras: { slot: 'hombreras', pba: 240, bcmt: 8, protectionFactors: { cortante: 'Normal', punzante: 'Buena', aplastante: 'Normal', fuego: 'Mala', hielo: 'Normal', electrico: 'Normal' }, bonusProteccionPct: {}, bonuses: [{ type: 'resistirPunzante', value: 3 }], upgrades: [] },
+      pechera: { slot: 'pechera', pba: 240, bcmt: 8, protectionFactors: { cortante: 'Normal', punzante: 'Normal', aplastante: 'Buena', fuego: 'Mala', hielo: 'Normal', electrico: 'Normal' }, bonusProteccionPct: {}, bonuses: [{ type: 'constitucion', value: 5 }], upgrades: [] },
+      guanteletes: { slot: 'guanteletes', pba: 240, bcmt: 8, protectionFactors: { cortante: 'Normal', punzante: 'Buena', aplastante: 'Normal', fuego: 'Mala', hielo: 'Normal', electrico: 'Normal' }, bonusProteccionPct: {}, bonuses: [{ type: 'fuerza', value: 3 }], upgrades: [] },
+      perneras: { slot: 'perneras', pba: 240, bcmt: 8, protectionFactors: { cortante: 'Normal', punzante: 'Buena', aplastante: 'Normal', fuego: 'Mala', hielo: 'Normal', electrico: 'Normal' }, bonusProteccionPct: {}, bonuses: [{ type: 'bonusCuracion', value: 2 }], upgrades: [] },
+    },
+    bonusConjunto: [
+      { type: 'regeneracionSalud', value: 20 },
+    ],
+  },
+  {
+    id: 'mercenario-arquero',
+    familia: 'mercenario',
+    rareza: 'Artesano',
+    nombre: 'Set de Mercenario de Arquero',
+    clase: 'Arquero',
+    pieces: {
+      casco: { slot: 'casco', pba: 240, bcmt: 8, protectionFactors: { cortante: 'Normal', punzante: 'Buena', aplastante: 'Normal', fuego: 'Normal', hielo: 'Normal', electrico: 'Mala' }, bonusProteccionPct: {}, bonuses: [{ type: 'armaduraPct', value: 3 }], upgrades: [] },
+      hombreras: { slot: 'hombreras', pba: 240, bcmt: 8, protectionFactors: { cortante: 'Normal', punzante: 'Buena', aplastante: 'Normal', fuego: 'Normal', hielo: 'Normal', electrico: 'Mala' }, bonusProteccionPct: {}, bonuses: [{ type: 'resistirCortante', value: 3 }], upgrades: [] },
+      pechera: { slot: 'pechera', pba: 240, bcmt: 8, protectionFactors: { cortante: 'Normal', punzante: 'Buena', aplastante: 'Normal', fuego: 'Normal', hielo: 'Normal', electrico: 'Mala' }, bonusProteccionPct: {}, bonuses: [{ type: 'constitucion', value: 5 }], upgrades: [] },
+      guanteletes: { slot: 'guanteletes', pba: 240, bcmt: 8, protectionFactors: { cortante: 'Normal', punzante: 'Buena', aplastante: 'Normal', fuego: 'Normal', hielo: 'Normal', electrico: 'Mala' }, bonusProteccionPct: {}, bonuses: [{ type: 'destreza', value: 3 }], upgrades: [] },
+      perneras: { slot: 'perneras', pba: 240, bcmt: 8, protectionFactors: { cortante: 'Normal', punzante: 'Buena', aplastante: 'Normal', fuego: 'Normal', hielo: 'Normal', electrico: 'Mala' }, bonusProteccionPct: {}, bonuses: [{ type: 'bonusCuracion', value: 2 }], upgrades: [] },
+    },
+    bonusConjunto: [
+      { type: 'regeneracionSalud', value: 20 },
+    ],
+  },
+  {
+    id: 'mercenario-mago',
+    familia: 'mercenario',
+    rareza: 'Artesano',
+    nombre: 'Set de Mercenario de Mago',
+    clase: 'Mago',
+    pieces: {
+      tunica: { slot: 'tunica', pba: 240, bcmt: 8, protectionFactors: { cortante: 'Normal', punzante: 'Buena', aplastante: 'Normal', fuego: 'Normal', hielo: 'Mala', electrico: 'Normal' }, bonusProteccionPct: {}, bonuses: [{ type: 'inteligencia', value: 5 }], upgrades: [] },
+      casco: { slot: 'casco', pba: 240, bcmt: 8, protectionFactors: { cortante: 'Normal', punzante: 'Buena', aplastante: 'Normal', fuego: 'Normal', hielo: 'Mala', electrico: 'Normal' }, bonusProteccionPct: {}, bonuses: [{ type: 'armaduraPct', value: 3 }], upgrades: [] },
+      guanteletes: { slot: 'guanteletes', pba: 240, bcmt: 8, protectionFactors: { cortante: 'Normal', punzante: 'Buena', aplastante: 'Normal', fuego: 'Normal', hielo: 'Mala', electrico: 'Normal' }, bonusProteccionPct: {}, bonuses: [{ type: 'concentracion', value: 3 }], upgrades: [] },
+      brazalete: { slot: 'brazalete', pba: 240, bcmt: 8, protectionFactors: { cortante: 'Normal', punzante: 'Buena', aplastante: 'Normal', fuego: 'Normal', hielo: 'Mala', electrico: 'Normal' }, bonusProteccionPct: {}, bonuses: [{ type: 'velocidadIncantacion', value: 5 }], upgrades: [] },
+    },
+    bonusConjunto: [
+      { type: 'regeneracionSalud', value: 20 },
+    ],
+  },
 ];

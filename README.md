@@ -103,8 +103,8 @@ npm run test:e2e:report           # abre el reporte HTML de la última corrida
 - `e2e/build-flow.spec.ts` recorre el Build: personaje → arma y joyería → armadura → simulación
   (ofensiva y defensiva). También prueba que el build se conserve al recargar, los avisos cuando
   falta arma o armadura, y el modo Duales del Bárbaro.
-- Cada prueba arranca con el navegador limpio. Los números esperados (por ejemplo, 390 – 425 del
-  Martillo de Magnas con el Caballero por defecto) salen del motor: si se cambian las fórmulas a
+- Cada prueba arranca con el navegador limpio. Los números esperados (por ejemplo, 301 – 336 del
+  Martillo ancestral de Magnanita (Nv 55) con el Caballero por defecto) salen del motor: si se cambian las fórmulas a
   propósito, hay que actualizarlos.
 - `e2e/helpers.ts` tiene atajos para lo que se repite (elegir en un `<select>` por su opción vacía,
   elegir en los selectores con íconos, agregar un bonus de joyería).

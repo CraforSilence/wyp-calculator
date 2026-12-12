@@ -21,6 +21,7 @@ import { DamagePanel, EmptyDamagePanel } from '@/components/build/WeaponDamagePa
 import { useCharacter } from '@/hooks/useCharacter';
 import { useWeapons } from '@/hooks/useWeapons';
 import { calcWeaponDamage } from '@/lib/engine/damage';
+import { cleanMuescas, muescaSlots, sumMuescas } from '@/lib/muescas';
 
 interface DamageRow {
   tipo: DamageTypeName;
@@ -77,10 +78,7 @@ function bonusRowsOf(w?: Weapon | null): BonusRow[] {
 }
 
 function muescaRowsOf(w?: Weapon | null): MuescaRow[] {
-  if (!w?.muescas) return [];
-  return Object.entries(w.muescas)
-    .filter(([, valor]) => valor)
-    .map(([tipo, valor]) => ({ tipo: tipo as MuescaType, valor: valor as number }));
+  return w ? muescaSlots(w) : [];
 }
 
 export function WeaponForm({ onSave, editingWeapon, onCancel }: WeaponFormProps) {
@@ -143,11 +141,8 @@ export function WeaponForm({ onSave, editingWeapon, onCancel }: WeaponFormProps)
       }
     }
 
-    const muescas: Partial<Record<MuescaType, number>> = {};
-    for (const row of muescaRows) {
-      if (!row.tipo || !row.valor) continue;
-      muescas[row.tipo] = (muescas[row.tipo] || 0) + row.valor;
-    }
+    const muescas = sumMuescas(muescaRows);
+    const muescasLista = cleanMuescas(muescaRows);
 
     return {
       nombre: nombre.trim(),
@@ -166,6 +161,7 @@ export function WeaponForm({ onSave, editingWeapon, onCancel }: WeaponFormProps)
       tiposDano,
       bonusDano,
       muescas,
+      muescasLista,
       notas,
       isDefault: editingWeapon?.isDefault,
     };
@@ -236,7 +232,7 @@ export function WeaponForm({ onSave, editingWeapon, onCancel }: WeaponFormProps)
           <Select label={t("Velocidad")} value={velocidad} onChange={(e) => setVelocidad(e.target.value as Velocidad)}
             options={[{ value: 'lenta', label: 'Lenta' }, { value: 'media', label: 'Media' }, { value: 'rapida', label: 'Rapida' }]} />
           <Select label={t("Rareza")} value={rareza} onChange={(e) => setRareza(e.target.value as Rareza)}
-            options={[{ value: 'Épica', label: 'Épica' }, { value: 'Mágica', label: 'Mágica' }, { value: 'Legendaria', label: 'Legendaria' }, { value: 'Arcana', label: 'Arcana' }]} />
+            options={[{ value: 'Épica', label: 'Épica' }, { value: 'Mágica', label: 'Mágica' }, { value: 'Legendaria', label: 'Legendaria' }, { value: 'Arcana', label: 'Arcana' }, { value: 'Artesano', label: 'Artesano' }]} />
           <Input label={t('Stat Base (+daño)')} type="number" value={bonusAtributo} onChange={(e) => setBonusAtributo(Number(e.target.value))} />
         </div>
 
@@ -271,7 +267,7 @@ export function WeaponForm({ onSave, editingWeapon, onCancel }: WeaponFormProps)
               </div>
             </section>
 
-            {/* Muescas: 1, salvo las Arcanas que tienen 2 */}
+            {/* Muescas: 1, salvo las Arcanas y las Artesano que tienen 2 */}
             <section>
               <SectionHeader title={t("Muescas")}>
                 <span className="text-sm text-zinc-400">{slots.muescas} {slots.muescas === 1 ? t("muesca") : t("muescas")}</span>

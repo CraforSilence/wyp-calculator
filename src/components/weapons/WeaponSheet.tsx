@@ -5,6 +5,7 @@ import type { DamageTypeName, MuescaType, Weapon, WeaponAttr } from '@/types/wea
 import { getWeaponAttributes, WEAPON_ATTR_LABELS } from '@/lib/weaponAttributes';
 import { useT } from '@/i18n/I18nProvider';
 import { BonusIcon, DamageIcon } from '@/components/icons/StatIcons';
+import { muescaSlots } from '@/lib/muescas';
 
 function Row({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -53,7 +54,8 @@ export function WeaponSheet({ weapon }: { weapon: Weapon }) {
   const t = useT();
   const slots = RAREZA_SLOTS[weapon.rareza];
   const bonuses = weaponBonusList(weapon);
-  const muescas = (Object.entries(weapon.muescas) as [MuescaType, number][]).filter(([, v]) => v);
+  // Una fila por muesca: dos gemas iguales se ven por separado
+  const muescas = muescaSlots(weapon).map((m) => [m.tipo, m.valor] as [MuescaType, number]);
   const baseTypes = Object.entries(weapon.tiposDano) as [DamageTypeName, [number, number]][];
 
   return (
@@ -103,8 +105,8 @@ export function WeaponSheet({ weapon }: { weapon: Weapon }) {
         </div>
         {muescas.length === 0 ? (
           <span className="text-sm text-zinc-500">{t("Sin muescas")}</span>
-        ) : muescas.map(([tipo, valor]) => (
-          <Row key={tipo} label={<span><BonusIcon bonus={tipo} /> {t(MUESCA_TYPE_LABELS[tipo] || tipo)}</span>}>
+        ) : muescas.map(([tipo, valor], i) => (
+          <Row key={`${tipo}-${i}`} label={<span><BonusIcon bonus={tipo} /> {t(MUESCA_TYPE_LABELS[tipo] || tipo)}</span>}>
             {isMuescaSpeedType(tipo)
               ? <span className="text-amber-300 font-semibold">+{valor}%</span>
               : <span className="text-purple-400 font-semibold" title={t("Nivel de la gema")}>nv {valor}</span>}

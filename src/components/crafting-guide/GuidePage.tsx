@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { useT } from '@/i18n/I18nProvider';
@@ -45,11 +45,12 @@ export function GuidePage({ title, description, topics }: { title: string; descr
           {/* Mismo selector que la Tabla de daño; en celular se desplaza de costado */}
           <nav className="mb-3 max-w-full overflow-x-auto" aria-label={t('Temas de la guía')}>
             <div className="inline-flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5">
-              {topics.map((g) => {
+              {topics.map((g, i) => {
                 const active = g.id === topicId;
                 return (
+                  <Fragment key={g.id}>
+                  {g.newGroup && i > 0 && <span className="mx-1 w-px self-stretch bg-zinc-600" aria-hidden />}
                   <button
-                    key={g.id}
                     onClick={() => select(g.id)}
                     aria-pressed={active}
                     className={`whitespace-nowrap px-3 py-1 rounded text-sm font-medium transition-colors cursor-pointer ${
@@ -58,6 +59,7 @@ export function GuidePage({ title, description, topics }: { title: string; descr
                   >
                     {t(g.label)}
                   </button>
+                  </Fragment>
                 );
               })}
             </div>
