@@ -55,11 +55,13 @@ interface SlotEditorProps<T extends SlotRow> {
   valueWidthClass?: string;
   /** Muestra solo los slots con datos y un boton para agregar, en vez de todos los vacios. */
   collapseEmpty?: boolean;
+  /** 2 = los slots en dos columnas desde pantallas medianas (para cards anchas como el amuleto). */
+  columns?: 1 | 2;
 }
 
 /** Edita una cantidad fija de slots (la que permite la rareza), en vez de agregar filas. */
 export function SlotEditor<T extends SlotRow>({
-  rows, max, options, onChange, valueInput, selectTooltip, noun, limitLabel, valueWidthClass = 'w-20', collapseEmpty = false,
+  rows, max, options, onChange, valueInput, selectTooltip, noun, limitLabel, valueWidthClass = 'w-20', collapseEmpty = false, columns = 1,
 }: SlotEditorProps<T>) {
   const t = useT();
   const slots = fitSlots(rows, max);
@@ -85,7 +87,7 @@ export function SlotEditor<T extends SlotRow>({
   };
 
   return (
-    <div className="space-y-2">
+    <div className={`grid gap-2 ${columns === 2 ? 'md:grid-cols-2 md:gap-x-6' : ''}`}>
       {slots.map((row, i) => {
         if (!isVisible(row, i)) return null;
         const extra = i >= max;
@@ -137,19 +139,19 @@ export function SlotEditor<T extends SlotRow>({
         <button
           type="button"
           onClick={() => setAdding(true)}
-          className="w-full rounded border border-dashed border-zinc-700 hover:border-amber-600/60 hover:bg-amber-400/5 py-2 text-sm text-amber-300 hover:text-amber-300 transition-colors"
+          className="col-span-full w-full rounded border border-dashed border-zinc-700 hover:border-amber-600/60 hover:bg-amber-400/5 py-2 text-sm text-amber-300 hover:text-amber-300 transition-colors"
         >
           + {t('Agregar {cosa}', { cosa: t(noun.one) })}
           <span className="ml-1 text-zinc-400">({freeCount} {freeCount === 1 ? t("libre") : t("libres")})</span>
         </button>
       )}
       {overflow > 0 && (
-        <p className="text-sm text-red-400">
+        <p className="col-span-full text-sm text-red-400">
           {t('{limite} permite {max} {cosas}. Sacá {sobran} (en rojo).', { limite: limitLabel, max, cosas: t(max === 1 ? noun.one : noun.many), sobran: overflow })}
         </p>
       )}
       {disallowed > 0 && (
-        <p className="text-sm text-red-400">
+        <p className="col-span-full text-sm text-red-400">
           {t('{limite} solo admite: {opciones}. Cambiá o sacá lo marcado en rojo.', { limite: limitLabel, opciones: options.map((o) => t(o.label.replace(/^[^\p{L}]*/u, ''))).join(', ') })}
         </p>
       )}

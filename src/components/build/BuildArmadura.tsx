@@ -27,6 +27,14 @@ import type { DamageTypeName } from '@/types/weapon';
 import type { Clase } from '@/types/character';
 import { useT } from '@/i18n/I18nProvider';
 import { DamageIcon } from '@/components/icons/StatIcons';
+import { ArmorSetIcon, armorFamily, type ArmorFamily } from '@/components/icons/ArmorSetIcon';
+import { IconSelect } from '@/components/ui/IconSelect';
+
+/** Grupo de cada familia de sets base en el precargador. */
+const FAMILY_GROUP: Record<ArmorFamily, string> = {
+  propio: 'Mis sets', champion: 'Champion', magnanita: 'Magnanita', dragon: 'Dragón', mercenario: 'Mercenario', otro: 'Otros sets base',
+};
+const FAMILY_ORDER: ArmorFamily[] = ['propio', 'champion', 'magnanita', 'dragon', 'mercenario', 'otro'];
 
 const QUALITY_OPTIONS: { value: string; label: string }[] = [
   { value: 'Muy Mala', label: 'Muy Mala' },
@@ -134,14 +142,19 @@ export function BuildArmadura() {
         const defaultOptions = DEFAULT_ARMOR_SETS.filter((s) => s.clase === clase && (!s.subclase || s.subclase === character.subclase));
         const customOptions = savedSets.filter((s) => !s.isDefault && s.clase === clase && (!s.subclase || s.subclase === character.subclase));
         if (defaultOptions.length === 0 && customOptions.length === 0) return null;
+        const presetOptions = [...customOptions, ...defaultOptions.map((d) => ({ ...d, isDefault: true }))]
+          .map((o, i) => ({ o, i }))
+          .sort((x, y) => FAMILY_ORDER.indexOf(armorFamily(x.o)) - FAMILY_ORDER.indexOf(armorFamily(y.o)) || x.i - y.i)
+          .map(({ o }) => o);
         return (
           <Card className="mb-4">
             <label className="text-sm text-zinc-300 font-medium mb-1 block">{t("Precargar set de armadura")}</label>
-            <select
+            {/* Cada set con su pechera o túnica y el borde de su familia; los base agrupados por familia */}
+            <IconSelect
               value={activePreset?.id || ''}
-              onChange={(e) => {
-                const found = savedSets.find((s) => s.id === e.target.value)
-                  || DEFAULT_ARMOR_SETS.find((s) => s.id === e.target.value);
+              onChange={(id) => {
+                const found = savedSets.find((s) => s.id === id)
+                  || DEFAULT_ARMOR_SETS.find((s) => s.id === id);
                 if (found) {
                   // Cada pieza se lleva la rareza del set, salvo que tenga una propia
                   const presetPieces = filterArmorForSubclase(found, character.subclase).pieces;
@@ -160,24 +173,16 @@ export function BuildArmadura() {
                   setEditing(new Set());
                 }
               }}
-              className="w-full bg-zinc-800 border border-zinc-700 rounded px-2.5 py-1.5 text-base text-zinc-100 focus:outline-none focus:border-amber-500"
-            >
-              <option value="" disabled>{t("Elegir set para cargar...")}</option>
-              {customOptions.length > 0 && (
-                <optgroup label={t("Mis sets")}>
-                  {customOptions.map((s) => (
-                    <option key={s.id} value={s.id}>{s.nombre}</option>
-                  ))}
-                </optgroup>
-              )}
-              {defaultOptions.length > 0 && (
-                <optgroup label={t("Sets base")}>
-                  {defaultOptions.map((s) => (
-                    <option key={s.id} value={s.id}>{s.nombre}</option>
-                  ))}
-                </optgroup>
-              )}
-            </select>
+              renderIcon={(id) => {
+                const set = presetOptions.find((o) => o.id === id);
+                return set ? <ArmorSetIcon set={set} className="w-[1.25em] h-[1.25em] p-px! border!" /> : null;
+              }}
+              options={[
+                { value: '', label: t('Elegir set para cargar...') },
+                ...presetOptions.map((o) => ({ value: o.id, label: o.nombre, group: FAMILY_GROUP[armorFamily(o)] })),
+              ]}
+              className="w-full"
+            />
             {activePreset?.rareza === 'Artesano' && (
               <p className="text-sm text-zinc-400 mt-1.5">
                 <Badge variant="info" className="mr-1.5">{t("Artesano")}</Badge>

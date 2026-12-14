@@ -26,3 +26,29 @@ export function WeaponIcon({ subcategoria, className = 'inline-block w-[1.2em] h
 }) {
   return <img src={weaponIconSrc(subcategoria)} alt="" className={className} />;
 }
+
+/** Borde del recuadro según la rareza (mismos tonos que las etiquetas de rareza). */
+const RAREZA_BORDER: Record<string, string> = {
+  'Legendaria': '#f59e0b',
+  'Épica': '#a855f7',
+  'Mágica': '#3b82f6',
+  'Arcana': '#10b981',
+  'Artesano': '#22d3ee',
+};
+
+/** Ícono del tipo de arma en un recuadro con el borde del color de su rareza. */
+export function WeaponTile({ subcategoria, rareza, className = 'w-9 h-9' }: {
+  subcategoria: string;
+  rareza: string;
+  className?: string;
+}) {
+  return (
+    <span
+      className={`shrink-0 inline-flex items-center justify-center rounded-md border-2 bg-zinc-800 p-1 ${className}`}
+      style={{ borderColor: RAREZA_BORDER[rareza] ?? '#71717a' }}
+      aria-hidden
+    >
+      <img src={weaponIconSrc(subcategoria)} alt="" className="w-full h-full object-contain" />
+    </span>
+  );
+}

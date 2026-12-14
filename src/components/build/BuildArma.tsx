@@ -1,7 +1,7 @@
 'use client';
 
 import { bonusSelectOptions } from '@/lib/bonusDisplay';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
@@ -147,10 +147,20 @@ function WeaponForm({ weapon, onWeaponChange, showPreload = true, fixedClase, al
 
   const { weapons: allSaved } = useWeapons();
   // Solo las armas que puede usar el personaje
-  const savedWeapons = allSaved.filter((w) =>
-    (!allowedSubcats || allowedSubcats.includes(w.subcategoria)) && (!subclase || !w.subclase || w.subclase === subclase));
-  const customOptions = savedWeapons.filter((w) => !w.isDefault);
-  const defaultOptions = savedWeapons.filter((w) => w.isDefault);
+  const { customOptions, defaultOptions, weaponById, presetOptions } = useMemo(() => {
+    const savedWeapons = allSaved.filter((w) =>
+      (!allowedSubcats || allowedSubcats.includes(w.subcategoria)) && (!subclase || !w.subclase || w.subclase === subclase));
+    const customOptions = savedWeapons.filter((w) => !w.isDefault);
+    const defaultOptions = savedWeapons.filter((w) => w.isDefault);
+    // Para el precargador: Mis armas primero y las base agrupadas por tipo, en orden alfabético
+    const presetOptions = [
+      ...customOptions.map((w) => ({ value: w.id, label: w.nombre, group: 'Mis armas' })),
+      ...[...defaultOptions]
+        .sort((x, y) => x.subcategoria.localeCompare(y.subcategoria) || x.nombre.localeCompare(y.nombre))
+        .map((w) => ({ value: w.id, label: w.nombre, group: w.subcategoria })),
+    ];
+    return { savedWeapons, customOptions, defaultOptions, weaponById: new Map(savedWeapons.map((w) => [w.id, w])), presetOptions };
+  }, [allSaved, allowedSubcats, subclase]);
   // El arma cargada se reconoce por nombre (prioriza Mis armas): sobrevive a recargas y se
   // pierde sola al limpiar o renombrar.
   const loadedWeapon = nombre
@@ -225,34 +235,20 @@ function WeaponForm({ weapon, onWeaponChange, showPreload = true, fixedClase, al
                   {t("Precargar arma existente")}
                   {loadedWeapon && <span className="text-emerald-400">{t("✓ cargada")}</span>}
                 </label>
-                <select
+                {/* Cada arma con el ícono de su tipo; las base agrupadas por tipo para encontrarlas rápido */}
+                <IconSelect
                   value={loadedWeapon?.id ?? ''}
-                  onChange={(e) => {
-                    const found = savedWeapons.find((w) => w.id === e.target.value);
+                  onChange={(id) => {
+                    const found = weaponById.get(id);
                     if (found) loadWeapon(found);
                   }}
-                  className={`w-full bg-zinc-800 border rounded px-2.5 py-1.5 text-base text-zinc-100 focus:outline-none ${
-                    loadedWeapon
-                      ? 'border-emerald-500 ring-1 ring-emerald-500/40 focus:border-emerald-400'
-                      : 'border-zinc-700 focus:border-amber-500'
-                  }`}
-                >
-                  <option value="" disabled>{t("Elegir arma para cargar...")}</option>
-                  {customOptions.length > 0 && (
-                    <optgroup label={t("Mis armas")}>
-                      {customOptions.map((w) => (
-                        <option key={w.id} value={w.id}>[{w.clase[0]}] {w.nombre}</option>
-                      ))}
-                    </optgroup>
-                  )}
-                  {defaultOptions.length > 0 && (
-                    <optgroup label={t("Armas base")}>
-                      {defaultOptions.map((w) => (
-                        <option key={w.id} value={w.id}>[{w.clase[0]}] {w.nombre}</option>
-                      ))}
-                    </optgroup>
-                  )}
-                </select>
+                  renderIcon={(id) => {
+                    const w = weaponById.get(id);
+                    return w ? <WeaponIcon subcategoria={w.subcategoria} /> : null;
+                  }}
+                  options={[{ value: '', label: t('Elegir arma para cargar...') }, ...presetOptions]}
+                  className={`w-full ${loadedWeapon ? 'border-emerald-500! ring-1 ring-emerald-500/40' : ''}`}
+                />
               </div>
             )}
             <Input label={t("Nombre")} value={nombre} onChange={(e) => setNombre(e.target.value)} />

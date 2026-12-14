@@ -16,7 +16,7 @@ const STATS: StatIconId[] = [
   'fuerza', 'destreza', 'inteligencia', 'constitucion', 'concentracion', 'atributoClase',
   'critChance', 'critDmg', 'attackSpeed', 'castSpeed', 'moveSpeed', 'weaponDmg',
   'resistFisico', 'resistMagico', 'armadura', 'bloqueo', 'reduccionMelee', 'reduccionRango',
-  'vida', 'mana', 'curacion', 'rango',
+  'vida', 'mana', 'curacion', 'rango', 'reino', 'raza', 'nivel',
 ];
 const SIZES = ['w-5 h-5', 'w-8 h-8', 'w-16 h-16', 'w-24 h-24'];
 

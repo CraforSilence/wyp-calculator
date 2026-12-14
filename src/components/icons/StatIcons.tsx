@@ -24,7 +24,8 @@ export type StatIconId =
   | 'critChance' | 'critDmg'
   | 'attackSpeed' | 'castSpeed' | 'moveSpeed'
   | 'resistFisico' | 'resistMagico' | 'armadura' | 'bloqueo' | 'reduccionMelee' | 'reduccionRango'
-  | 'vida' | 'mana' | 'rango' | 'curacion' | 'weaponDmg';
+  | 'vida' | 'mana' | 'rango' | 'curacion' | 'weaponDmg'
+  | 'reino' | 'raza' | 'nivel';
 
 const DEFAULT_CLASS = 'inline-block w-[1.2em] h-[1.2em] align-[-0.25em] shrink-0';
 
@@ -319,4 +320,43 @@ export const STAT_GLYPHS: Record<StatIconId, ReactNode> = {
   ),
   curacion: heart(HEAL, '#8fd19c', <Line d="M16 11V20M11.5 15.5H20.5" color="#f4f1e8" width={2.5} />),
   weaponDmg: <>{SWORD_GLYPH}{badge(UP)}</>,
+
+  // Personaje
+  // Torre de castillo con almenas, puerta dorada y estandarte
+  reino: (
+    <>
+      <Line d="M23.5 8V1.5" color={GD} width={1.75} />
+      <path d="M23.5 1.5L30 3.5L23.5 5.5Z" fill={G} strokeWidth={1.5} />
+      <path d="M4.5 29.5V10H8.5V13.5H12V10H16V13.5H19.5V10H23.5V29.5Z" fill={B} />
+      <path d="M4.5 29.5V10H8.5V13.5H12V10H14V29.5Z" fill={H} stroke="none" />
+      <path d="M4.5 29.5V10H8.5V13.5H12V10H16V13.5H19.5V10H23.5V29.5Z" fill="none" />
+      <path d="M10.5 29.5V24C10.5 21.5 12 20 14 20C16 20 17.5 21.5 17.5 24V29.5Z" fill={G} strokeWidth={1.5} />
+      <rect x="12" y="15.5" width="4" height="2.5" rx="0.5" fill={O} stroke="none" />
+    </>
+  ),
+  // Busto con orejas en punta y diadema dorada
+  raza: (
+    <>
+      <path d="M4 30C4 23.5 9.5 20 16 20C22.5 20 28 23.5 28 30Z" fill={B} />
+      <path d="M4 30C4 23.5 9.5 20 16 20V30Z" fill={H} stroke="none" />
+      <path d="M4 30C4 23.5 9.5 20 16 20C22.5 20 28 23.5 28 30Z" fill="none" />
+      <path d="M9.2 12.5L4.5 9.5L9 16.5Z" fill={H} />
+      <path d="M22.8 12.5L27.5 9.5L23 16.5Z" fill={B} />
+      <circle cx="16" cy="13" r="7.5" fill={H} />
+      <path d="M16 5.5A7.5 7.5 0 0 1 16 20.5Z" fill={B} stroke="none" />
+      <circle cx="16" cy="13" r="7.5" fill="none" />
+      <path d="M9.6 9.2C13 6.6 19 6.6 22.4 9.2" fill="none" stroke={G} strokeWidth={1.75} />
+      <path d={sparkle(16, 7.2, 2.2)} fill={GL} strokeWidth={1} />
+    </>
+  ),
+  // Insignia con dos galones hacia arriba
+  nivel: (
+    <>
+      <path d="M16 2L28 8.5V23.5L16 30L4 23.5V8.5Z" fill={B} />
+      <path d="M16 2L4 8.5V23.5L16 30Z" fill={H} stroke="none" />
+      <path d="M16 2L28 8.5V23.5L16 30L4 23.5V8.5Z" fill="none" />
+      <Line d="M9.5 15L16 9L22.5 15" color={GL} width={3} />
+      <Line d="M9.5 22L16 16L22.5 22" color={G} width={3} />
+    </>
+  ),
 };

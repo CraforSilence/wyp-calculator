@@ -150,7 +150,10 @@ export default function CompararArmadurasPage() {
   const attackerOptions = useMemo(() => [
     { value: BUILD_WEAPON, label: hasWeapon ? `${t('Mi arma del Build')} (${buildWeapon.nombre})` : t('Mi arma del Build (no cargada)') },
     ...weapons.filter((w) => !w.isDefault).map((w) => ({ value: w.id, label: w.nombre, group: 'Mis armas' })),
-    ...weapons.filter((w) => w.isDefault).map((w) => ({ value: w.id, label: w.nombre, group: 'Armas base' })),
+    // Las precargadas, agrupadas por tipo (Lanza, Arco Largo...) para encontrarlas rápido
+    ...weapons.filter((w) => w.isDefault)
+      .sort((a, b) => a.subcategoria.localeCompare(b.subcategoria) || a.nombre.localeCompare(b.nombre))
+      .map((w) => ({ value: w.id, label: w.nombre, group: w.subcategoria })),
   ], [weapons, hasWeapon, buildWeapon.nombre, t]);
 
   // --- Stats y golpes de cada set ---
@@ -206,6 +209,24 @@ export default function CompararArmadurasPage() {
   const isPhysical = attackerTypes.length > 0 && attackerTypes.every((dt) => (PHYSICAL_DAMAGE_TYPES as string[]).includes(dt));
   const isMagical = attackerTypes.length > 0 && attackerTypes.every((dt) => (MAGICAL_DAMAGE_TYPES as string[]).includes(dt));
 
+  // Con qué se golpea: va dentro de la card de los golpes, al lado del gráfico que cambia
+  const attackerPicker = (
+    <div className="mb-5 rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-3 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] sm:items-end">
+      <Select
+        label={t("Golpear con")}
+        className="w-full min-w-0"
+        value={attackerId}
+        onChange={(e) => setAttackerId(e.target.value)}
+        options={attackerOptions}
+      />
+      <p className="text-sm text-zinc-300">
+        {attacker
+          ? t('{n} golpes de {arma} (promedio {prom} por golpe) con los stats y la joyería de tu Build. Cada set recibe exactamente los mismos golpes, así que la diferencia es solo la armadura.', { n: NUM_HITS, arma: attacker.weapon.nombre, prom: attacker.calc.danoPromedio })
+          : t('Cargá un arma en el Build o elegí una de la lista para ver los golpes contra cada set.')}
+      </p>
+    </div>
+  );
+
   return (
     <div>
       <CompareTabs />
@@ -215,21 +236,8 @@ export default function CompararArmadurasPage() {
         actions={selected.length > 0 ? <Button variant="ghost" size="sm" onClick={() => setSlots([])}>{t("Limpiar")}</Button> : undefined}
       />
 
-      {/* Con qué se golpea */}
-      <div className="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-3 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] sm:items-end">
-        <Select
-          label={t("Golpear con")}
-          className="w-full min-w-0"
-          value={attackerId}
-          onChange={(e) => setAttackerId(e.target.value)}
-          options={attackerOptions}
-        />
-        <p className="text-sm text-zinc-300">
-          {attacker
-            ? t('{n} golpes de {arma} (promedio {prom} por golpe) con los stats y la joyería de tu Build. Cada set recibe exactamente los mismos golpes, así que la diferencia es solo la armadura.', { n: NUM_HITS, arma: attacker.weapon.nombre, prom: attacker.calc.danoPromedio })
-            : t('Cargá un arma en el Build o elegí una de la lista para ver los golpes contra cada set.')}
-        </p>
-      </div>
+      {/* Sin sets todavía: el selector de arma igual se ve (después pasa a la card de los golpes) */}
+      {rows.length === 0 && attackerPicker}
 
       {/* Escudo / brazalete para los sets que no traen (solo si hay alguno en la comparación) */}
       {EXTRA_SLOTS.map((slot) => {
@@ -278,26 +286,24 @@ export default function CompararArmadurasPage() {
         );
       })()}
 
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] gap-4 mb-6 items-start lg:items-stretch">
-        <div className="lg:relative lg:min-h-[32rem]">
-          <div className="lg:absolute lg:inset-0 flex flex-col bg-zinc-900 border border-zinc-800 rounded-lg animate-fade-in-up">
-            <div className="px-4 py-3 border-b border-zinc-800">
-              <h3 className="text-base font-semibold text-zinc-100">{t("Armaduras")} <span className="text-zinc-400 font-normal">({selected.length}/{MAX_COMPARE})</span></h3>
-            </div>
-            <div className="p-4 flex-1 min-h-0">
-              <ArmorPicker
-                ref={searchRef}
-                items={pickerItems}
-                selectedIds={selectedIds}
-                maxSelected={MAX_COMPARE}
-                onToggle={toggleSet}
-                colorOf={colorOf}
-              />
-            </div>
-          </div>
+      <div className="mb-4 bg-zinc-900 border border-zinc-800 rounded-lg animate-fade-in-up">
+        <div className="px-4 py-3 border-b border-zinc-800">
+          <h3 className="text-base font-semibold text-zinc-100">{t("Armaduras")} <span className="text-zinc-400 font-normal">({selected.length}/{MAX_COMPARE})</span></h3>
         </div>
+        <div className="p-4">
+          <ArmorPicker
+            ref={searchRef}
+            items={pickerItems}
+            selectedIds={selectedIds}
+            maxSelected={MAX_COMPARE}
+            onToggle={toggleSet}
+            colorOf={colorOf}
+          />
+        </div>
+      </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 content-start">
+      <div className="mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 content-start">
           {rows.map((r) => (
             <ArmorCompareCard
               key={r.set.id}
@@ -332,15 +338,18 @@ export default function CompararArmadurasPage() {
         </div>
       </div>
 
-      {rows.length >= 1 && attacker && (
+      {rows.length >= 1 && (
         <Card
           className="mb-6"
           title={<span>{t('{n} golpes contra cada set', { n: NUM_HITS })} <span className="text-sm font-normal text-zinc-400">· {t('daño final por golpe, menos es mejor')}</span></span>}
         >
-          <ArmorHitsChart
-            entries={rows.map((r) => ({ id: r.set.id, nombre: r.set.nombre, color: r.color, sim: r.sim! }))}
-            onReroll={() => setSeed((s) => s + 1)}
-          />
+          {attackerPicker}
+          {attacker && (
+            <ArmorHitsChart
+              entries={rows.map((r) => ({ id: r.set.id, nombre: r.set.nombre, color: r.color, sim: r.sim! }))}
+              onReroll={() => setSeed((s) => s + 1)}
+            />
+          )}
         </Card>
       )}
 

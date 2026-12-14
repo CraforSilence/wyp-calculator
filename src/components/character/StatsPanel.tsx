@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/Input';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { useT } from '@/i18n/I18nProvider';
+import { StatIcon, type StatIconId } from '@/components/icons/StatIcons';
 
 interface StatsPanelProps {
   character: CharacterProfile;
@@ -15,6 +16,19 @@ interface StatsPanelProps {
 }
 
 const REINOS: Reino[] = ['Alsius', 'Ignis', 'Syrtis'];
+const ATTR_ICON: Record<AttrKey, StatIconId> = {
+  STR: 'fuerza', DXT: 'destreza', INT: 'inteligencia', CON: 'constitucion', CONC: 'concentracion',
+};
+
+/** Etiqueta con su ícono adelante. */
+function IconLabel({ icon, children }: { icon: StatIconId; children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <StatIcon id={icon} />
+      {children}
+    </span>
+  );
+}
 const selectClass = 'bg-zinc-800 border border-zinc-700 rounded px-2.5 py-1.5 text-base text-zinc-100 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/30';
 
 export function StatsPanel({ character, onUpdate }: StatsPanelProps) {
@@ -60,13 +74,13 @@ export function StatsPanel({ character, onUpdate }: StatsPanelProps) {
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <div className="flex flex-col gap-1">
-            <label htmlFor="pj-reino" className="text-sm text-zinc-300 font-medium">{t('Reino')}</label>
+            <label htmlFor="pj-reino" className="text-sm text-zinc-300 font-medium"><IconLabel icon="reino">{t('Reino')}</IconLabel></label>
             <select id="pj-reino" value={reino} onChange={(e) => changeRealm(e.target.value as Reino)} className={selectClass}>
               {REINOS.map((r) => <option key={r} value={r}>{r}</option>)}
             </select>
           </div>
           <div className="flex flex-col gap-1">
-            <label htmlFor="pj-raza" className="text-sm text-zinc-300 font-medium">{t('Raza')}</label>
+            <label htmlFor="pj-raza" className="text-sm text-zinc-300 font-medium"><IconLabel icon="raza">{t('Raza')}</IconLabel></label>
             <select id="pj-raza" value={raza} onChange={(e) => changeRace(e.target.value as Raza, reino)} className={selectClass}>
               {RAZAS_POR_REINO[reino].map((r) => {
                 const ok = !!raceBase(r, character.clase);
@@ -79,7 +93,8 @@ export function StatsPanel({ character, onUpdate }: StatsPanelProps) {
             </select>
           </div>
           <Input
-            label={t('Nivel')}
+            id="pj-nivel"
+            label={<IconLabel icon="nivel">{t('Nivel')}</IconLabel>}
             type="number"
             min={1}
             max={60}
@@ -113,7 +128,8 @@ export function StatsPanel({ character, onUpdate }: StatsPanelProps) {
             return (
               <div key={stat} className={`${isMain ? 'ring-1 ring-amber-500/50 rounded-lg p-2' : 'p-2'}`}>
                 <Input
-                  label={`${t(ATTR_LABELS[stat])}${isMain ? ` (${t('Principal')})` : ''}`}
+                  id={`pj-attr-${stat}`}
+                  label={<IconLabel icon={ATTR_ICON[stat]}>{t(ATTR_LABELS[stat])}{isMain && <span className="text-amber-300">({t('Principal')})</span>}</IconLabel>}
                   type="number"
                   min={1}
                   max={400}
@@ -127,7 +143,8 @@ export function StatsPanel({ character, onUpdate }: StatsPanelProps) {
 
         <div className="grid grid-cols-1 gap-3">
           <Input
-            label={t("Crit Mult")}
+            id="pj-crit-mult"
+            label={<IconLabel icon="critDmg">{t("Crit Mult")}</IconLabel>}
             type="number"
             step="0.1"
             min={1}
@@ -139,14 +156,17 @@ export function StatsPanel({ character, onUpdate }: StatsPanelProps) {
 
         <div className="grid grid-cols-3 gap-3 text-sm text-zinc-300">
           <div className="bg-zinc-800/50 rounded p-2">
+            <StatIcon id="critChance" />{' '}
             <span className="text-zinc-400">{t("Crit Base:")}</span>{' '}
             <span className="text-zinc-100">{critBase}%</span>
           </div>
           <div className="bg-zinc-800/50 rounded p-2">
+            <StatIcon id="atributoClase" />{' '}
             <span className="text-zinc-400">{t("Mult. Atributo:")}</span>{' '}
             <span className="text-zinc-100">x{attrMult}</span>
           </div>
           <div className="bg-zinc-800/50 rounded p-2">
+            <StatIcon id="armadura" />{' '}
             <span className="text-zinc-400">{t('Clase de Armadura:')}</span>{' '}
             <span className="text-zinc-100">{armorClass}</span>
           </div>

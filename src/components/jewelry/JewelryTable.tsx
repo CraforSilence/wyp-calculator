@@ -47,12 +47,14 @@ export function JewelryTable({ items, onEdit, onDelete, onDuplicate, onShare, on
               >
                 <td className="py-2 px-3">
                   <div className="flex items-center gap-2.5">
-                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md border border-zinc-700 bg-zinc-800">
-                      {(() => {
-                        const icon = item.icon?.startsWith('/joyeria/') ? item.icon : undefined;
-                        return <img src={icon ?? `/icons/${item.slot}.svg`} alt="" className={icon ? 'h-full w-full object-cover' : 'h-6 w-6 object-contain'} loading="lazy" />;
-                      })()}
-                    </span>
+                    {/* Las miniaturas del juego ya traen su marco; el ícono genérico va en el nuestro */}
+                    {item.icon?.startsWith('/joyeria/') ? (
+                      <img src={item.icon} alt="" className="h-9 w-9 shrink-0 object-contain" loading="lazy" />
+                    ) : (
+                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-zinc-700 bg-zinc-800">
+                        <img src={`/icons/${item.slot}.svg`} alt="" className="h-6 w-6 object-contain" loading="lazy" />
+                      </span>
+                    )}
                     <div className="min-w-0">
                       <span className="text-zinc-100 font-medium">{item.nombre}</span>
                       {item.notas && (

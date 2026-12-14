@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
+import { ArmorSetIcon } from '@/components/icons/ArmorSetIcon';
 import { CLASE_SUBCLASES } from '@/lib/engine/constants';
 import { filterArmorForSubclase } from '@/lib/engine/armor';
 import type { Subclase } from '@/types/character';
@@ -27,7 +28,7 @@ const CLASES = ['Todas', 'Guerrero', 'Arquero', 'Mago'] as const;
 
 /** Normaliza para buscar sin importar tildes ni mayusculas */
 function norm(s: string): string {
-  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
 export function ArmorPicker({ items, selectedIds, maxSelected, onToggle, colorOf, ref }: ArmorPickerProps) {
@@ -53,8 +54,9 @@ export function ArmorPicker({ items, selectedIds, maxSelected, onToggle, colorOf
   const full = selectedIds.length >= maxSelected;
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="relative mb-3">
+    <div className="flex flex-col">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-3">
+      <div className="relative sm:flex-1 sm:max-w-md">
         <svg className="w-4 h-4 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
         </svg>
@@ -68,7 +70,7 @@ export function ArmorPicker({ items, selectedIds, maxSelected, onToggle, colorOf
         />
       </div>
 
-      <div className="flex flex-wrap gap-1.5 mb-3">
+      <div className="flex flex-wrap gap-1.5">
         {CLASES.map((c) => (
           <button
             key={c}
@@ -82,6 +84,7 @@ export function ArmorPicker({ items, selectedIds, maxSelected, onToggle, colorOf
             {t(c)}
           </button>
         ))}
+      </div>
       </div>
 
       {subclases.length > 0 && (
@@ -102,9 +105,9 @@ export function ArmorPicker({ items, selectedIds, maxSelected, onToggle, colorOf
         </div>
       )}
 
-      <div className="max-h-72 lg:max-h-none lg:flex-1 lg:min-h-0 overflow-y-auto rounded border border-zinc-800 divide-y divide-zinc-800/70">
+      <div className="max-h-80 overflow-y-auto rounded border border-zinc-800 p-1.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-1.5 content-start">
         {filtered.length === 0 && (
-          <div className="py-6 text-center text-base text-zinc-400">{t("No hay sets que coincidan.")}</div>
+          <div className="py-6 col-span-full text-center text-base text-zinc-400">{t("No hay sets que coincidan.")}</div>
         )}
         {filtered.map(({ set, totalProt }) => {
           const isSelected = selectedIds.includes(set.id);
@@ -116,25 +119,26 @@ export function ArmorPicker({ items, selectedIds, maxSelected, onToggle, colorOf
               onClick={() => onToggle(set.id)}
               disabled={disabled}
               title={disabled ? t('Máximo {n} sets. Quitá uno para agregar otro.', { n: maxSelected }) : undefined}
-              className={`w-full flex items-center gap-3 px-3 py-2 text-left transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
-                isSelected ? 'bg-amber-900/15' : 'hover:bg-zinc-800/60'
+              className={`w-full flex items-start gap-2.5 px-2.5 py-2 text-left rounded border transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
+                isSelected ? 'bg-amber-900/15 border-amber-700/50' : 'border-zinc-800/70 hover:bg-zinc-800/60'
               }`}
             >
+              <ArmorSetIcon set={set} />
+              {/* Nombre arriba con todo el ancho; quién lo usa y la protección en la línea de abajo */}
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className={`text-base truncate ${isSelected ? 'text-amber-300' : 'text-zinc-100'}`}>{set.nombre}</span>
+                <div className={`text-base font-medium leading-snug break-words ${isSelected ? 'text-amber-300' : 'text-zinc-100'}`}>{set.nombre}</div>
+                <div className="text-sm text-zinc-400 leading-snug mt-0.5">
+                  {t(set.subclase ?? set.clase)} &middot; {t('{n} piezas', { n: Object.keys((set.subclase ? filterArmorForSubclase(set, set.subclase as Subclase) : set).pieces).length })}
+                </div>
+                <div className="mt-1 flex items-center gap-2 flex-wrap">
+                  <span className="text-sm text-zinc-400">
+                    {t("Prot.")} <span className="font-semibold text-amber-300 tabular-nums">{Math.round(totalProt)}</span>
+                  </span>
                   {!set.isDefault && <Badge variant="info">{t("Propio")}</Badge>}
                 </div>
-                <div className="text-sm text-zinc-400 mt-0.5">
-                  {t(set.clase)}{set.subclase && <> &middot; {t(set.subclase)}</>} &middot; {t('{n} piezas', { n: Object.keys((set.subclase ? filterArmorForSubclase(set, set.subclase as Subclase) : set).pieces).length })}
-                </div>
-              </div>
-              <div className="text-right shrink-0">
-                <div className="text-sm text-zinc-400">{t("Protección")}</div>
-                <div className="text-base font-semibold text-amber-300 tabular-nums">{Math.round(totalProt)}</div>
               </div>
               <span
-                className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-base font-bold border ${
+                className={`shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold border ${
                   isSelected ? 'text-white border-transparent' : 'border-zinc-600 text-zinc-300'
                 }`}
                 style={isSelected && color ? { backgroundColor: color } : undefined}

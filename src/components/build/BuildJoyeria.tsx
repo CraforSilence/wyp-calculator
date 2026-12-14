@@ -3,12 +3,14 @@
 import { bonusSelectOptions } from '@/lib/bonusDisplay';
 import { useJewelry, aggregateJewelryBonuses } from '@/hooks/useJewelry';
 import { useJewelryItems } from '@/hooks/useJewelryItems';
+import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { Card } from '@/components/ui/Card';
 import { SlotEditor } from '@/components/weapons/SlotEditor';
+import { IconSelect } from '@/components/ui/IconSelect';
 import {
   JEWELRY_BONUS_TYPES, JEWELRY_BONUS_LABELS, JEWELRY_BONUS_CATEGORIES, JEWELRY_ICONS, JEWELRY_MAX_BONUSES,
 } from '@/lib/engine/constants';
-import type { JewelrySlot, JewelryBonusType } from '@/types/jewelry';
+import type { JewelrySlot, JewelryBonusType, JewelryBonus, JewelryItem } from '@/types/jewelry';
 import { useT } from '@/i18n/I18nProvider';
 
 const SLOT_LABELS: Record<JewelrySlot, string> = {
@@ -17,12 +19,24 @@ const SLOT_LABELS: Record<JewelrySlot, string> = {
   amuleto: 'Amuleto',
 };
 
+/** Mismos bonus sin importar el orden: así se reconoce qué joya guardada está puesta. */
+const sameBonuses = (a: JewelryBonus[], b: JewelryBonus[]) => {
+  const key = (l: JewelryBonus[]) => l.map((x) => `${x.type}:${x.value}`).sort().join('|');
+  return a.length > 0 && key(a) === key(b);
+};
+
+/** Grupo del desplegable: las propias juntas y las precargadas por reino (sale de las notas). */
+const presetGroup = (it: JewelryItem) =>
+  !it.isDefault ? 'Mis joyas' : `Warmaster · ${it.notas.match(/\((Alsius|Syrtis|Ignis)\)/)?.[1] ?? 'Otras'}`;
+
 const BONUS_OPTIONS = bonusSelectOptions(JEWELRY_BONUS_TYPES, (t) => JEWELRY_BONUS_LABELS[t as JewelryBonusType]);
 
 export function BuildJoyeria() {
   const t = useT();
   const { jewelry, updatePiece, clearPiece, clearAll } = useJewelry();
   const { items: savedItems } = useJewelryItems();
+  // Última joya elegida en cada pieza: si dos guardadas tienen los mismos bonus, se muestra la elegida
+  const [chosen, setChosen] = useLocalStorage<Partial<Record<JewelrySlot, string>>>('regnum-build-jewelry-chosen', {});
   const totals = aggregateJewelryBonuses(jewelry);
   const hasAnyBonus = Object.values(jewelry).some((p) => p.bonuses.length > 0);
 
@@ -40,17 +54,26 @@ export function BuildJoyeria() {
           </button>
         )}
       </div>
-      <div className="grid gap-4 md:grid-cols-3">
+      {/* Los dos anillos lado a lado y el amuleto abajo, a todo el ancho */}
+      <div className="grid gap-4 md:grid-cols-2">
         {(['anillo1', 'anillo2', 'amuleto'] as JewelrySlot[]).map((slot) => {
           const piece = jewelry[slot];
           const filled = piece.bonuses.length;
           const presets = savedItems.filter((it) => it.slot === (slot === 'amuleto' ? 'amuleto' : 'anillo'));
+          const wide = slot === 'amuleto';
+          const generic = JEWELRY_ICONS[slot];
+          const matches = presets.filter((it) => sameBonuses(piece.bonuses, it.bonuses));
+          const equipped = matches.find((it) => it.id === chosen[slot]) ?? matches[0];
+          const iconOf = (id: string) => presets.find((it) => it.id === id)?.icon ?? generic;
 
           return (
-            <Card key={slot} className={filled ? '' : 'border-dashed'} title={
+            <Card key={slot} className={`${filled ? '' : 'border-dashed'} ${wide ? 'md:col-span-2' : ''}`} title={
               <span className="flex items-center justify-between w-full gap-2">
                 <span className="flex items-center gap-2">
-                  <span className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-zinc-700 bg-zinc-800 p-1"><img src={JEWELRY_ICONS[slot]} alt={t(SLOT_LABELS[slot])} className="w-full h-full object-contain" /></span>
+                  {/* Las miniaturas del juego ya traen su marco; el ícono genérico va en el nuestro */}
+                  {equipped?.icon
+                    ? <img src={equipped.icon} alt={t(SLOT_LABELS[slot])} className="w-10 h-10 object-contain" />
+                    : <span className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-zinc-700 bg-zinc-800 p-1"><img src={generic} alt={t(SLOT_LABELS[slot])} className="w-full h-full object-contain" /></span>}
                   <span className="flex flex-col">
                     {t(SLOT_LABELS[slot])}
                     <span className={`text-sm font-normal ${filled ? 'text-amber-300' : 'text-zinc-400'}`}>
@@ -71,20 +94,29 @@ export function BuildJoyeria() {
             }>
               <div className="flex flex-col gap-3">
                 {presets.length > 0 && (
-                  <select
-                    value=""
-                    onChange={(e) => {
-                      const found = presets.find((it) => it.id === e.target.value);
-                      if (found) updatePiece(slot, found.bonuses);
-                    }}
-                    className="w-full bg-zinc-800 border border-zinc-700 rounded px-2 py-1.5 text-sm text-zinc-200 focus:outline-none focus:border-amber-500"
-                    title={t("Copia los bonus de una joya guardada en /joyeria")}
-                  >
-                    <option value="" disabled>{t("Precargar desde Mis joyas...")}</option>
-                    {presets.map((it) => (
-                      <option key={it.id} value={it.id}>{it.nombre}</option>
-                    ))}
-                  </select>
+                  <div className={wide ? 'md:max-w-sm' : ''}>
+                    <IconSelect
+                      value={equipped?.id ?? ''}
+                      onChange={(id) => {
+                        const found = presets.find((it) => it.id === id);
+                        if (!found) return;
+                        updatePiece(slot, found.bonuses);
+                        setChosen((prev) => ({ ...prev, [slot]: found.id }));
+                      }}
+                      tooltip={t("Copia los bonus de una joya guardada en /joyeria")}
+                      renderIcon={(id) => {
+                        const photo = id && iconOf(id) !== generic;
+                        return <img src={iconOf(id)} alt="" className={photo ? 'w-[1.3em] h-[1.3em] object-contain' : 'w-[1.2em] h-[1.2em] object-contain'} />;
+                      }}
+                      options={[
+                        { value: '', label: t('Precargar desde Mis joyas...') },
+                        ...[...presets]
+                          .sort((x, y) => Number(x.isDefault) - Number(y.isDefault))
+                          .map((it) => ({ value: it.id, label: it.nombre, group: presetGroup(it) })),
+                      ]}
+                      className="w-full text-sm"
+                    />
+                  </div>
                 )}
                 <SlotEditor
                   rows={piece.bonuses.map((b) => ({ tipo: b.type, valor: b.value }))}
@@ -98,6 +130,7 @@ export function BuildJoyeria() {
                   limitLabel={t(SLOT_LABELS[slot])}
                   valueWidthClass="w-[4.5rem]"
                   collapseEmpty
+                  columns={wide ? 2 : 1}
                 />
               </div>
             </Card>

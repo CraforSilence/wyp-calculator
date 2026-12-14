@@ -119,7 +119,7 @@ export const EN: Record<string, string> = {
   'Build': 'Build',
   'Build completo': 'Full build',
   'Build, paso 2': 'Build, step 2',
-  'Buscalas en la lista de la izquierda y tocá +.': 'Find them in the list on the left and tap +.',
+  'Buscalas en la lista de abajo y tocá +.': 'Find them in the list below and tap +.',
   'Buscar arma por nombre, tipo, rareza...': 'Search weapon by name, type, rarity...',
   'Buscá y elegí en la lista': 'Search and pick from the list',
   'Báculo': 'Staff',
@@ -1442,4 +1442,19 @@ export const EN: Record<string, string> = {
   'Set de Mercenario de Arquero': 'Mercenary Set (Archer)',
   'Set de Mercenario de Mago': 'Mercenary Set (Mage)',
   'Duración de Poder %': 'Power Duration %',
+  'Descargar todas': 'Download all',
+  'Descargar imagen de esta tabla': 'Download image of this table',
+  'Descargar imagen con todas las tablas': 'Download image with all tables',
+  // Grupos de los precargadores del Build (joyería y armaduras)
+  'Magnanita': 'Magnanite',
+  'Dragón': 'Dragon',
+  'Otros sets base': 'Other base sets',
+  'Warmaster · Alsius': 'Warmaster · Alsius',
+  'Warmaster · Syrtis': 'Warmaster · Syrtis',
+  'Warmaster · Ignis': 'Warmaster · Ignis',
+  'Warmaster · Otras': 'Warmaster · Other',
+  // Compartir tablas de crafteo
+  'Imagen lista: tocá para compartir': 'Image ready: tap to share',
+  'Imagen lista: tocá de nuevo para compartir': 'Image ready: tap again to share',
+  'No se pudo generar la imagen en este navegador': 'Could not create the image in this browser',
 };

@@ -170,7 +170,7 @@ export default function CompararPage() {
       {/* Como se usa y con que se calcula */}
       <div className="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-3 space-y-3">
         <div className="grid gap-3 sm:grid-cols-3">
-          <HowToStep n={1} done={selected.length >= 2} title={t("Elegí 2 o más armas")} text={t("Buscalas en la lista de la izquierda y tocá +.")} />
+          <HowToStep n={1} done={selected.length >= 2} title={t("Elegí 2 o más armas")} text={t("Buscalas en la lista de abajo y tocá +.")} />
           <HowToStep n={2} done={false} title={t("Mirá el veredicto")} text={t("Te dice cuál rinde más por segundo, cuál pega más fuerte y cuál es más rápida.")} />
           <HowToStep n={3} done={false} title={t("Revisá el detalle")} text={t("Cada card y el cuadro muestran de dónde sale cada número. En verde, el mejor.")} />
         </div>
@@ -243,26 +243,24 @@ export default function CompararPage() {
         );
       })()}
 
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] gap-4 mb-6 items-start lg:items-stretch">
-        {/* En pantalla grande el panel toma el alto de las cards de al lado (con un minimo) y la lista scrollea adentro */}
-        <div className="lg:relative lg:min-h-[32rem]">
-          <div className="lg:absolute lg:inset-0 flex flex-col bg-zinc-900 border border-zinc-800 rounded-lg animate-fade-in-up">
-            <div className="px-4 py-3 border-b border-zinc-800">
-              <h3 className="text-base font-semibold text-zinc-100">{t("Armas")} <span className="text-zinc-400 font-normal">({selected.length}/{MAX_COMPARE})</span></h3>
-            </div>
-            <div className="p-4 flex-1 min-h-0">
-              <WeaponPicker
-                ref={searchRef}
-                items={allResults}
-                selectedIds={selectedIds}
-                maxSelected={MAX_COMPARE}
-                onToggle={toggleWeapon}
-              />
-            </div>
-          </div>
+      {/* Buscador a lo ancho (se leen los nombres completos) y las cards abajo */}
+      <div className="mb-4 bg-zinc-900 border border-zinc-800 rounded-lg animate-fade-in-up">
+        <div className="px-4 py-3 border-b border-zinc-800">
+          <h3 className="text-base font-semibold text-zinc-100">{t("Armas")} <span className="text-zinc-400 font-normal">({selected.length}/{MAX_COMPARE})</span></h3>
         </div>
+        <div className="p-4">
+          <WeaponPicker
+            ref={searchRef}
+            items={allResults}
+            selectedIds={selectedIds}
+            maxSelected={MAX_COMPARE}
+            onToggle={toggleWeapon}
+          />
+        </div>
+      </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+      <div className="mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
           {selected.map(({ weapon, result }) => (
             <CompareCard
               key={weapon.id}
@@ -277,7 +275,7 @@ export default function CompararPage() {
           {selected.length === 0 && allResults.length >= 2 && (() => {
             const top = [...allResults].sort((a, b) => b.result.dpsEfectivo - a.result.dpsEfectivo).slice(0, 3);
             return (
-              <div className="sm:col-span-2 xl:col-span-3 rounded-lg border border-amber-600/30 bg-gradient-to-br from-amber-500/10 to-transparent px-4 py-4">
+              <div className="sm:col-span-2 lg:col-span-3 xl:col-span-4 rounded-lg border border-amber-600/30 bg-gradient-to-br from-amber-500/10 to-transparent px-4 py-4">
                 <p className="text-base font-medium text-zinc-100">{t("¿No sabés por dónde empezar?")}</p>
                 <p className="text-sm text-zinc-300 mt-0.5">{t('Compará las {n} armas con más DPS para tu personaje y después cambiá las que quieras.', { n: top.length })}</p>
                 <div className="mt-3 flex flex-wrap gap-1.5">

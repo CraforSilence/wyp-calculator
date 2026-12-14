@@ -9,7 +9,7 @@ import { getWeaponAttributes, WEAPON_ATTR_LABELS } from '@/lib/weaponAttributes'
 import { critHitAvg } from '@/lib/engine/damage';
 import { useT } from '@/i18n/I18nProvider';
 import { BonusIcon, DamageIcon } from '@/components/icons/StatIcons';
-import { WeaponIcon } from '@/components/icons/WeaponIcon';
+import { WeaponTile } from '@/components/icons/WeaponIcon';
 import { muescaSlots } from '@/lib/muescas';
 
 export interface BestFlags {
@@ -65,21 +65,23 @@ export function CompareCard({ weapon, result, best, rank, dpsDiffPct = 0, onRemo
     <div className={`bg-zinc-900 border rounded-lg p-4 flex flex-col animate-fade-in-up ${best.dps ? 'border-amber-600/60' : 'border-zinc-800'}`}>
       {/* Header */}
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0 flex items-start gap-2">
+        {/* Ícono con el puesto encima; nombre con todo el ancho y los datos abajo */}
+        <div className="relative shrink-0">
+          <WeaponTile subcategoria={weapon.subcategoria} rareza={weapon.rareza} className="w-10 h-10" />
           {rank !== undefined && (
             <span
-              className={`shrink-0 mt-0.5 inline-flex items-center justify-center w-6 h-6 rounded-full text-sm font-bold ${RANK_STYLES[rank - 1] ?? 'bg-zinc-800 text-zinc-300'}`}
+              className={`absolute -top-2 -left-2 inline-flex items-center justify-center w-5 h-5 rounded-full text-xs font-bold ring-2 ring-zinc-900 ${RANK_STYLES[rank - 1] ?? 'bg-zinc-700 text-zinc-200'}`}
               title={t('Puesto {n} por DPS', { n: rank })}
             >
               {rank}
             </span>
           )}
-          <div className="min-w-0">
+        </div>
+        <div className="min-w-0 flex-1">
           <h3 className="text-base font-semibold text-zinc-100 leading-snug break-words">{weapon.nombre}</h3>
-          <div className="flex items-center gap-1.5 flex-wrap mt-1">
+          <p className="text-sm text-zinc-400 leading-snug mt-0.5">{t(weapon.subcategoria)} &middot; {t(weapon.velocidad)}</p>
+          <div className="mt-1">
             <Badge variant={rarezaToBadgeVariant(weapon.rareza)}>{t(weapon.rareza)}</Badge>
-            <span className="text-sm text-zinc-400"><WeaponIcon subcategoria={weapon.subcategoria} /> {t(weapon.subcategoria)} &middot; {t(weapon.velocidad)}</span>
-          </div>
           </div>
         </div>
         <button

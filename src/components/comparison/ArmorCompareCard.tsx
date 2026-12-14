@@ -2,6 +2,7 @@
 
 import { ARMOR_BONUS_LABELS } from '@/lib/engine/constants';
 import { BonusIcon } from '@/components/icons/StatIcons';
+import { ArmorSetIcon } from '@/components/icons/ArmorSetIcon';
 import type { ArmorBonus, CatalogArmorSet } from '@/types/armor';
 import type { Subclase } from '@/types/character';
 import { useT } from '@/i18n/I18nProvider';
@@ -47,12 +48,13 @@ export function ArmorCompareCard({
   return (
     <div className="relative bg-zinc-900 border border-zinc-800 rounded-lg p-4 border-t-4 animate-fade-in-up" style={{ borderTopColor: color }}>
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
+        <ArmorSetIcon set={set} className="w-10 h-10" />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start gap-2">
             {rank !== undefined && (
               <span className={`shrink-0 text-sm font-bold tabular-nums ${rank === 1 ? 'text-amber-300' : 'text-zinc-400'}`}>#{rank}</span>
             )}
-            <h3 className="text-base font-semibold text-zinc-100 truncate" title={set.nombre}>{set.nombre}</h3>
+            <h3 className="text-base font-semibold text-zinc-100 break-words leading-snug" title={set.nombre}>{set.nombre}</h3>
           </div>
           <p className="text-sm text-zinc-400 mt-0.5">
             {t(defender)} &middot; {t('clase de armadura x{n}', { n: armorClass.toFixed(2) })}
