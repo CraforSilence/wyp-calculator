@@ -6,6 +6,8 @@ import { Card } from '@/components/ui/Card';
 import { Badge, rarezaToBadgeVariant } from '@/components/ui/Badge';
 import { useT, type TFunction } from '@/i18n/I18nProvider';
 import { CRAFT_FAMILIES, QUALITIES, RARITIES, craftDamage, type CraftFamily, type CraftMaterial } from '@/data/crafting';
+import { RARITY_THEME, canShareImage, craftImageFileName, materialTheme, renderCraftImage, shareOrDownload } from '@/lib/craftImage';
+import { useToast } from '@/components/ui/Toast';
 
 export default function CrafteoPage() {
   const t = useT();
@@ -19,8 +21,9 @@ export default function CrafteoPage() {
         description={t('Daño (+X) que sale en el tooltip de un arma crafteada, según material, calidad y rareza.')}
       />
 
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
       {/* Mismo selector que Comparar armas / armaduras */}
-      <nav className="mb-3 inline-flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5" aria-label={t('Qué tabla ver')}>
+      <nav className="inline-flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5" aria-label={t('Qué tabla ver')}>
         {CRAFT_FAMILIES.map((f) => {
           const active = f.id === familyId;
           return (
@@ -38,8 +41,10 @@ export default function CrafteoPage() {
           );
         })}
       </nav>
+        <ShareImageButton family={family} t={t} label={t('Descargar todas')} />
+      </div>
 
-      <div key={family.id} className="space-y-3">
+      <div key={family.id} className="space-y-2">
         <FormulaCard family={family} t={t} />
         {family.materials.map((m) => (
           <MaterialTable key={m.name} family={family} material={m} t={t} />
@@ -90,70 +95,145 @@ function FormulaCard({ family, t }: { family: CraftFamily; t: TFunction }) {
   );
 }
 
+/** Genera el PNG (una tabla o todas las de la familia) y lo descarga, o lo comparte en celular. */
+function ShareImageButton({ family, material, t, label }: { family: CraftFamily; material?: CraftMaterial; t: TFunction; label?: string }) {
+  const [busy, setBusy] = useState(false);
+  const { toast } = useToast();
+  const fileName = craftImageFileName(family, material);
+  // En celular: la imagen ya generada, esperando el segundo toque para compartir (cambia de tabla = se descarta)
+  const [ready, setReady] = useState<{ blob: Blob; fileName: string } | null>(null);
+  const pending = ready?.fileName === fileName ? ready : null;
+  const title = pending
+    ? t('Imagen lista: tocá para compartir')
+    : material ? t('Descargar imagen de esta tabla') : t('Descargar imagen con todas las tablas');
+  async function onClick() {
+    if (busy) return;
+    if (pending) {
+      // Segundo toque: compartir sin esperas antes, así el navegador lo cuenta como gesto del usuario
+      setReady(null);
+      void shareOrDownload(pending.blob, pending.fileName, true);
+      return;
+    }
+    setBusy(true);
+    try {
+      const blob = await renderCraftImage(family, material ? [material] : family.materials, t);
+      if (canShareImage(blob, fileName)) {
+        setReady({ blob, fileName });
+        toast(t('Imagen lista: tocá de nuevo para compartir'), 'success');
+      } else {
+        await shareOrDownload(blob, fileName);
+      }
+    } catch (e) {
+      console.error(e);
+      toast(t('No se pudo generar la imagen en este navegador'), 'error');
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={busy}
+      title={title}
+      aria-label={title}
+      className={
+        label
+          ? 'inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-base text-zinc-300 hover:text-amber-300 hover:border-amber-800/60 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait'
+          : 'shrink-0 rounded p-1.5 opacity-70 hover:opacity-100 hover:bg-black/20 transition cursor-pointer disabled:cursor-wait'
+      }
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={busy ? 'animate-pulse' : pending ? 'text-emerald-400' : ''}>
+        <path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" />
+      </svg>
+      {pending ? (label ? t('Compartir') : null) : label}
+    </button>
+  );
+}
+
 function MaterialTable({ family, material, t }: { family: CraftFamily; material: CraftMaterial; t: TFunction }) {
   // Al pasar el mouse por una celda se marcan su fila y su columna
   const [hover, setHover] = useState<{ r: number; q: number } | null>(null);
-
-  const title = (
-    <span className="flex items-baseline justify-between gap-2">
-      <span className="text-lg">{t(material.name)}</span>
-      {(material.note || material.estimated) && (
-        <span className="text-sm font-normal text-zinc-400">
-          {material.estimated ? `* ${t('Sin datos todavía, sale de la fórmula.')}` : t(material.note!)}
-        </span>
-      )}
-    </span>
-  );
+  const index = family.materials.indexOf(material);
+  const isLast = index === family.materials.length - 1;
 
   return (
-    <Card title={title}>
-      <div className="overflow-x-auto -mx-2">
-        {/* table-fixed + anchos iguales: las columnas quedan alineadas entre todas las tablas */}
-        <table className="w-full min-w-[26rem] table-fixed text-lg tabular-nums" onMouseLeave={() => setHover(null)}>
-          <colgroup>
-            <col className="w-32" />
-            {QUALITIES.map((q) => <col key={q.name} />)}
-          </colgroup>
-          <thead>
-            <tr className="border-b border-zinc-800 text-base text-zinc-400">
-              <th className="py-2 px-2 text-left font-medium">{t('Rareza')}</th>
-              {QUALITIES.map((q, qi) => (
-                <th key={q.name} className={`py-2 px-2 text-right font-medium transition-colors ${hover?.q === qi ? 'text-zinc-100' : ''}`}>
-                  {t(q.name)}
-                  {family.estimatedQualities.includes(q.name) && '*'}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {RARITIES.map((r, ri) => (
-              <tr key={r.name} className="border-b border-zinc-800/50 last:border-0">
-                <td className="py-2 px-2">
-                  <Badge variant={rarezaToBadgeVariant(r.name)} className="!text-base">{t(r.name)}</Badge>
-                </td>
-                {QUALITIES.map((q, qi) => {
-                  const estimated = material.estimated || family.estimatedQualities.includes(q.name);
-                  const isCell = hover?.r === ri && hover?.q === qi;
-                  const inLine = hover !== null && (hover.r === ri || hover.q === qi);
-                  return (
-                    <td
-                      key={q.name}
-                      onMouseEnter={() => setHover({ r: ri, q: qi })}
-                      className={`py-2 px-2 text-right transition-colors ${
-                        isCell
-                          ? 'bg-amber-900/30 text-amber-300 font-semibold'
-                          : `${inLine ? 'bg-zinc-800/60' : ''} ${estimated ? 'text-zinc-400 italic' : 'text-zinc-100'}`
-                      }`}
-                    >
-                      {craftDamage(family, material.base, q.bonus, r.bonus)}
-                    </td>
-                  );
-                })}
+    <div className="animate-fade-in-up">
+      <div className="flex flex-col overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900">
+        {/* Barra con el material encima de la tabla */}
+        <div
+          className={`flex items-center gap-3 pl-4 pr-2 py-2 bg-gradient-to-r border-b ${materialTheme(family, material).cls}`}
+        >
+          <div className="flex-1 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-x-3 gap-y-0.5">
+            <span className="text-xl font-semibold uppercase tracking-wide leading-tight">{t(material.name)}</span>
+            {(material.note || material.estimated) && (
+              <span className="text-sm font-normal opacity-75">
+                {material.estimated ? `* ${t('Sin datos todavía, sale de la fórmula.')}` : t(material.note!)}
+              </span>
+            )}
+          </div>
+          <ShareImageButton family={family} material={material} t={t} />
+        </div>
+
+        <div className="flex-1 overflow-x-auto">
+          {/* table-fixed + anchos iguales: las columnas quedan alineadas entre todas las tablas */}
+          <table className="w-full min-w-[34rem] table-fixed text-lg tabular-nums" onMouseLeave={() => setHover(null)}>
+            <colgroup>
+              <col className="w-32" />
+              {QUALITIES.map((q) => <col key={q.name} />)}
+            </colgroup>
+            <thead>
+              <tr className="bg-zinc-950/60 text-xs sm:text-sm uppercase tracking-normal sm:tracking-wider">
+                <th className="py-2 px-3 text-left font-medium text-zinc-500">{t('Rareza')}</th>
+                {QUALITIES.map((q, qi) => (
+                  <th
+                    key={q.name}
+                    className={`py-2 px-2 text-center font-medium transition-colors ${hover?.q === qi ? 'text-amber-300' : 'text-sky-300/80'}`}
+                  >
+                    {t(q.name)}
+                    {family.estimatedQualities.includes(q.name) && '*'}
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {RARITIES.map((r, ri) => {
+                const style = RARITY_THEME[r.name];
+                return (
+                  <tr key={r.name} className={`${style.row} border-t border-black/30`}>
+                    <td className={`py-3 px-3 font-bold uppercase tracking-wide text-base ${style.label}`}>{t(r.name)}</td>
+                    {QUALITIES.map((q, qi) => {
+                      const estimated = material.estimated || family.estimatedQualities.includes(q.name);
+                      const isCell = hover?.r === ri && hover?.q === qi;
+                      const inLine = hover !== null && (hover.r === ri || hover.q === qi);
+                      return (
+                        <td
+                          key={q.name}
+                          onMouseEnter={() => setHover({ r: ri, q: qi })}
+                          className={`py-3 px-2 text-center transition-colors ${
+                            isCell
+                              ? 'bg-amber-400/20 text-amber-200 font-semibold'
+                              : `${inLine ? 'bg-white/5' : ''} ${estimated ? 'text-zinc-400 italic' : 'text-zinc-100'}`
+                          }`}
+                        >
+                          (+{craftDamage(family, material.base, q.bonus, r.bonus)})
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
-    </Card>
+
+      {/* Flecha al material siguiente (la tabla se lee de arriba hacia abajo) */}
+      {!isLast && (
+        <div className="flex justify-center -mb-1 pt-1 text-red-700" aria-hidden>
+          <svg width="22" height="14" viewBox="0 0 22 14" fill="currentColor"><path d="M0 0h22L11 14z" /></svg>
+        </div>
+      )}
+    </div>
   );
 }

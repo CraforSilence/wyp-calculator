@@ -1,0 +1,108 @@
+# Guía de crafteo
+
+El menú **Crafteo** tiene tres páginas:
+
+| Ruta | Pestañas | Qué muestra |
+|---|---|---|
+| `/crafteo` | Armas · Arcos · Báculos | Tabla de daño (+X) por material, calidad y rareza ([CRAFTEO.md](CRAFTEO.md)) |
+| `/crafteo/armas-y-armaduras` | Armas de jefes · Sets de Magnanita | Equipo que se craftea, con stats y receta |
+| `/crafteo/materiales` | Materiales · Mapa de materiales │ Mejoras · Simular mejora | Recetas de materiales, dónde se recolectan, mejoras de material y simulador |
+
+Las dos últimas usan el mismo componente de página con pestañas, `src/components/crafting-guide/GuidePage.tsx`.
+Cada pestaña es una entrada de `GEAR_TOPICS` o `MATERIAL_TOPICS` en `src/components/crafting-guide/topics.tsx`.
+
+- El `id` de cada pestaña va en la URL (`/crafteo/materiales#mapa`) para compartirla.
+- `newGroup: true` dibuja una línea separadora antes de esa pestaña.
+- Para sumar una pestaña: un componente en `src/components/crafting-guide/`, una línea en la lista que corresponda y
+  sus textos en `src/i18n/en.ts`.
+
+## Armas y armaduras
+
+### Armas de jefes
+
+`BossWeapons.tsx`, con tres categorías:
+
+| Categoría | Datos | Fuente |
+|---|---|---|
+| Superjefes (Daen Rha, Evendim, Thorkul) | `src/data/boss-weapons.ts` | Capturas del cliente en español (Nayru, se le da crédito al pie) |
+| Dragones (Alasthor, Tenax, Vesper) | `src/data/dragon-weapons.ts` | Capturas del cliente en inglés |
+| Jefes de reino (Ades, Graj, Sambro nivel 45; Aysor, Krontaron, Satarco nivel 55) | `src/data/realm-boss-weapons.ts` | Capturas del cliente en inglés |
+
+- **Color de reino** (`realm` de cada jefe): rojo Ignis (Daen Rha, Tenax, Graj, Krontaron), verde Syrtis (Evendim,
+  Vesper, Sambro, Satarco), azul Alsius (Thorkul, Alasthor, Ades, Aysor).
+- **Receta**: los superjefes la arman con `recipeFor()` según su botín (arcos y báculos llevan tablón y 10 lingotes;
+  cuerpo a cuerpo, 20 lingotes). Dragones y jefes de reino traen `recipe` propia en cada arma, y `craft` con costo,
+  tiempo, nivel y éxito cuando cambian por arma.
+- **Render del arma** (`render` del jefe): recorte del modelo 3D de las capturas, con el fondo negro pasado a
+  transparente, en `public/crafteo/armas/`. Por ahora solo jefes de reino.
+- **Pendientes**: el mínimo de daño del Martillo de Graj de una mano se lee mal (127 o 177; marcado con
+  `damageUnsure`). Los nombres de dragones y jefes de reino en español son traducción nuestra. Los de superjefes en
+  inglés también.
+
+### Sets de Magnanita
+
+`MagnaniteSets.tsx` + `src/data/magnanite-sets.ts`. Protecciones, armadura y bonus de set se leen de
+`DEFAULT_ARMOR_SETS` (los mismos datos que la calculadora de armaduras). La receta: 1 Kit de armadura básico + N
+Lingotes de magnanita por pieza; cada lingote suma 15.000 Monedas Warmaster y 100.000 s (1 d 03:46:40).
+
+## Materiales y mejoras
+
+### Materiales
+
+`Materials.tsx` + `src/data/materials.ts`: las 25 recetas del Craftmaster, en el orden del juego (capturas del cliente
+en español).
+
+- Buscador por material o ingrediente, sin distinguir tildes (`norm()`).
+- Los ingredientes que también se craftean son links a su receta.
+- "Se usa en" sale de `usagesOf()`: recetas de materiales y mejoras que piden ese ítem.
+
+### Mejoras
+
+`Upgrades.tsx` + `src/data/upgrades.ts`: metales, maderas y telas, cada salto con nivel, éxito, tiempo, experiencia,
+ítems y costo. El salto final a Xymerald es igual en las tres líneas (`xymeraldStep()`).
+
+**El desglose ("Ver cálculo completo") se calcula** con las recetas reales en `src/data/breakdown.ts`: expande cada
+ítem que se craftea hasta los materiales crudos y suma costos. Coincide exacto con las imágenes de la comunidad en los
+6 saltos que las tenían. Lo único que no sale de las recetas (Ámbares para el 100% y el set de campeón) queda cargado
+en `breakdown` del salto. Si se corrige una receta en `materials.ts`, todos los desgloses se actualizan.
+
+### Simular mejora
+
+`UpgradeSimulator.tsx` + `src/data/upgrade-sim.ts`. Decisiones del usuario (2026-12-11):
+
+- **Solo armas** por ahora. Armaduras cuando haya tooltips de una misma pieza en dos materiales.
+- Se elige tipo de arma, material, **calidad** y rareza. El **(+X) es fijo**: sale de la fórmula de la Tabla de daño.
+- Muestra el material siguiente y la **máxima mejora** (Xymerald o Lámina de Xymerald), con el costo de todos los saltos.
+- El daño base y los tipos de daño no cambian. El **crítico sube** según el crítico de cada material (parche 1.30);
+  confirmado en arcos, estimado en el resto.
+- Bonus, gema, peso y durabilidad se muestran iguales, marcados "sin confirmar".
+- Hierro no tiene tooltips: su base (6) sale del patrón de +8 por escalón.
+- Los campos numéricos no aceptan negativos.
+
+### Mapa de materiales
+
+`ResourceMap.tsx` + `src/data/resource-map.ts` + `public/crafteo/mapa-materiales.webp`. Relevamiento de **REDO**:
+el usuario pidió darle crédito porque no hay otro lugar donde verlo ("By REDO" sobre el mapa y al pie).
+
+Cómo se pasó la imagen original (scripts fuera del repo):
+
+1. Cada zona se detectó por color, con relleno desde una semilla por zona. Las zonas semitransparentes (carbón,
+   nogal) se tomaron por su borde claro.
+2. El contorno exterior de cada zona se convirtió en un polígono y se simplificó (Douglas-Peucker).
+3. Se verificó que no quedara ninguna mancha con color de leyenda sin cubrir.
+4. El mapa base es la misma imagen sin las zonas, la leyenda ni la marca de agua (relleno con el terreno de alrededor).
+
+Son 58 zonas de 13 materiales. Las coordenadas están en píxeles del mapa base (1500×1503). "Se usa para" de cada
+material sale de `usagesOf()`.
+
+## Íconos de ítems
+
+`public/crafteo/iconos/` (42) y `src/data/item-icons.ts`: recortes de las capturas de crafteo (ícono grande de "Ítem a
+obtener" para los materiales que se craftean; ícono chico de "Ítems necesarios" para los crudos). `ItemIcon` los busca
+por nombre sin importar tildes; si un ítem no tiene ícono, no muestra nada. Falta el botín propio de cada jefe.
+
+## Estilo
+
+Las páginas de Crafteo marcaron el criterio que después se aplicó a toda la web: letra un escalón más grande, grises de
+texto más claros, cantidades en ámbar, flechas ">" en ámbar (celeste en el salto final a Xymerald), éxito en verde,
+verde lima o naranja según el porcentaje, y los íconos de stats y daño de `src/components/ui/LabelWithIcon.tsx`.

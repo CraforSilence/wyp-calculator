@@ -109,3 +109,19 @@ maderas y telas). Contra los tooltips actuales:
    doble tipo de daño) antes de tocar bases o factores.
 5. Una familia nueva es otra entrada en `CRAFT_FAMILIES` con su `factor`, ícono y materiales, más
    las traducciones en `src/i18n/en.ts`.
+
+## Evidencia nueva (2026-12-11)
+
+Tooltips de armas de jefes cargados en Armas y armaduras (ver [GUIA-CRAFTEO.md](GUIA-CRAFTEO.md)):
+
+- **Báculos de Acero fino Maestre Épica**: los tres de superjefes (Bengala fulminante, Veneno del rey lich, Aliento
+  desintegrador) dan **+21**. Con base 22 la fórmula da 20; con base 23, 21. Ya no es un caso aislado del Thorkul,
+  aunque siguen siendo armas de jefe.
+- **Báculos de dragón** (Aleación de acero Maestre Épica): **+25**. Con base 30 da 24; con base 31, 25. Apunta a lo
+  mismo: en báculos de metal la base sería un punto más alta.
+- **Arcos de dragón** (Madera reforzada Maestre Épica): +40. Da igual con base 31 o 32, no resuelve ese pendiente.
+- **Armas de jefes de reino** (Superior, sin rareza en el tooltip): +24 en Acero fino y Madera endurecida fina, +20 en
+  arcos y +12 en báculos. No coinciden con "Superior" en la fórmula; coincidirían con Acero / Madera endurecida en Gran.
+  No se tocó la tabla.
+
+La Tabla de daño no se cambió todavía: falta un báculo de metal que no sea de jefe para confirmar las bases.

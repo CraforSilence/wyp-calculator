@@ -12,14 +12,16 @@ Todo corre en el navegador: no hay cuentas ni servidor. Lo que cargás queda gua
 |---|---|
 | `/` | Home: qué es la herramienta y acceso a cada sección |
 | `/build` | Build guiado en 4 pasos: personaje, arma y joyería, armadura y simulación contra un enemigo. Paneles fijos de "Daño por golpe" y "Estado de armadura". Acepta cualquier arma de la clase (ver abajo) |
-| `/armas` | Mis armas: precargadas y personalizadas, con bonus, gemas y muescas según la rareza |
-| `/joyeria` | Mis joyas (anillos y amuleto, hasta 4 bonus) para precargar en el Build |
+| `/armas` | Mis armas: precargadas y personalizadas, con bonus, gemas y muescas según la rareza. Filtro por clase, subclase y tipo ([docs/PRECARGADOS.md](docs/PRECARGADOS.md)) |
+| `/joyeria` | Mis joyas (anillos y amuleto, hasta 4 bonus) para precargar en el Build, con la joyería Warmaster precargada |
 | `/armadura` | Sets de armadura, protección por pieza y comparación |
 | `/rankings` | Armas ordenadas por DPS, promedio, crítico o velocidad con tu personaje, con ficha de detalle |
 | `/comparar` | Hasta 5 armas lado a lado, con veredicto y cuadro comparativo (incluye el golpe crítico promedio) |
 | `/comparar-armaduras` | Hasta 5 sets de armadura lado a lado contra los mismos golpes, con editor de escudo |
 | `/entrenador` | Entrenador de poderes de las 6 subclases: puntos de disciplina y de poder como en el juego, setups guardados y compartibles (`WYP-T:`) |
-| `/crafteo` | Daño (+X) de armas, arcos y báculos crafteados por material, calidad y rareza ([docs/CRAFTEO.md](docs/CRAFTEO.md)) |
+| `/crafteo` | Tabla de daño: (+X) de armas, arcos y báculos crafteados por material, calidad y rareza ([docs/CRAFTEO.md](docs/CRAFTEO.md)) |
+| `/crafteo/armas-y-armaduras` | Armas de superjefes, dragones y jefes de reino, y sets de Magnanita, con stats y receta ([docs/GUIA-CRAFTEO.md](docs/GUIA-CRAFTEO.md)) |
+| `/crafteo/materiales` | Recetas de materiales con buscador, mapa de recolección, mejoras de material con desglose y simulador de mejora ([docs/GUIA-CRAFTEO.md](docs/GUIA-CRAFTEO.md)) |
 | `/guerra` | Estado de guerra de RA en vivo: fuertes, castillos, murallas, gemas y reliquias, con mapa propio |
 | `/battlezone` | Battlezones: si está abierta, cuenta regresiva y horarios de la semana en tu hora local |
 | `/importar` | Import general: pegás cualquier código o link y te lleva a su sección |
@@ -58,7 +60,8 @@ elige según el idioma del navegador.
   romper lo guardado ni los códigos compartidos.
 - Variables con llaves: `t('Quedan {n} lugares', { n })`. Para resaltar partes de la frase,
   `rich(t, 'La más rápida es {arma}', { arma: <b>…</b> })`.
-- Los nombres de armas y sets precargados son datos del juego y no se traducen.
+- Los nombres de armas y sets precargados son datos del juego y no se traducen. Los de armas de jefes, materiales
+  y recetas de la sección Crafteo sí (para dragones y jefes de reino, con los nombres oficiales del cliente en inglés).
 
 ## Motor de cálculo
 
@@ -119,6 +122,14 @@ en báculos. Las celdas sin datos reales del juego se marcan como estimadas.
 
 Datos en `src/data/crafting.ts`. Cómo se armó, qué falta confirmar y cómo agregar tooltips nuevos:
 [docs/CRAFTEO.md](docs/CRAFTEO.md).
+
+El menú Crafteo suma dos páginas con pestañas: **Armas y armaduras** (armas de jefes y sets de Magnanita) y
+**Materiales y mejoras** (recetas de materiales, mapa de recolección, mejoras de material y simulador). El desglose de
+cada mejora se calcula con las recetas reales; el simulador usa la misma fórmula de la Tabla de daño. Todo en
+[docs/GUIA-CRAFTEO.md](docs/GUIA-CRAFTEO.md).
+
+Los ítems precargados (armas de Magnanita, set de Mercenario, joyería Warmaster) y sus convenciones están en
+[docs/PRECARGADOS.md](docs/PRECARGADOS.md).
 
 ## Guerra
 
