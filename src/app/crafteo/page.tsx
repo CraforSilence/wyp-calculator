@@ -13,6 +13,9 @@ export default function CrafteoPage() {
   const t = useT();
   const [familyId, setFamilyId] = useState<CraftFamily['id']>('guerrero');
   const family = CRAFT_FAMILIES.find((f) => f.id === familyId)!;
+  // Una pestaña por label; Báculos tiene dos familias (Madera / Metal) que se eligen abajo
+  const tabs = CRAFT_FAMILIES.filter((f, i) => CRAFT_FAMILIES.findIndex((g) => g.label === f.label) === i);
+  const variants = CRAFT_FAMILIES.filter((f) => f.label === family.label && f.variant);
 
   return (
     <div className="max-w-4xl">
@@ -24,8 +27,8 @@ export default function CrafteoPage() {
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
       {/* Mismo selector que Comparar armas / armaduras */}
       <nav className="inline-flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5" aria-label={t('Qué tabla ver')}>
-        {CRAFT_FAMILIES.map((f) => {
-          const active = f.id === familyId;
+        {tabs.map((f) => {
+          const active = f.label === family.label;
           return (
             <button
               key={f.id}
@@ -43,6 +46,26 @@ export default function CrafteoPage() {
       </nav>
         <ShareImageButton family={family} t={t} label={t('Descargar todas')} />
       </div>
+
+      {variants.length > 1 && (
+        <nav className="mb-3 inline-flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5" aria-label={t('Tipo de báculo')}>
+          {variants.map((v) => {
+            const active = v.id === familyId;
+            return (
+              <button
+                key={v.id}
+                onClick={() => setFamilyId(v.id)}
+                aria-pressed={active}
+                className={`px-3.5 py-1 rounded text-base font-medium transition-colors cursor-pointer ${
+                  active ? 'bg-zinc-700/70 text-zinc-100' : 'text-zinc-400 hover:text-zinc-100'
+                }`}
+              >
+                {t(v.variant!)}
+              </button>
+            );
+          })}
+        </nav>
+      )}
 
       <div key={family.id} className="space-y-2">
         <FormulaCard family={family} t={t} />
@@ -85,7 +108,12 @@ function FormulaCard({ family, t }: { family: CraftFamily; t: TFunction }) {
         <div className="flex flex-wrap items-center gap-1.5">
           <span className={label}>{t('Rareza')}</span>
           {RARITIES.map((r) => (
-            <Badge key={r.name} variant={rarezaToBadgeVariant(r.name)} className="!text-base !px-2.5 !py-1">
+            <Badge
+              key={r.name}
+              variant={rarezaToBadgeVariant(r.name)}
+              // Mágica va en verde en Crafteo (como en el juego), igual que la fila de la tabla
+              className={`!text-base !px-2.5 !py-1 ${r.name === 'Mágica' ? '!bg-green-900/50 !text-green-400 !border-green-700/50' : ''}`}
+            >
               {t(r.name)} <b className="ml-1">+{r.bonus}</b>
             </Badge>
           ))}
@@ -168,7 +196,9 @@ function MaterialTable({ family, material, t }: { family: CraftFamily; material:
             <span className="text-xl font-semibold uppercase tracking-wide leading-tight">{t(material.name)}</span>
             {(material.note || material.estimated) && (
               <span className="text-sm font-normal opacity-75">
-                {material.estimated ? `* ${t('Sin datos todavía, sale de la fórmula.')}` : t(material.note!)}
+                {material.note
+                  ? `${material.estimated ? '* ' : ''}${t(material.note)}`
+                  : `* ${t('Sin datos todavía, sale de la fórmula.')}`}
               </span>
             )}
           </div>

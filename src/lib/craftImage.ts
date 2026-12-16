@@ -10,7 +10,7 @@ export const SITE_URL = 'wypforge.vercel.app';
 
 /** Colores de cada rareza: clases para la página y hex para el canvas (mismo tono sobre zinc-900). */
 export const RARITY_THEME: Record<string, { row: string; label: string; rowHex: string; labelHex: string }> = {
-  'Mágica': { row: 'bg-blue-900/45', label: 'text-blue-400', rowHex: '#1b274d', labelHex: '#60a5fa' },
+  'Mágica': { row: 'bg-green-900/45', label: 'text-green-400', rowHex: '#163223', labelHex: '#4ade80' },
   'Épica': { row: 'bg-purple-900/45', label: 'text-purple-400', rowHex: '#351a4c', labelHex: '#c084fc' },
   'Legendaria': { row: 'bg-amber-800/40', label: 'text-amber-400', rowHex: '#492816', labelHex: '#fbbf24' },
 };
@@ -95,9 +95,10 @@ export async function renderCraftImage(family: CraftFamily, materials: CraftMate
   spacing(0);
   ctx.fillStyle = '#f4f4f5';
   ctx.font = f(24, 700);
+  const familyName = family.variant ? `${t(family.label)} (${t(family.variant)})` : t(family.label);
   const title = materials.length === 1
-    ? `${t('Tabla de daño')} · ${t(family.label)} · ${t(materials[0].name)}`
-    : `${t('Tabla de daño')} · ${t(family.label)}`;
+    ? `${t('Tabla de daño')} · ${familyName} · ${t(materials[0].name)}`
+    : `${t('Tabla de daño')} · ${familyName}`;
   ctx.fillText(title, PAD, PAD + 14);
   ctx.fillStyle = '#a1a1aa';
   ctx.font = f(15);
@@ -129,7 +130,9 @@ export async function renderCraftImage(family: CraftFamily, materials: CraftMate
     ctx.textAlign = 'left';
     spacing(0.6);
     ctx.fillText(t(material.name).toUpperCase(), x + 16, y + BAR_H / 2 + 1);
-    const note = material.estimated ? `* ${t('Sin datos todavía, sale de la fórmula.')}` : material.note ? t(material.note) : '';
+    const note = material.note
+      ? `${material.estimated ? '* ' : ''}${t(material.note)}`
+      : material.estimated ? `* ${t('Sin datos todavía, sale de la fórmula.')}` : '';
     if (note) {
       spacing(0);
       ctx.font = f(13);

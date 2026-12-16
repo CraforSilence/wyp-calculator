@@ -31,7 +31,8 @@ Los bonus de calidad y rareza son los mismos para todas las familias. Lo único 
 |---|---:|---|---|
 | Armas de guerrero | 1 | Acero 14 · Acero fino 22 · Aleación de acero 30 · Xymerald 42 | Tabla del juego (60 celdas, todas coinciden con la suma) |
 | Arcos | 0,8 | Madera fina 7 · Madera endurecida 15 · Madera endurecida fina 23 · Madera reforzada 31 · Lámina de Xymerald 43 | 19 tooltips, 13 combinaciones distintas, 0 fallos |
-| Báculos | 0,5 | Mismas maderas que arcos | 6 tooltips: 5 coinciden, el Thorkul no (ver abajo) |
+| Báculos de madera | 0,5 | Mismas maderas que arcos | 14 tooltips crafteados (9 combinaciones), 0 fallos |
+| Báculos de metal | 0,5 | Acero 15 · Acero fino 23 · Aleación de acero 31 · Xymerald 43 (todo estimado) | Solo báculos de jefes: guerrero + 1 |
 
 Las bases suben de a +8, +8, +12 en metales y de a +8, +8, +8, +12 en maderas.
 
@@ -52,8 +53,8 @@ Las celdas sin ningún tooltip real se ven en gris, en itálica y con asterisco
 |---|---|
 | Columna Común de arcos y báculos | Cualquier arco o báculo Común |
 | Base de Madera reforzada en arcos: 31 o 32 (los dos dan Gran Épica 36) | Reforzada Superior Mágica: da 31 con base 31 y 32 con base 32 |
-| Báculos de Madera fina y Madera reforzada | Cualquier tooltip de esos materiales |
-| Báculos de Acero fino: base 22 (la de guerrero) o 23 (como Madera endurecida fina) | Acero fino Maestre Mágica: da 18 con base 22 y 19 con base 23 |
+| Báculos de Madera reforzada | Cualquier tooltip de ese material |
+| Báculos de metal: toda la tabla. Bases = guerrero + 1, sacadas de báculos de jefes | Cualquier báculo de metal crafteado (no de jefe). Acero fino Maestre Mágica: da 18 con base 22 y 19 con base 23 |
 | Aliento desintegrador de Thorkul (Acero fino Maestre Épica) da 21, la fórmula da 20 | Otro báculo Acero fino Maestre que no sea especial. Por ahora se toma como arma especial (ítem nivel 72, doble tipo de daño) |
 | Madera blanda (arco Maestre Mágica 16) | No está en el orden de materiales. Su base sería 5 o 6 |
 
@@ -125,3 +126,24 @@ Tooltips de armas de jefes cargados en Armas y armaduras (ver [GUIA-CRAFTEO.md](
   No se tocó la tabla.
 
 La Tabla de daño no se cambió todavía: falta un báculo de metal que no sea de jefe para confirmar las bases.
+
+## Báculos de madera y de metal (2026-12-16)
+
+En la página, Báculos tiene dos variantes en la misma pestaña: **Madera** y **Metal** (familias `baculo` y
+`baculo-metal`). Las filas Mágica de todas las tablas pasaron a verde (como el nombre en el juego).
+
+Capturas en `Regnum/Crafting/Screen baculos` (nombre verde = Mágica, violeta = Épica):
+
+| Material | Calidad | Rareza | (+X) | Fórmula |
+|---|---|---|---:|---:|
+| Madera endurecida | Mejorado | Mágica | 9 | 9 |
+| Madera endurecida | Mejorado | Épica | 11 | 11 |
+| Madera endurecida | Superior | Épica | 13 | 13 |
+| Madera endurecida | Gran | Mágica | 12 | 12 |
+| Madera endurecida | Maestre | Mágica | 15 | 15 |
+| Madera endurecida fina | Mejorado | Mágica | 13 | 13 |
+| Madera fina | Maestre | Épica | 13 | 13 |
+
+Con esto Madera fina deja de ser estimada. Las capturas 5 (Báculo de las serpientes de hielo, Acero Gran, +10) y 9
+(Báculo imperial, +14) tienen el nombre amarillo: el usuario dijo que son ítems especiales que no se usan y se
+descartan. Sigue sin haber ningún báculo de metal crafteado.

@@ -26,8 +26,11 @@ export const RARITIES = [
 export type CraftMaterial = { name: string; base: number; note?: string; estimated?: boolean };
 
 export type CraftFamily = {
-  id: 'guerrero' | 'arco' | 'baculo';
+  id: 'guerrero' | 'arco' | 'baculo' | 'baculo-metal';
+  /** Pestaña: las familias con el mismo label comparten pestaña y se eligen con `variant`. */
   label: string;
+  /** Sub-selector dentro de la pestaña (báculos: Madera / Metal). */
+  variant?: string;
   icon: string;
   materials: CraftMaterial[];
   /** Multiplicador sobre la suma (1 = sin cambio). */
@@ -65,20 +68,37 @@ export const CRAFT_FAMILIES: CraftFamily[] = [
     ],
   },
   {
-    // ×0.5: ajustado a 5 tooltips de báculos crafteados, 0 fallos. Aliento desintegrador de Thorkul
-    // (Acero fino Maestre Épico) da 21 en vez de 20: es un arma especial, no entra en la fórmula.
-    // Hay báculos de Acero fino (base 22 o 23 dan lo mismo con estos datos); se muestra la línea de maderas.
+    // ×0.5: ajustado a 14 tooltips de báculos de madera crafteados (9 combinaciones), 0 fallos.
+    // Capturas en Regnum/Crafting/Screen baculos (2026-12-16) + las 5 de antes.
     id: 'baculo',
     label: 'Báculos',
+    variant: 'Madera',
     icon: '/icons/armas/baculo.svg',
     factor: 0.5,
     estimatedQualities: ['Común'],
     materials: [
-      { name: 'Madera fina', base: 7, estimated: true },
+      { name: 'Madera fina', base: 7 },
       { name: 'Madera endurecida', base: 15 },
       { name: 'Madera endurecida fina', base: 23 },
       { name: 'Madera reforzada', base: 31, estimated: true },
       { name: 'Lámina de Xymerald', base: 43 },
+    ],
+  },
+  {
+    // Báculos de metal: no hay ningún tooltip de un báculo de metal crafteado. Las bases salen de
+    // báculos de jefes (Maestre Épica): Acero fino +21 → 23, Aleación +25 → 31, un punto más que en
+    // guerrero. Acero y Xymerald siguen ese mismo +1 sin ningún dato. Ver docs/CRAFTEO.md.
+    id: 'baculo-metal',
+    label: 'Báculos',
+    variant: 'Metal',
+    icon: '/icons/armas/baculo.svg',
+    factor: 0.5,
+    estimatedQualities: ['Común'],
+    materials: [
+      { name: 'Acero', base: 15, estimated: true },
+      { name: 'Acero fino', base: 23, estimated: true, note: 'Base sacada de báculos de superjefes.' },
+      { name: 'Aleación de acero', base: 31, estimated: true, note: 'Base sacada de báculos de dragón.' },
+      { name: 'Xymerald', base: 43, estimated: true },
     ],
   },
 ];
