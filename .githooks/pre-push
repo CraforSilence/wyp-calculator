@@ -3,9 +3,10 @@
 # Bloquea el push si la identidad de git no es CraforSilence.
 # Activado con: git config core.hooksPath .githooks
 #
-# Valida dos cosas:
+# Valida tres cosas:
 #   1. git config user.name / user.email del repo
 #   2. autor y committer de CADA commit que se esta por subir
+#   3. que la cuenta activa de gh sea CraforSilence (si no, pide cambiarla a mano)
 #
 
 EXPECTED_NAME="CraforSilence"
@@ -66,15 +67,21 @@ $bad"
   fi
 done
 
-# --- 3) Aviso (no bloquea): cuenta activa de gh ---
-if command -v gh >/dev/null 2>&1; then
+# --- 3) Cuenta activa de gh (bloquea): todo lo de GitHub va como CraforSilence ---
+# Saltear una sola vez (ej. sin internet): SKIP_GH_CHECK=1 git push
+if [ -z "$SKIP_GH_CHECK" ] && command -v gh >/dev/null 2>&1; then
   active=$(gh auth status --active 2>&1 | sed -n 's/.*account \([A-Za-z0-9_-]*\).*/\1/p' | head -1)
   if [ -n "$active" ] && [ "$active" != "$EXPECTED_NAME" ]; then
     echo "" >&2
-    echo "  AVISO: la cuenta activa de gh es '$active', no '$EXPECTED_NAME'." >&2
-    echo "  El push sigue (git no usa gh), pero los comandos 'gh' van a ir con la cuenta equivocada." >&2
-    echo "  Cambiar con: gh auth switch --user $EXPECTED_NAME" >&2
+    echo "  ==========================================================" >&2
+    echo "   PUSH BLOQUEADO - cuenta de GitHub (gh) incorrecta" >&2
+    echo "  ==========================================================" >&2
     echo "" >&2
+    echo "  La cuenta activa de gh es '$active', no '$EXPECTED_NAME'." >&2
+    echo "  Cambiala a mano y volvé a hacer el push:" >&2
+    echo "    gh auth switch --user $EXPECTED_NAME" >&2
+    echo "" >&2
+    exit 1
   fi
 fi
 
