@@ -14,10 +14,10 @@ Todo corre en el navegador: no hay cuentas ni servidor. Lo que cargás queda gua
 | `/build` | Build guiado en 4 pasos: personaje, arma y joyería, armadura y simulación contra un enemigo. Paneles fijos de "Daño por golpe" y "Estado de armadura". Acepta cualquier arma de la clase (ver abajo) |
 | `/armas` | Mis armas: precargadas y personalizadas, con bonus, gemas y muescas según la rareza. Filtro por clase, subclase y tipo ([docs/PRECARGADOS.md](docs/PRECARGADOS.md)) |
 | `/joyeria` | Mis joyas (anillos y amuleto, hasta 4 bonus) para precargar en el Build, con la joyería Warmaster precargada |
-| `/armadura` | Sets de armadura, protección por pieza y comparación |
+| `/armadura` | Sets de armadura, protección por pieza y comparación ([docs/ARMADURA.md](docs/ARMADURA.md)) |
 | `/rankings` | Armas ordenadas por DPS, promedio, crítico o velocidad con tu personaje, con ficha de detalle |
 | `/comparar` | Hasta 5 armas lado a lado, con veredicto y cuadro comparativo (incluye el golpe crítico promedio) |
-| `/comparar-armaduras` | Hasta 5 sets de armadura lado a lado contra los mismos golpes, con editor de escudo |
+| `/comparar-armaduras` | Hasta 5 sets de armadura lado a lado contra los mismos golpes, con editor de escudo y brazalete ([docs/ARMADURA.md](docs/ARMADURA.md)) |
 | `/entrenador` | Entrenador de poderes de las 6 subclases: puntos de disciplina y de poder como en el juego, setups guardados y compartibles (`WYP-T:`) |
 | `/crafteo` | Tabla de daño: (+X) de armas, arcos y báculos crafteados por material, calidad y rareza ([docs/CRAFTEO.md](docs/CRAFTEO.md)) |
 | `/crafteo/armas-y-armaduras` | Armas de superjefes, dragones y jefes de reino, y sets de Magnanita, con stats y receta ([docs/GUIA-CRAFTEO.md](docs/GUIA-CRAFTEO.md)) |
@@ -112,6 +112,16 @@ npm run test:e2e:report           # abre el reporte HTML de la última corrida
 - `e2e/helpers.ts` tiene atajos para lo que se repite (elegir en un `<select>` por su opción vacía,
   elegir en los selectores con íconos, agregar un bonus de joyería).
 - En caso de falla quedan captura y traza en `test-results/` (`npx playwright show-trace <zip>`).
+
+## Armadura
+
+Protección (puntos fijos que se restan) y resistencias (porcentaje que corta lo que queda) se
+calculan en `src/lib/engine/armor.ts` y `resistance.ts`. Las mejoras de armadura cuentan para el
+daño en un solo lugar (`typeResistancePct`), y una pieza guardada vacía cuenta como que el set no la
+trae (`isEmptyArmorPiece`). Fórmulas, orden del cálculo, trampas conocidas, un caso de referencia
+(Élite vs Dragón) y una lista de control para secciones nuevas: [docs/ARMADURA.md](docs/ARMADURA.md).
+
+`npm run check:armor` recalcula ese caso con el motor real y avisa si algún número cambió.
 
 ## Crafteo
 
