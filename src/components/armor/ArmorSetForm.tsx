@@ -14,6 +14,7 @@ import {
 } from '@/lib/engine/constants';
 import { QUALITY_STYLES } from '@/components/armor/ArmorPieceSummary';
 import { ArmorBonusSlots, armorBonusLimitLabel } from './ArmorBonusSlots';
+import { isEmptyArmorPiece } from '@/lib/engine/armor';
 import type {
   ArmorSlot, ArmorPiece, ArmorBonus, ArmorUpgrade,
   ProtectionQuality, ArmorBonusType, CatalogArmorSet, ArmorRareza, ArmorFamilia,
@@ -128,8 +129,9 @@ export function ArmorSetForm({ onSave, editingSet, onCancel }: ArmorSetFormProps
 
     const cleanPieces: Partial<Record<ArmorSlot, ArmorPiece>> = {};
     for (const slot of slots) {
-      // La rareza de cada pieza sale del set
-      if (pieces[slot]) cleanPieces[slot] = { ...pieces[slot], rareza: undefined };
+      // Un slot sin cargar no se guarda: el escudo vacío de un set que no trae escudo (ej. Dragon)
+      // haría que el comparador no le ponga el escudo elegido. La rareza de cada pieza sale del set.
+      if (pieces[slot] && !isEmptyArmorPiece(pieces[slot])) cleanPieces[slot] = { ...pieces[slot], rareza: undefined };
     }
 
     const bonusConjunto: ArmorBonus[] = bonusRows

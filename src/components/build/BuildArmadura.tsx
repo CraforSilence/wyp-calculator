@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useCharacter } from '@/hooks/useCharacter';
 import { useArmor } from '@/hooks/useArmor';
-import { calcTotalProtection, filterArmorForSubclase, allArmorBonuses } from '@/lib/engine/armor';
+import { calcTotalProtection, filterArmorForSubclase, allArmorBonuses, isEmptyArmorPiece } from '@/lib/engine/armor';
 import { useActiveArmorPreset } from '@/hooks/useActiveArmorPreset';
 import {
   ARMOR_CLASSES, ALL_DAMAGE_TYPES, DAMAGE_TYPE_LABELS, ARMOR_SLOT_LABELS,
@@ -158,8 +158,11 @@ export function BuildArmadura() {
                 if (found) {
                   // Cada pieza se lleva la rareza del set, salvo que tenga una propia
                   const presetPieces = filterArmorForSubclase(found, character.subclase).pieces;
+                  // Las piezas guardadas vacías (ej. el escudo vacío de un Dragón editado) no cuentan
                   const withRareza = Object.fromEntries(
-                    Object.entries(presetPieces).map(([k, p]) => [k, p && { ...p, rareza: p.rareza ?? found.rareza }]),
+                    Object.entries(presetPieces)
+                      .filter(([, p]) => !isEmptyArmorPiece(p))
+                      .map(([k, p]) => [k, p && { ...p, rareza: p.rareza ?? found.rareza }]),
                   ) as typeof presetPieces;
                   // Si el set no trae escudo o brazalete (ej. Dragón) y la subclase lo usa, se conserva el que ya tenías
                   const kept = Object.fromEntries((['escudo', 'brazalete'] as const).flatMap((slot) => {

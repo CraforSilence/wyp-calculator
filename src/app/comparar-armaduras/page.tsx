@@ -6,7 +6,7 @@ import { useBuildDamage } from '@/hooks/useBuildDamage';
 import { useWeapons } from '@/hooks/useWeapons';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { calcWeaponDamage } from '@/lib/engine/damage';
-import { setBonusesFor } from '@/lib/engine/armor';
+import { setBonusesFor, isEmptyArmorPiece } from '@/lib/engine/armor';
 import { simulateHits, seededRng } from '@/lib/engine/simulation';
 import { ARMOR_CLASSES, ARMOR_SLOTS_POR_SUBCLASE, CLASE_SUBCLASES, PHYSICAL_DAMAGE_TYPES, MAGICAL_DAMAGE_TYPES } from '@/lib/engine/constants';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -48,11 +48,12 @@ function subclaseVariants(set: CatalogArmorSet): CatalogArmorSet[] {
 
 /**
  * Piezas que la subclase usa pero el set no trae: el escudo del Caballero en Dragón, el brazalete
- * del mago en Dragón de Mago. Se completan con la pieza elegida en la comparación.
+ * del mago en Dragón de Mago. Se completan con la pieza elegida en la comparación. Una pieza
+ * guardada vacía (PBA y BCMT en 0, sin bonus) cuenta como que no la trae.
  */
 function missingExtras(set: CatalogArmorSet): ExtraSlot[] {
   const allowed = ARMOR_SLOTS_POR_SUBCLASE[set.subclase as Subclase];
-  return EXTRA_SLOTS.filter((slot) => !!allowed?.includes(slot) && !set.pieces[slot]);
+  return EXTRA_SLOTS.filter((slot) => !!allowed?.includes(slot) && isEmptyArmorPiece(set.pieces[slot]));
 }
 
 /** Textos de cada pieza extra (se traducen al mostrarlos). */

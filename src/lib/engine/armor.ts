@@ -1,4 +1,4 @@
-import type { ArmorBonus, ArmorPiece, ArmorSet, ProtectionResult } from '@/types/armor';
+import type { ArmorBonus, ArmorBonusType, ArmorPiece, ArmorSet, ProtectionResult } from '@/types/armor';
 import type { DamageTypeName } from '@/types/weapon';
 import type { Subclase } from '@/types/character';
 import { ITEM_DISTRIBUTION, PROTECTION_FACTORS, ALL_DAMAGE_TYPES, ARMOR_SLOTS_POR_SUBCLASE } from './constants';
@@ -12,6 +12,24 @@ export function filterArmorForSubclase<T extends Pick<ArmorSet, 'pieces'>>(armor
   ) as T['pieces'];
   return { ...armorSet, pieces };
 }
+
+/**
+ * Pieza sin cargar: sin PBA ni BCMT, sin bonus ni mejoras. Las deja el formulario cuando la clase
+ * tiene un slot que el set no trae (ej. el escudo en Dragon); para el calculo es como si no estuviera.
+ */
+export function isEmptyArmorPiece(piece: ArmorPiece | undefined): boolean {
+  return !piece || (!piece.pba && !piece.bcmt && !piece.bonuses?.length && !piece.upgrades?.length);
+}
+
+/** Bonus "Resistir" que corresponde a cada mejora de armadura (Resistir +1% / +2% de un tipo). */
+export const UPGRADE_BONUS_TYPE: Record<DamageTypeName, ArmorBonusType> = {
+  cortante: 'resistirCortante',
+  punzante: 'resistirPunzante',
+  aplastante: 'resistirAplastante',
+  fuego: 'resistirFuego',
+  hielo: 'resistirHielo',
+  electrico: 'resistirElectricidad',
+};
 
 /** Bonus de conjunto de un set del catalogo para una subclase (algunos sets cambian segun la subclase). */
 export function setBonusesFor(

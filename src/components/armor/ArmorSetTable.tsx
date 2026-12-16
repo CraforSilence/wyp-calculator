@@ -1,28 +1,34 @@
 'use client';
 
 import { ARMOR_BONUS_LABELS, DAMAGE_TYPE_LABELS, ALL_DAMAGE_TYPES } from '@/lib/engine/constants';
-import { calcTotalProtection, filterArmorForSubclase, setBonusesFor } from '@/lib/engine/armor';
+import { calcTotalProtection, filterArmorForSubclase, setBonusesFor, UPGRADE_BONUS_TYPE } from '@/lib/engine/armor';
 import type { Subclase } from '@/types/character';
 import type { CatalogArmorSet, ArmorBonus, ArmorBonusType } from '@/types/armor';
 import type { DamageTypeName } from '@/types/weapon';
 import { useT } from '@/i18n/I18nProvider';
 
-/** Totaliza bonuses de piezas + conjunto, agrupando por tipo */
+/**
+ * Totaliza bonuses de piezas + mejoras + conjunto, agrupando por tipo. Con subclase cuenta solo
+ * las piezas que esa subclase usa (como la protección: un Bárbaro no lleva escudo).
+ */
 export function getTotalBonuses(set: CatalogArmorSet, subclase?: string): ArmorBonus[] {
   const totals = new Map<ArmorBonusType, number>();
+  const pieces = subclase ? filterArmorForSubclase(set, subclase as Subclase).pieces : set.pieces;
 
-  // Bonuses de cada pieza
-  for (const piece of Object.values(set.pieces)) {
+  // Bonuses de cada pieza, y sus mejoras (Resistir +1% / +2%) sumadas al Resistir de ese tipo
+  for (const piece of Object.values(pieces)) {
     if (!piece) continue;
     for (const b of piece.bonuses) {
       totals.set(b.type, (totals.get(b.type) || 0) + b.value);
     }
+    for (const u of piece.upgrades || []) {
+      const type = UPGRADE_BONUS_TYPE[u.type];
+      if (type) totals.set(type, (totals.get(type) || 0) + u.value);
+    }
   }
 
   // Bonuses de conjunto (o por subclase si aplica)
-  const subclaseBonus = subclase && set.bonusConjuntoPorSubclase?.[subclase];
-  const conjuntoBonuses = subclaseBonus || set.bonusConjunto;
-  for (const b of conjuntoBonuses) {
+  for (const b of setBonusesFor(set, subclase)) {
     totals.set(b.type, (totals.get(b.type) || 0) + b.value);
   }
 

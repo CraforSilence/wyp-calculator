@@ -5,7 +5,8 @@ import { Card } from '@/components/ui/Card';
 import { DAMAGE_TYPE_LABELS, ALL_DAMAGE_TYPES, ARMOR_BONUS_LABELS } from '@/lib/engine/constants';
 import { calcTotalProtection, filterArmorForSubclase, setBonusesFor } from '@/lib/engine/armor';
 import type { Subclase } from '@/types/character';
-import type { CatalogArmorSet, ArmorBonus, ArmorBonusType } from '@/types/armor';
+import type { CatalogArmorSet, ArmorBonus } from '@/types/armor';
+import { getTotalBonuses } from './ArmorSetTable';
 import { useT } from '@/i18n/I18nProvider';
 
 interface ArmorComparisonProps {
@@ -43,24 +44,9 @@ export function ArmorComparison({ sets, armorClass }: ArmorComparisonProps) {
     return m;
   }, [results]);
 
-  /** Totaliza bonuses de piezas + conjunto para un set */
-  const getTotalBonuses = (set: CatalogArmorSet): ArmorBonus[] => {
-    const totals = new Map<ArmorBonusType, number>();
-    for (const piece of Object.values(set.pieces)) {
-      if (!piece) continue;
-      for (const b of piece.bonuses) {
-        totals.set(b.type, (totals.get(b.type) || 0) + b.value);
-      }
-    }
-    for (const b of setBonusesFor(set, set.subclase)) {
-      totals.set(b.type, (totals.get(b.type) || 0) + b.value);
-    }
-    return Array.from(totals.entries()).map(([type, value]) => ({ type, value }));
-  };
-
-  // Collect all unique bonus types across selected sets (pieces + conjunto)
+  // Bonus de piezas + mejoras + conjunto de cada set (la misma suma que las tarjetas)
   const totalBonusesPerSet = useMemo(() => {
-    return new Map(results.map((r) => [r.set.id, getTotalBonuses(r.set)]));
+    return new Map(results.map((r) => [r.set.id, getTotalBonuses(r.set, r.set.subclase)]));
   }, [results]);
 
   const allBonusTypes = useMemo(() => {
