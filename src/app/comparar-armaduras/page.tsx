@@ -206,7 +206,9 @@ export default function CompararArmadurasPage() {
   const rankOf = (id: string) => (attacker ? byReceived : byTotal).findIndex((r) => r.set.id === id) + 1;
   const diffPct = (received: number) => (bestReceived > 0 ? ((received - bestReceived) / bestReceived) * 100 : 0);
   const emptySlots = MAX_COMPARE - selected.length;
-  const attackerTypes = attacker ? Object.keys(attacker.calc.desglose) : [];
+  const attackerTypes = attacker
+    ? [...new Set([...Object.keys(attacker.calc.desglose), ...Object.keys(attacker.calc.specialDamagePerType)])]
+    : [];
   const isPhysical = attackerTypes.length > 0 && attackerTypes.every((dt) => (PHYSICAL_DAMAGE_TYPES as string[]).includes(dt));
   const isMagical = attackerTypes.length > 0 && attackerTypes.every((dt) => (MAGICAL_DAMAGE_TYPES as string[]).includes(dt));
 

@@ -22,11 +22,30 @@ export const RARITIES = [
   { name: 'Legendaria', bonus: 6 },
 ] as const;
 
+export type CraftQuality = { name: string; bonus: number };
+export type CraftRarity = { name: string; bonus: number };
+
+// Armaduras: la calidad suma mucho menos y la rareza no cambia nada (21 tooltips, 2026-12-16).
+// Mejorado no tiene ningún tooltip: +1 sale del patrón 0 / ? / 2 / 3 / 4.
+export const ARMOR_QUALITIES: CraftQuality[] = [
+  { name: 'Común', bonus: 0 },
+  { name: 'Mejorado', bonus: 1 },
+  { name: 'Superior', bonus: 2 },
+  { name: 'Gran', bonus: 3 },
+  { name: 'Maestre', bonus: 4 },
+];
+export const ANY_RARITY = 'Cualquier rareza';
+
 /** estimated: no hay ningún tooltip de ese material, toda la tabla sale de la fórmula. */
 export type CraftMaterial = { name: string; base: number; note?: string; estimated?: boolean };
 
 export type CraftFamily = {
-  id: 'guerrero' | 'arco' | 'baculo' | 'baculo-metal';
+  id: 'guerrero' | 'arco' | 'baculo' | 'baculo-metal' | 'armadura-metal' | 'armadura-tela';
+  /** Qué número del tooltip es el (+X): el de Daño (armas) o el de Armadura. */
+  stat?: 'Daño' | 'Armadura';
+  /** Calidades y rarezas propias (si faltan, las de armas). Una sola rareza = la rareza no influye. */
+  qualities?: readonly CraftQuality[];
+  rarities?: readonly CraftRarity[];
   /** Pestaña: las familias con el mismo label comparten pestaña y se eligen con `variant`. */
   label: string;
   /** Sub-selector dentro de la pestaña (báculos: Madera / Metal). */
@@ -101,7 +120,52 @@ export const CRAFT_FAMILIES: CraftFamily[] = [
       { name: 'Xymerald', base: 43, estimated: true },
     ],
   },
+  {
+    // Armaduras de metal: 13 tooltips (Acero, Acero fino, Aleación), 0 fallos. Rareza indistinta:
+    // Aleación Maestre Mágica y Épica dan +10, Gran Mágica y Épica +9. Bases +2 por material, como las telas.
+    // Xymerald sin datos: en armas el salto a Xymerald es ×1,5 (+12 en vez de +8), por eso 9 y no 8.
+    id: 'armadura-metal',
+    label: 'Armaduras',
+    variant: 'Metal',
+    stat: 'Armadura',
+    icon: '/icons/pechera.svg',
+    factor: 1,
+    qualities: ARMOR_QUALITIES,
+    rarities: [{ name: ANY_RARITY, bonus: 0 }],
+    estimatedQualities: ['Mejorado'],
+    materials: [
+      { name: 'Acero', base: 2 },
+      { name: 'Acero fino', base: 4 },
+      { name: 'Aleación de acero', base: 6 },
+      { name: 'Xymerald', base: 9, estimated: true, note: 'Base sin confirmar (8 o 9).' },
+    ],
+  },
+  {
+    // Armaduras de tela: 8 tooltips (Tela, Tela fina, Tejido etéreo), 0 fallos. Seda real y Tejido de
+    // Xymerald siguen el mismo patrón que los metales, sin ningún dato.
+    id: 'armadura-tela',
+    label: 'Armaduras',
+    variant: 'Tela',
+    stat: 'Armadura',
+    icon: '/icons/pechera.svg',
+    factor: 1,
+    qualities: ARMOR_QUALITIES,
+    rarities: [{ name: ANY_RARITY, bonus: 0 }],
+    estimatedQualities: ['Mejorado'],
+    materials: [
+      { name: 'Tela', base: 0 },
+      { name: 'Tela fina', base: 2 },
+      { name: 'Tejido etéreo', base: 4 },
+      { name: 'Seda real', base: 6, estimated: true },
+      { name: 'Tejido de Xymerald', base: 9, estimated: true, note: 'Base sin confirmar (8 o 9).' },
+    ],
+  },
 ];
+
+export const familyQualities = (f: CraftFamily): readonly CraftQuality[] => f.qualities ?? QUALITIES;
+export const familyRarities = (f: CraftFamily): readonly CraftRarity[] => f.rarities ?? RARITIES;
+/** La rareza no cambia el (+X) en esta familia (armaduras). */
+export const rarityIgnored = (f: CraftFamily) => familyRarities(f).length === 1;
 
 export function craftDamage(family: CraftFamily, base: number, quality: number, rarity: number): number {
   return Math.floor(family.factor * (base + quality + rarity) + 1e-9);

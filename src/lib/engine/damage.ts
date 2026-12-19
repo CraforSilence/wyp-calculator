@@ -147,15 +147,12 @@ export function calcWeaponDamage(
   // Track special damage (muescas + jewelry flat) — reduced only by PF in combat
   const specialDamagePerType: Record<string, number> = {};
 
-  // Paso 5: Muescas planas (special damage) — las de velocidad no suman daño
+  // Paso 5: Muescas planas (special damage) — las de velocidad no suman daño.
+  // Formulas.md 3.e: el especial no es parte de ningún tipo, se suma después de sumar los tipos.
+  // Por eso `desglose` queda solo con el daño normal y el especial va aparte en specialDamagePerType.
   for (const [tipo, valor] of Object.entries(muescas)) {
     if (!valor || isMuescaSpeedType(tipo)) continue;
     specialDamagePerType[tipo] = (specialDamagePerType[tipo] || 0) + valor;
-    if (resultado[tipo]) {
-      resultado[tipo] = [resultado[tipo][0] + valor, resultado[tipo][1] + valor];
-    } else {
-      resultado[tipo] = [valor, valor];
-    }
   }
 
   // Paso 5b: Joyería — daño flat de anillos/amuleto (special damage)
@@ -163,11 +160,6 @@ export function calcWeaponDamage(
     const dmgType = JEWELRY_DAMAGE_MAP[jKey];
     if (!dmgType || !valor) continue;
     specialDamagePerType[dmgType] = (specialDamagePerType[dmgType] || 0) + valor;
-    if (resultado[dmgType]) {
-      resultado[dmgType] = [resultado[dmgType][0] + valor, resultado[dmgType][1] + valor];
-    } else {
-      resultado[dmgType] = [valor, valor];
-    }
   }
 
   // Daño propio del arma (sin líneas "Daño +X") con el % de daño de arma: lo usan el desglose y Cruz del Sur
@@ -178,9 +170,9 @@ export function calcWeaponDamage(
     .flatMap((lineas) => Object.values(lineas))
     .reduce<number>((sum, v) => sum + (v || 0), 0) * pctMult;
 
-  // Paso 6: Daño final con floor
-  const finalMin = Math.floor(Object.values(resultado).reduce((sum, v) => sum + v[0], 0));
-  const finalMax = Math.floor(Object.values(resultado).reduce((sum, v) => sum + v[1], 0));
+  // Paso 6 (3.e y 3.f): suma de los tipos + el especial, con floor
+  const finalMin = Math.floor(Object.values(resultado).reduce((sum, v) => sum + v[0], 0) + especialTotal);
+  const finalMax = Math.floor(Object.values(resultado).reduce((sum, v) => sum + v[1], 0) + especialTotal);
 
   // DPS — sumar attackSpeed de joyería y de muescas
   const muescaSpeeds = splitMuescaSpeeds(muescas);

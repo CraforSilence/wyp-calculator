@@ -94,14 +94,10 @@ export function simulateHits(
   const hits: SimulationHit[] = [];
 
   for (let i = 0; i < numHits; i++) {
-    // Randomize damage per type within [min, max], EXCLUDING special damage
+    // Randomize damage per type within [min, max] (desglose ya no incluye el especial)
     const rawDamage: Record<string, number> = {};
     for (const [type, [min, max]] of Object.entries(weaponResult.desglose)) {
-      const specialFlat = weaponResult.specialDamagePerType[type] || 0;
-      // Subtract special damage from the range (it's flat, added equally to min and max)
-      const adjMin = min - specialFlat;
-      const adjMax = max - specialFlat;
-      rawDamage[type] = Math.max(0, adjMin + rng() * (adjMax - adjMin));
+      rawDamage[type] = Math.max(0, min + rng() * (max - min));
     }
 
     // Check critical hit

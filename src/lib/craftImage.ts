@@ -3,7 +3,7 @@
  * Se dibuja a mano en un canvas con los mismos colores de la página, así no depende de librerías
  * que copien el DOM. Lleva el logo y la dirección de la web al pie.
  */
-import { QUALITIES, RARITIES, craftDamage, type CraftFamily, type CraftMaterial } from '@/data/crafting';
+import { ANY_RARITY, craftDamage, familyQualities, familyRarities, rarityIgnored, type CraftFamily, type CraftMaterial } from '@/data/crafting';
 import type { TFunction } from '@/i18n/I18nProvider';
 
 export const SITE_URL = 'wypforge.vercel.app';
@@ -13,6 +13,7 @@ export const RARITY_THEME: Record<string, { row: string; label: string; rowHex: 
   'Mágica': { row: 'bg-green-900/45', label: 'text-green-400', rowHex: '#163223', labelHex: '#4ade80' },
   'Épica': { row: 'bg-purple-900/45', label: 'text-purple-400', rowHex: '#351a4c', labelHex: '#c084fc' },
   'Legendaria': { row: 'bg-amber-800/40', label: 'text-amber-400', rowHex: '#492816', labelHex: '#fbbf24' },
+  [ANY_RARITY]: { row: 'bg-zinc-800/50', label: 'text-zinc-300', rowHex: '#222225', labelHex: '#d4d4d8' },
 };
 
 type MaterialTheme = { cls: string; from: string; to: string; text: string };
@@ -41,7 +42,7 @@ const PAD = 24;
 const BAR_H = 44;
 const HEAD_H = 34;
 const ROW_H = 46;
-const TABLE_H = BAR_H + HEAD_H + ROW_H * RARITIES.length;
+const tableHeight = (family: CraftFamily) => BAR_H + HEAD_H + ROW_H * familyRarities(family).length;
 const ARROW_GAP = 22;
 const RARITY_COL = 140;
 
@@ -71,6 +72,11 @@ export async function renderCraftImage(family: CraftFamily, materials: CraftMate
   const font = getComputedStyle(document.body).fontFamily || 'sans-serif';
   const f = (size: number, weight = 400, italic = false) => `${italic ? 'italic ' : ''}${weight} ${size}px ${font}`;
 
+  const TABLE_H = tableHeight(family);
+  const QUALITIES = familyQualities(family);
+  const RARITIES = familyRarities(family);
+  const stat = family.stat ?? 'Daño';
+  const tableName = stat === 'Armadura' ? t('Tabla de armadura') : t('Tabla de daño');
   const hasEstimated = family.estimatedQualities.length > 0 || materials.some((m) => m.estimated);
   const headerH = 72;
   const tablesH = materials.length * TABLE_H + (materials.length - 1) * ARROW_GAP;
@@ -97,12 +103,17 @@ export async function renderCraftImage(family: CraftFamily, materials: CraftMate
   ctx.font = f(24, 700);
   const familyName = family.variant ? `${t(family.label)} (${t(family.variant)})` : t(family.label);
   const title = materials.length === 1
-    ? `${t('Tabla de daño')} · ${familyName} · ${t(materials[0].name)}`
-    : `${t('Tabla de daño')} · ${familyName}`;
+    ? `${tableName} · ${familyName} · ${t(materials[0].name)}`
+    : `${tableName} · ${familyName}`;
   ctx.fillText(title, PAD, PAD + 14);
   ctx.fillStyle = '#a1a1aa';
   ctx.font = f(15);
-  ctx.fillText(`${t('Daño')} = ${t('material')} + ${t('calidad')} + ${t('rareza')}`, PAD, PAD + 44);
+  ctx.fillText(
+    rarityIgnored(family)
+      ? `${t(stat)} = ${t('material')} + ${t('calidad')}  ·  ${t('La rareza no cambia el bonus.')}`
+      : `${t(stat)} = ${t('material')} + ${t('calidad')} + ${t('rareza')}`,
+    PAD, PAD + 44,
+  );
 
   const tableW = W - PAD * 2;
   const colW = (tableW - RARITY_COL) / QUALITIES.length;
