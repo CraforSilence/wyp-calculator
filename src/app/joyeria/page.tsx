@@ -18,6 +18,7 @@ import { JEWELRY_ICONS } from '@/lib/engine/constants';
 import Link from 'next/link';
 import type { JewelryItem } from '@/types/jewelry';
 import { useT } from '@/i18n/I18nProvider';
+import { useFormScroll } from '@/hooks/useFormScroll';
 
 export default function JoyeriaPage() {
   const t = useT();
@@ -30,6 +31,7 @@ export default function JoyeriaPage() {
   const { share } = useShare();
   const { importShare } = useShareImport();
   const [showForm, setShowForm] = useState(false);
+  const { formRef, toForm, back } = useFormScroll();
   const [editingItem, setEditingItem] = useState<JewelryItem | null>(null);
   const [showHidden, setShowHidden] = useState(false);
   const [showImport, setShowImport] = useState(false);
@@ -56,11 +58,13 @@ export default function JoyeriaPage() {
     }
     setShowForm(false);
     setEditingItem(null);
+    back();
   };
 
   const handleEdit = (item: JewelryItem) => {
     setEditingItem(item);
     setShowForm(true);
+    toForm();
   };
 
   const handleShare = (item: JewelryItem) => {
@@ -98,7 +102,7 @@ export default function JoyeriaPage() {
               <Button variant="secondary" size="sm" onClick={resetAll}>{t("Reset todo")}</Button>
             )}
             <Button variant="secondary" size="sm" onClick={() => setShowImport(true)}>{t("Importar")}</Button>
-            <Button size="sm" onClick={() => { setEditingItem(null); setShowForm(!showForm); }}>
+            <Button size="sm" onClick={() => { setEditingItem(null); if (showForm) back(); else toForm(); setShowForm(!showForm); }}>
               {showForm ? t("Cerrar") : t("+ Nueva joya")}
             </Button>
           </div>
@@ -128,11 +132,11 @@ export default function JoyeriaPage() {
       )}
 
       {showForm && (
-        <div className="mb-6">
+        <div ref={formRef} className="mb-6 scroll-mt-20">
           <JewelryForm
             editingItem={editingItem}
             onSave={handleSave}
-            onCancel={() => { setShowForm(false); setEditingItem(null); }}
+            onCancel={() => { setShowForm(false); setEditingItem(null); back(); }}
           />
         </div>
       )}
@@ -208,7 +212,7 @@ export default function JoyeriaPage() {
               {t('Guardá tus anillos y amuletos acá para precargarlos en el Build con un clic, o compartilos con un código.')}
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
-              <Button onClick={() => { setEditingItem(null); setShowForm(true); }}>{t("+ Nueva joya")}</Button>
+              <Button onClick={() => { setEditingItem(null); setShowForm(true); toForm(); }}>{t("+ Nueva joya")}</Button>
               <Button variant="secondary" onClick={() => setShowImport(true)}>{t("Importar código")}</Button>
             </div>
             <p className="mt-4 text-sm text-zinc-400">

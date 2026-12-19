@@ -77,7 +77,7 @@ export function ExtraPieceEditor({ slot, piece, onChange, onReset }: ExtraPieceE
           <Input label={t("BCMT")} type="number" min={0} value={piece.bcmt} onChange={(e) => update({ bcmt: Number(e.target.value) })} />
         </div>
         <div>
-          <span className="text-xs text-zinc-400 mb-1 block">{t('Factor de protección')}</span>
+          <span className="text-sm text-zinc-400 mb-1 block">{t('Factor de protección')}</span>
           <div className="grid grid-cols-2 gap-1.5">
             {DAMAGE_TYPES_PAIRED.map((dt) => (
               <div key={dt} className="flex items-center gap-1.5">
@@ -96,7 +96,7 @@ export function ExtraPieceEditor({ slot, piece, onChange, onReset }: ExtraPieceE
         </div>
       </div>
       <div>
-        <span className="text-xs text-zinc-400 mb-1 block">{t("Bonuses")}</span>
+        <span className="text-sm text-zinc-400 mb-1 block">{t("Bonuses")}</span>
         <ArmorBonusSlots
           bonuses={piece.bonuses}
           slot={slot}

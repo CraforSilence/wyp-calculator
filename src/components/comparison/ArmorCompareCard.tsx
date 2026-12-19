@@ -6,6 +6,7 @@ import { ArmorSetIcon } from '@/components/icons/ArmorSetIcon';
 import type { ArmorBonus, CatalogArmorSet } from '@/types/armor';
 import type { Subclase } from '@/types/character';
 import { useT } from '@/i18n/I18nProvider';
+import { signedValue } from '@/lib/bonusDisplay';
 
 export interface ArmorBestFlags {
   received: boolean;
@@ -36,7 +37,7 @@ interface ArmorCompareCardProps {
 
 /** Defensivos primero: son los que cambian el daño recibido. */
 const DEFENSIVE = new Set(['armaduraPct', 'bloqueo', 'resistirFisico', 'resistirMagico', 'resistirFuego', 'resistirHielo',
-  'resistirElectricidad', 'resistirAplastante', 'resistirCortante', 'resistirPunzante']);
+  'resistirElectricidad', 'resistirAplastante', 'resistirCortante', 'resistirPunzante', 'reduccionMelee']);
 
 export function ArmorCompareCard({
   set, color, defender, armorClass, fisica, magica, total, bonuses, extras = [], received, receivedDiffPct, best, rank, onRemove,
@@ -60,7 +61,7 @@ export function ArmorCompareCard({
             {t(defender)} &middot; {t('clase de armadura x{n}', { n: armorClass.toFixed(2) })}
           </p>
           {extras.map((slot) => (
-            <p key={slot} className="mt-1 mr-1 inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-800/60 px-1.5 py-0.5 text-xs text-zinc-200">
+            <p key={slot} className="mt-1 mr-1 inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-800/60 px-1.5 py-0.5 text-sm text-zinc-200">
               <img src={`/icons/${slot}.svg`} alt="" className="w-3 h-3" /> {t(slot === 'escudo' ? '+ tu escudo' : '+ tu brazalete')}
             </p>
           ))}
@@ -77,7 +78,7 @@ export function ArmorCompareCard({
 
       {received !== null && (
         <div className="mt-3 rounded-md bg-zinc-800/50 px-3 py-2">
-          <div className="text-xs uppercase tracking-wide text-zinc-400">{t("Daño recibido (10 golpes)")}</div>
+          <div className="text-sm uppercase tracking-wide text-zinc-400">{t("Daño recibido (10 golpes)")}</div>
           <div className="flex items-baseline justify-between gap-2">
             <span className={`text-2xl font-bold tabular-nums ${num(best.received)}`}>{received}</span>
             <span className={`text-sm ${best.received ? 'text-emerald-400' : 'text-zinc-400'}`}>
@@ -105,7 +106,7 @@ export function ArmorCompareCard({
       <div className="mt-3 pt-2 border-t border-zinc-800 flex flex-wrap gap-x-3 gap-y-1">
         {sorted.map((b) => (
           <span key={b.type} className={`text-sm ${DEFENSIVE.has(b.type) ? 'text-zinc-200' : 'text-zinc-400'}`}>
-            <BonusIcon bonus={b.type} /> {t(ARMOR_BONUS_LABELS[b.type])}: <span className="font-medium text-amber-300">+{b.value}</span>
+            <BonusIcon bonus={b.type} /> {t(ARMOR_BONUS_LABELS[b.type])}: <span className="font-medium text-amber-300">{signedValue(b.value)}</span>
           </span>
         ))}
         {sorted.length === 0 && <span className="text-sm text-zinc-500">{t('Sin bonus')}</span>}

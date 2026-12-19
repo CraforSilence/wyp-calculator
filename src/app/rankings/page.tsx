@@ -46,7 +46,7 @@ function SortTh({ k, active, bestFirst, onSort, className = '' }: {
   const desc = SORTS[k].higherIsBetter === bestFirst;
   const t = useT();
   return (
-    <th className={`py-2 px-2 text-right ${className}`} aria-sort={active ? (desc ? 'descending' : 'ascending') : undefined}>
+    <th className={`py-2 px-2 text-right font-semibold ${className}`} aria-sort={active ? (desc ? 'descending' : 'ascending') : undefined}>
       <button
         onClick={() => onSort(k)}
         title={t('{titulo}. Clic para ordenar.', { titulo: t(SORTS[k].title) })}
@@ -161,14 +161,14 @@ export default function RankingsPage() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5">
                   <span className="text-sm text-zinc-400 font-mono">#{i + 1}</span>
-                  <WeaponIcon subcategoria={weapon.subcategoria} />
-                  <span className="text-base font-medium text-zinc-100 truncate">{result.nombre}</span>
+                  <WeaponIcon subcategoria={weapon.subcategoria} icon={weapon.icon} className={weapon.icon ? 'w-8 h-8 shrink-0' : undefined} />
+                  <span className="text-base font-semibold text-zinc-100 truncate">{result.nombre}</span>
                 </div>
                 <Badge variant={rarezaToBadgeVariant(weapon.rareza)} className="mt-1">{t(weapon.rareza)}</Badge>
               </div>
               <div className="text-right shrink-0">
                 <div className="text-sm text-zinc-400">{t("DPS")}</div>
-                <div className="text-lg font-bold text-amber-300">{result.dpsEfectivo}</div>
+                <div className="text-xl font-bold text-amber-300">{result.dpsEfectivo}</div>
               </div>
             </div>
             <div className="mt-2 h-1 bg-zinc-800 rounded-full overflow-hidden" aria-hidden>
@@ -194,20 +194,20 @@ export default function RankingsPage() {
 
       {/* Desktop table */}
       <div className="hidden sm:block overflow-x-auto">
-        <table className="w-full text-base">
+        <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-zinc-800 text-left text-sm text-zinc-400">
-              <th className="py-2 px-2 w-8">#</th>
-              <th className="py-2 px-2">{t("Nombre")}</th>
-              <th className="py-2 px-2 text-right">{t('Daño')}</th>
+            <tr className="border-b border-zinc-800 text-left text-sm font-semibold text-zinc-400">
+              <th className="py-2 px-2 font-semibold w-8">#</th>
+              <th className="py-2 px-2 font-semibold">{t("Nombre")}</th>
+              <th className="py-2 px-2 font-semibold text-right">{t('Daño')}</th>
               {sortTh('prom')}
               {sortTh('crit')}
               {sortTh('sg')}
               {sortTh('gps')}
               {sortTh('dps', 'font-bold w-40')}
-              <th className="py-2 px-2 text-right">{t("Riposte")}</th>
-              <th className="py-2 px-2 text-right">{t("Impacto")}</th>
-              <th className="py-2 px-2 text-right">{t("Cruz del Sur")}</th>
+              <th className="py-2 px-2 font-semibold text-right">{t("Riposte")}</th>
+              <th className="py-2 px-2 font-semibold text-right">{t("Impacto")}</th>
+              <th className="py-2 px-2 font-semibold text-right">{t("Cruz del Sur")}</th>
             </tr>
           </thead>
           <tbody>
@@ -220,8 +220,8 @@ export default function RankingsPage() {
                 <td className="py-2 px-2 text-zinc-400">{i + 1}</td>
                 <td className="py-2 px-2">
                   <div className="flex items-center gap-2">
-                    <WeaponIcon subcategoria={weapon.subcategoria} />
-                    <span className="text-zinc-100">{result.nombre}</span>
+                    <WeaponIcon subcategoria={weapon.subcategoria} icon={weapon.icon} className={weapon.icon ? 'w-8 h-8 shrink-0' : undefined} />
+                    <span className="text-base font-semibold text-zinc-100">{result.nombre}</span>
                     <Badge variant={rarezaToBadgeVariant(weapon.rareza)} className="hidden sm:inline-flex">{t(weapon.rareza)}</Badge>
                   </div>
                 </td>
@@ -296,19 +296,19 @@ export default function RankingsPage() {
                   className="rounded-md border border-zinc-700/70 bg-zinc-950/70 px-3 py-2.5"
                   title={t("Calculado con los atributos de tu personaje y tu joyería")}
                 >
-                  <span className="text-xs uppercase tracking-wider text-amber-500/80 font-semibold">{t("Con tu personaje")}</span>
+                  <span className="text-sm uppercase tracking-wider text-amber-500/80 font-semibold">{t("Con tu personaje")}</span>
                   <div className="mt-1.5 grid grid-cols-3 gap-1.5">
                     {tiles.map((dt) => (
                       <div key={dt.label} className="rounded bg-zinc-900/80 px-1.5 py-1.5 text-center">
-                        <div className="text-xs uppercase tracking-wider text-zinc-400">{t(dt.label)}</div>
+                        <div className="text-sm uppercase tracking-wider text-zinc-400">{t(dt.label)}</div>
                         <div className={`text-base font-semibold tabular-nums ${dt.color ?? 'text-zinc-100'}`}>{dt.value}</div>
-                        {dt.sub && <div className="text-xs text-zinc-400 tabular-nums">{dt.sub}</div>}
+                        {dt.sub && <div className="text-sm text-zinc-400 tabular-nums">{dt.sub}</div>}
                       </div>
                     ))}
                   </div>
 
                   <div className="mt-2 pt-1.5 border-t border-zinc-800/80">
-                    <div className="text-xs uppercase tracking-wider text-zinc-500">{t("Desglose por tipo")}</div>
+                    <div className="text-sm uppercase tracking-wider text-zinc-500">{t("Desglose por tipo")}</div>
                     {(Object.entries(r.desglose) as [DamageTypeName, [number, number]][]).map(([tipo, [min, max]]) => (
                       <div key={tipo} className="flex items-baseline justify-between gap-2 py-0.5">
                         <span className="text-sm text-zinc-400 inline-flex items-center gap-1">
@@ -318,13 +318,23 @@ export default function RankingsPage() {
                         <span className="text-base text-zinc-100 tabular-nums">{min === max ? min : `${min} – ${max}`}</span>
                       </div>
                     ))}
+                    {(Object.entries(r.specialDamagePerType) as [DamageTypeName, number][]).filter(([, v]) => v > 0).map(([tipo, v]) => (
+                      <div key={`esp-${tipo}`} className="flex items-baseline justify-between gap-2 py-0.5" title={t("Daño especial de gemas: solo lo reduce el factor de protección (PF)")}>
+                        <span className="text-sm text-zinc-400 inline-flex items-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+                          <DamageIcon type={tipo} /> {t(DAMAGE_TYPE_LABELS[tipo] || tipo)}
+                          <span className="text-purple-400/80">{t('especial')}</span>
+                        </span>
+                        <span className="text-base text-purple-300 tabular-nums">+{v}</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
               );
             })()}
 
             <div className="rounded-md border border-zinc-700/70 bg-zinc-950/70 px-3 py-2.5">
-              <span className="text-xs uppercase tracking-wider text-amber-500/80 font-semibold">{t("Habilidades con esta arma")}</span>
+              <span className="text-sm uppercase tracking-wider text-amber-500/80 font-semibold">{t("Habilidades con esta arma")}</span>
               <div className="mt-1.5">
                 <AbilityTable weapon={selectedDetail.weapon} calc={selectedDetail.result} subclase={character.subclase} compact />
               </div>

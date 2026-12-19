@@ -29,12 +29,14 @@ import { useT } from '@/i18n/I18nProvider';
 import { DamageIcon } from '@/components/icons/StatIcons';
 import { ArmorSetIcon, armorFamily, type ArmorFamily } from '@/components/icons/ArmorSetIcon';
 import { IconSelect } from '@/components/ui/IconSelect';
+import { signedValue } from '@/lib/bonusDisplay';
+import { armorPieceIcon } from '@/lib/armorIcons';
 
 /** Grupo de cada familia de sets base en el precargador. */
 const FAMILY_GROUP: Record<ArmorFamily, string> = {
-  propio: 'Mis sets', champion: 'Champion', magnanita: 'Magnanita', dragon: 'Dragón', mercenario: 'Mercenario', otro: 'Otros sets base',
+  propio: 'Mis sets', champion: 'Champion', magnanita: 'Magnanita', dragon: 'Dragón', mercenario: 'Mercenario', thorkul: 'Thorkul (a confirmar)', otro: 'Otros sets base',
 };
-const FAMILY_ORDER: ArmorFamily[] = ['propio', 'champion', 'magnanita', 'dragon', 'mercenario', 'otro'];
+const FAMILY_ORDER: ArmorFamily[] = ['propio', 'champion', 'magnanita', 'dragon', 'mercenario', 'thorkul', 'otro'];
 
 const QUALITY_OPTIONS: { value: string; label: string }[] = [
   { value: 'Muy Mala', label: 'Muy Mala' },
@@ -243,6 +245,7 @@ export function BuildArmadura() {
           const extraUpgrades = upgrades.length - maxUpgrades;
           const isEditing = editing.has(slot);
           const slotLabel = ARMOR_SLOT_LABEL_OVERRIDES[clase]?.[slot] ?? ARMOR_SLOT_LABELS[slot];
+          const pieceIcon = isEmpty ? undefined : armorPieceIcon(activePreset?.id, slot);
 
           return (
             <Card
@@ -250,7 +253,11 @@ export function BuildArmadura() {
               title={
                 <span className="flex items-center justify-between w-full gap-2">
                   <span className="flex items-center gap-2 min-w-0">
-                    <span className="inline-flex shrink-0 items-center justify-center w-10 h-10 rounded-lg border border-zinc-700 bg-zinc-800 p-1"><img src={ARMOR_SLOT_ICONS[slot]} alt={slotLabel} className="w-full h-full object-contain" /></span>
+                    {pieceIcon ? (
+                      <img src={pieceIcon} alt={slotLabel} className="shrink-0 w-10 h-10 rounded-lg object-cover" />
+                    ) : (
+                      <span className="inline-flex shrink-0 items-center justify-center w-10 h-10 rounded-lg border border-zinc-700 bg-zinc-800 p-1"><img src={ARMOR_SLOT_ICONS[slot]} alt={slotLabel} className="w-full h-full object-contain" /></span>
+                    )}
                     <span className="flex flex-col items-start gap-0.5 min-w-0">
                       <span>
                         {slotLabel}
@@ -258,7 +265,7 @@ export function BuildArmadura() {
                           {Math.round((ITEM_DISTRIBUTION[slot] ?? 0) * 100)}%
                         </span>
                       </span>
-                      {!isEmpty && <Badge variant={rarezaToBadgeVariant(rareza)} className="!text-[11px] !px-1.5 !py-0">{rareza}</Badge>}
+                      {!isEmpty && <Badge variant={rarezaToBadgeVariant(rareza)} className="!px-1.5 !py-0">{rareza}</Badge>}
                     </span>
                   </span>
                   <span className="flex items-center gap-1 shrink-0">
@@ -504,7 +511,7 @@ export function BuildArmadura() {
             {ARMOR_BONUS_TYPES.filter((dt) => bonusTotals[dt]).map((dt) => (
               <div key={dt}>
                 <span className="text-zinc-300">{t(ARMOR_BONUS_LABELS[dt])}:</span>{' '}
-                <span className="text-amber-300 font-semibold">+{bonusTotals[dt]}</span>
+                <span className="text-amber-300 font-semibold">{signedValue(bonusTotals[dt] ?? 0)}</span>
               </div>
             ))}
           </div>

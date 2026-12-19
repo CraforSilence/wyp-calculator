@@ -47,6 +47,8 @@ export interface Weapon {
   /** Cada muesca en su slot, para mostrarlas y editarlas por separado (opcional: armas viejas no la traen) */
   muescasLista?: { tipo: MuescaType; valor: number }[];
   notas: string;
+  /** Miniatura del juego (con su marco), si la hay: '/armas/<nombre>.webp' */
+  icon?: string;
   isDefault?: boolean;
   createdAt: string;
 }

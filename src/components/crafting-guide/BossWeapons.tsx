@@ -12,6 +12,7 @@ import { formatHms } from '@/data/upgrades';
 import { DamageIcon } from '@/components/icons/StatIcons';
 import { LabelWithIcon } from '@/components/ui/LabelWithIcon';
 import { ItemIcon } from './ItemIcon';
+import { isGameIcon } from '@/components/icons/WeaponIcon';
 
 const num = (n: number) => n.toLocaleString('es-AR');
 
@@ -187,9 +188,14 @@ function WeaponCard({ boss, weapon: w, t }: { boss: Boss; weapon: BossWeapon; t:
       <div className={boss.render ? 'flex gap-3' : ''}>
       <div className="min-w-0 flex-1">
       <div className="flex items-start gap-3">
-        <span className={`shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-md border p-1.5 ${tn.icon}`}>
-          <img src={w.icon} alt="" className="w-full h-full object-contain" />
-        </span>
+        {/* Las miniaturas del juego ya traen su marco; el ícono genérico va en el nuestro */}
+        {isGameIcon(w.icon) ? (
+          <img src={w.icon} alt="" className="shrink-0 w-10 h-10 object-contain" loading="lazy" />
+        ) : (
+          <span className={`shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-md border p-1.5 ${tn.icon}`}>
+            <img src={w.icon} alt="" className="w-full h-full object-contain" />
+          </span>
+        )}
         <div className="min-w-0">
           <h3 className={`text-base font-semibold leading-tight ${rarity ? 'text-purple-200' : 'text-zinc-100'}`}>{t(w.name)}</h3>
           <p className="text-sm text-zinc-400 mt-0.5">

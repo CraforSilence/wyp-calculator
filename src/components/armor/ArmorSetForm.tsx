@@ -23,6 +23,7 @@ import type { DamageTypeName } from '@/types/weapon';
 import type { Clase } from '@/types/character';
 import { useT } from '@/i18n/I18nProvider';
 import { DamageIcon } from '@/components/icons/StatIcons';
+import { armorIconByFamilia } from '@/lib/armorIcons';
 
 const QUALITY_OPTIONS: { value: string; label: string }[] = [
   { value: '', label: 'N/A' },
@@ -184,7 +185,7 @@ export function ArmorSetForm({ onSave, editingSet, onCancel }: ArmorSetFormProps
           />
           <Select
             label={t("Tipo de set")}
-            tooltip={t('Define cuántas mejoras lleva cada pieza. Magnanitas 4 (magos 7), Champion 3 (magos 5), Dragon 2 (magos 4), Mercenario 2 (magos 3, la túnica 4); el escudo y el brazalete no llevan.')}
+            tooltip={t('Define cuántas mejoras lleva cada pieza. Magnanitas 4 (magos 7), Champion 3 (magos 5), Dragon 2 (magos 4), Mercenario 2 (magos 3, la túnica 4), Thorkul 2 (túnica 5, brazalete 1); el escudo no lleva y el brazalete solo en Thorkul.')}
             value={familia}
             onChange={(e) => setFamilia(e.target.value as ArmorFamilia | '')}
             options={[
@@ -193,6 +194,7 @@ export function ArmorSetForm({ onSave, editingSet, onCancel }: ArmorSetFormProps
               { value: 'champion', label: 'Champion' },
               { value: 'dragon', label: 'Dragon' },
               { value: 'mercenario', label: 'Mercenario' },
+              { value: 'thorkul', label: 'Thorkul' },
             ]}
           />
         </div>
@@ -205,13 +207,19 @@ export function ArmorSetForm({ onSave, editingSet, onCancel }: ArmorSetFormProps
               const piece = pieces[slot] || makeEmptyPiece(slot);
               const slotLabel = ARMOR_SLOT_LABEL_OVERRIDES[clase]?.[slot] ?? ARMOR_SLOT_LABELS[slot];
               const maxUpgrades = maxArmorUpgrades(familia || undefined, clase, slot);
+              const pieceIcon = armorIconByFamilia(familia, subclase, slot);
 
               return (
                 <div key={slot} className="bg-zinc-800/50 border border-zinc-700 rounded-lg p-3 space-y-2">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="inline-flex items-center justify-center w-8 h-8 rounded border border-zinc-700 bg-zinc-800 p-0.5">
-                      <img src={ARMOR_SLOT_ICONS[slot]} alt={slotLabel} className="w-full h-full object-contain" />
-                    </span>
+                    {/* Magnanitas y Champion: miniatura del juego a 36px (la original mide ~29-37px, así no se pixela) */}
+                    {pieceIcon ? (
+                      <img src={pieceIcon} alt={slotLabel} className="w-9 h-9 shrink-0 rounded object-cover" />
+                    ) : (
+                      <span className="inline-flex items-center justify-center w-8 h-8 rounded border border-zinc-700 bg-zinc-800 p-0.5">
+                        <img src={ARMOR_SLOT_ICONS[slot]} alt={slotLabel} className="w-full h-full object-contain" />
+                      </span>
+                    )}
                     <span className="text-base font-medium text-zinc-100">{slotLabel}</span>
                   </div>
 
@@ -231,7 +239,7 @@ export function ArmorSetForm({ onSave, editingSet, onCancel }: ArmorSetFormProps
 
                   {/* Protection factors */}
                   <div>
-                    <span className="text-xs text-zinc-400 mb-1 block">{t('Factor de protección')}</span>
+                    <span className="text-sm text-zinc-400 mb-1 block">{t('Factor de protección')}</span>
                     <div className="grid grid-cols-2 gap-1.5">
                       {DAMAGE_TYPES_PAIRED.map((dt) => (
                         <div key={dt} className="flex items-center gap-1.5">
@@ -258,7 +266,7 @@ export function ArmorSetForm({ onSave, editingSet, onCancel }: ArmorSetFormProps
 
                   {/* Bonuses: los slots dependen de la rareza del set */}
                   <div>
-                    <span className="text-xs text-zinc-400 mb-1 block">Bonuses · {armorBonusLimitLabel(rareza, t)}</span>
+                    <span className="text-sm text-zinc-400 mb-1 block">Bonuses · {armorBonusLimitLabel(rareza, t)}</span>
                     <ArmorBonusSlots
                       bonuses={piece.bonuses}
                       slot={slot}
@@ -270,7 +278,7 @@ export function ArmorSetForm({ onSave, editingSet, onCancel }: ArmorSetFormProps
                   {/* Upgrades */}
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs text-zinc-400">
+                      <span className="text-sm text-zinc-400">
                         {t("Mejoras")}{' '}
                         <span className={piece.upgrades.length > maxUpgrades ? 'text-red-400' : 'text-zinc-500'}>{piece.upgrades.length}/{maxUpgrades}</span>
                       </span>

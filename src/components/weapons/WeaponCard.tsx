@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { DAMAGE_TYPE_LABELS } from '@/lib/engine/constants';
 import type { DamageTypeName } from '@/types/weapon';
 import { useT } from '@/i18n/I18nProvider';
-import { WeaponIcon } from '@/components/icons/WeaponIcon';
+import { WeaponIcon, isGameIcon } from '@/components/icons/WeaponIcon';
 import { DamageText } from '@/components/ui/LabelWithIcon';
 
 interface WeaponCardProps {
@@ -23,14 +23,18 @@ interface WeaponCardProps {
 export function WeaponCard({ weapon, calcResult, onEdit, onDelete, onDuplicate, onReset, onShare, isModified }: WeaponCardProps) {
   const t = useT();
   return (
-    <div className={`bg-zinc-900 border rounded-lg p-4 hover:border-zinc-700 transition-colors ${
+    <div className={`min-w-0 bg-zinc-900 border rounded-lg p-4 hover:border-zinc-700 transition-colors ${
       !weapon.isDefault ? 'border-amber-800/50' : isModified ? 'border-yellow-800/50' : 'border-zinc-800'
     }`}>
-      <div className="flex items-start justify-between gap-2 mb-3">
+      <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
         <div className="flex items-start gap-3 min-w-0">
-          <span className="inline-flex shrink-0 items-center justify-center w-14 h-14 rounded-lg border border-zinc-700 bg-zinc-800 p-1.5">
-            <WeaponIcon subcategoria={weapon.subcategoria} className="w-full h-full object-contain" />
-          </span>
+          {isGameIcon(weapon.icon) ? (
+            <img src={weapon.icon} alt="" className="shrink-0 w-14 h-14 object-contain" loading="lazy" />
+          ) : (
+            <span className="inline-flex shrink-0 items-center justify-center w-14 h-14 rounded-lg border border-zinc-700 bg-zinc-800 p-1.5">
+              <WeaponIcon subcategoria={weapon.subcategoria} className="w-full h-full object-contain" />
+            </span>
+          )}
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="text-base font-semibold text-zinc-100 truncate">{weapon.nombre}</h3>
@@ -115,6 +119,13 @@ export function WeaponCard({ weapon, calcResult, onEdit, onDelete, onDuplicate, 
           <span key={tipo} className="inline-flex items-center gap-1.5 rounded border border-zinc-800 bg-zinc-950/40 px-2 py-0.5 text-sm">
             <DamageText type={tipo as DamageTypeName} text={t(DAMAGE_TYPE_LABELS[tipo as DamageTypeName] || tipo)} />
             <b className="tabular-nums text-zinc-100">{min === max ? min : `${min}–${max}`}</b>
+          </span>
+        ))}
+        {Object.entries(calcResult.specialDamagePerType).filter(([, v]) => v > 0).map(([tipo, v]) => (
+          <span key={`esp-${tipo}`} className="inline-flex items-center gap-1.5 rounded border border-purple-800/50 bg-purple-950/30 px-2 py-0.5 text-sm" title={t("Daño especial de gemas: solo lo reduce el factor de protección (PF)")}>
+            <DamageText type={tipo as DamageTypeName} text={t(DAMAGE_TYPE_LABELS[tipo as DamageTypeName] || tipo)} />
+            <span className="text-purple-400">{t('especial')}</span>
+            <b className="tabular-nums text-purple-300">+{v}</b>
           </span>
         ))}
       </div>

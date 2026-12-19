@@ -26,13 +26,13 @@ export function JewelryTable({ items, onEdit, onDelete, onDuplicate, onShare, on
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-base">
+      <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-zinc-800 text-left">
-            <th className="py-2 px-3 text-sm font-medium text-zinc-400">{t("Nombre")}</th>
-            <th className="py-2 px-3 text-sm font-medium text-zinc-400">{t("Tipo")}</th>
-            <th className="py-2 px-3 text-sm font-medium text-zinc-400">{t("Bonuses")}</th>
-            <th className="py-2 px-3 text-sm font-medium text-zinc-400 w-10"></th>
+            <th className="py-2 px-3 text-sm font-semibold text-zinc-400">{t("Nombre")}</th>
+            <th className="py-2 px-3 text-sm font-semibold text-zinc-400">{t("Tipo")}</th>
+            <th className="py-2 px-3 text-sm font-semibold text-zinc-400">{t("Bonuses")}</th>
+            <th className="py-2 px-3 text-sm font-semibold text-zinc-400 w-10"></th>
           </tr>
         </thead>
         <tbody>
@@ -56,7 +56,7 @@ export function JewelryTable({ items, onEdit, onDelete, onDuplicate, onShare, on
                       </span>
                     )}
                     <div className="min-w-0">
-                      <span className="text-zinc-100 font-medium">{item.nombre}</span>
+                      <span className="text-base text-zinc-100 font-semibold">{item.nombre}</span>
                       {item.notas && (
                         <span className="block text-sm text-zinc-400 mt-0.5">{item.notas}</span>
                       )}

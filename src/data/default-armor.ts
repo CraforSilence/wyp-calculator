@@ -1,4 +1,4 @@
-import type { DefaultArmorSet } from '@/types/armor';
+import type { ArmorBonus, ArmorPiece, ArmorSlot, DefaultArmorSet } from '@/types/armor';
 
 const MAGNANTIAS_CABALLERO_PF = {
   cortante: 'Mala' as const,
@@ -53,6 +53,42 @@ const MAGNANTIAS_CONJURADOR_PF = {
   hielo: 'Mala' as const,
   electrico: 'Mala' as const,
 };
+
+// Set Thorkul (capturas del juego, 2026-12-19). A CONFIRMAR: puede cambiar antes de salir; sirve para comparar.
+// Mismas piezas para guerreros y arqueros (Acero fino, 235 +9) y magos (Tejido fino, 235 +7); el "atributo de
+// subclase" de cada pieza se carga como el atributo concreto, por eso va un set por subclase.
+const THORKUL_PF = {
+  cortante: 'Normal' as const,
+  punzante: 'Normal' as const,
+  aplastante: 'Normal' as const,
+  fuego: 'Muy Mala' as const,
+  hielo: 'Muy Buena' as const,
+  electrico: 'Mala' as const,
+};
+
+type AtributoSubclase = 'fuerza' | 'constitucion' | 'destreza' | 'inteligencia';
+
+function thorkulPiece(slot: ArmorSlot, bcmt: number, bonuses: ArmorBonus[]): ArmorPiece {
+  return { slot, pba: 235, bcmt, protectionFactors: { ...THORKUL_PF }, bonusProteccionPct: {}, bonuses, upgrades: [] };
+}
+
+/** Piezas de guerrero/arquero: atributo, daño melee recibido y velocidad de ataque (3 en pechera y casco, 2 el resto). */
+function thorkulFisico(attr: AtributoSubclase): Partial<Record<ArmorSlot, ArmorPiece>> {
+  const p = (slot: ArmorSlot, v: number) => thorkulPiece(slot, 9, [
+    { type: attr, value: v }, { type: 'reduccionMelee', value: v }, { type: 'velocidadAtaque', value: v },
+  ]);
+  return { pechera: p('pechera', 3), hombreras: p('hombreras', 2), guanteletes: p('guanteletes', 2), perneras: p('perneras', 2), casco: p('casco', 3) };
+}
+
+/** Piezas de mago: atributo, velocidad de invocación y daño melee recibido (túnica 5, sombrero 3, guantes y brazalete 2). */
+function thorkulMago(): Partial<Record<ArmorSlot, ArmorPiece>> {
+  const p = (slot: ArmorSlot, v: number) => thorkulPiece(slot, 7, [
+    { type: 'inteligencia', value: v }, { type: 'velocidadIncantacion', value: v }, { type: 'reduccionMelee', value: v },
+  ]);
+  return { tunica: p('tunica', 5), casco: p('casco', 3), guanteletes: p('guanteletes', 2), brazalete: p('brazalete', 2) };
+}
+
+const THORKUL_RESIST_FRIO: ArmorBonus = { type: 'resistirHielo', value: -5 };
 
 export const DEFAULT_ARMOR_SETS: DefaultArmorSet[] = [
   {
@@ -488,5 +524,69 @@ export const DEFAULT_ARMOR_SETS: DefaultArmorSet[] = [
     bonusConjunto: [
       { type: 'regeneracionSalud', value: 20 },
     ],
+  },
+  // Thorkul (a confirmar): ver THORKUL_PF arriba.
+  {
+    id: 'thorkul-barbaro',
+    familia: 'thorkul',
+    rareza: 'Épica',
+    nombre: 'Set Thorkul de Bárbaro (a confirmar)',
+    clase: 'Guerrero',
+    subclase: 'Bárbaro',
+    pieces: thorkulFisico('fuerza'),
+    bonusConjunto: [{ type: 'fuerza', value: 8 }, THORKUL_RESIST_FRIO],
+  },
+  {
+    id: 'thorkul-caballero',
+    familia: 'thorkul',
+    rareza: 'Épica',
+    nombre: 'Set Thorkul de Caballero (a confirmar)',
+    clase: 'Guerrero',
+    subclase: 'Caballero',
+    pieces: {
+      ...thorkulFisico('constitucion'),
+      escudo: thorkulPiece('escudo', 9, [{ type: 'bloqueo', value: 15 }]),
+    },
+    bonusConjunto: [{ type: 'armaduraPct', value: 8 }, THORKUL_RESIST_FRIO],
+  },
+  {
+    id: 'thorkul-cazador',
+    familia: 'thorkul',
+    rareza: 'Épica',
+    nombre: 'Set Thorkul de Cazador (a confirmar)',
+    clase: 'Arquero',
+    subclase: 'Cazador',
+    pieces: thorkulFisico('destreza'),
+    bonusConjunto: [{ type: 'velocidadAtaque', value: 10 }, THORKUL_RESIST_FRIO],
+  },
+  {
+    id: 'thorkul-tirador',
+    familia: 'thorkul',
+    rareza: 'Épica',
+    nombre: 'Set Thorkul de Tirador (a confirmar)',
+    clase: 'Arquero',
+    subclase: 'Tirador',
+    pieces: thorkulFisico('destreza'),
+    bonusConjunto: [{ type: 'destreza', value: 8 }, THORKUL_RESIST_FRIO],
+  },
+  {
+    id: 'thorkul-conjurador',
+    familia: 'thorkul',
+    rareza: 'Épica',
+    nombre: 'Set Thorkul de Conjurador (a confirmar)',
+    clase: 'Mago',
+    subclase: 'Conjurador',
+    pieces: thorkulMago(),
+    bonusConjunto: [{ type: 'inteligencia', value: 8 }, THORKUL_RESIST_FRIO],
+  },
+  {
+    id: 'thorkul-brujo',
+    familia: 'thorkul',
+    rareza: 'Épica',
+    nombre: 'Set Thorkul de Brujo (a confirmar)',
+    clase: 'Mago',
+    subclase: 'Brujo',
+    pieces: thorkulMago(),
+    bonusConjunto: [{ type: 'duracionPoder', value: 10 }, THORKUL_RESIST_FRIO],
   },
 ];

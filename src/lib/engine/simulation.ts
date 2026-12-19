@@ -36,6 +36,7 @@ export function buildEffectiveArmorSet(armorSet: ArmorSet, defenderJewelry?: Jew
 
   // Aggregate resistance bonuses from the pieces and the set (conjunto)
   for (const bonus of allArmorBonuses(armorSet)) {
+    if (bonus.type === 'reduccionMelee') effective.meleeDmgReductionPct += bonus.value;
     const mapping = RESISTANCE_BONUS_MAP[bonus.type];
     if (mapping) {
       if (mapping.field === 'generalResistance') {

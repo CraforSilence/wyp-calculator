@@ -14,6 +14,8 @@ import type { ArmorSlot, ArmorBonusType } from '@/types/armor';
 import type { Clase } from '@/types/character';
 import { useT } from '@/i18n/I18nProvider';
 import { DamageIcon } from '@/components/icons/StatIcons';
+import { signedValue } from '@/lib/bonusDisplay';
+import { allArmorBonuses } from '@/lib/engine/armor';
 
 function getClase(subclase: string): Clase {
   for (const [clase, subs] of Object.entries(CLASE_SUBCLASES)) {
@@ -52,7 +54,10 @@ export function BuildProtecciones() {
   }).length;
 
   const bonusTotals = useMemo(() => aggregateArmorBonuses(armorSet), [armorSet]);
-  const hasBonusTotals = Object.values(bonusTotals).some((v) => v && v > 0);
+  const hasBonusTotals = Object.values(bonusTotals).some((v) => v);
+  // Lo que usa la simulación: el modificador manual más el "Daño melee recibido" de piezas y conjunto
+  const meleePct = armorSet.meleeDmgReductionPct
+    + allArmorBonuses(armorSet).filter((b) => b.type === 'reduccionMelee').reduce((s, b) => s + b.value, 0);
 
   if (pieceCount === 0) {
     return (
@@ -174,10 +179,10 @@ export function BuildProtecciones() {
                   <span className="text-blue-400 font-semibold">{armorSet.generalResistance.magico}%</span>
                 </div>
               )}
-              {armorSet.meleeDmgReductionPct > 0 && (
+              {meleePct > 0 && (
                 <div>
                   <span className="text-zinc-300">{t("Red. Melee:")}</span>{' '}
-                  <span className="text-amber-300 font-semibold">{armorSet.meleeDmgReductionPct}%</span>
+                  <span className="text-amber-300 font-semibold">{meleePct}%</span>
                 </div>
               )}
               {armorSet.rangedDmgReductionPct > 0 && (
@@ -189,7 +194,7 @@ export function BuildProtecciones() {
               {armorSet.bonusArmaduraPct === 0
                 && armorSet.generalResistance.fisico === 0
                 && armorSet.generalResistance.magico === 0
-                && armorSet.meleeDmgReductionPct === 0
+                && meleePct === 0
                 && armorSet.rangedDmgReductionPct === 0 && (
                 <span className="text-sm text-zinc-500">{t("Sin modificadores generales configurados")}</span>
               )}
@@ -240,7 +245,7 @@ export function BuildProtecciones() {
             {ARMOR_BONUS_TYPES.filter((dt) => bonusTotals[dt]).map((dt) => (
               <div key={dt}>
                 <span className="text-zinc-300">{t(ARMOR_BONUS_LABELS[dt])}:</span>{' '}
-                <span className="text-amber-300 font-semibold">+{bonusTotals[dt]}</span>
+                <span className="text-amber-300 font-semibold">{signedValue(bonusTotals[dt] ?? 0)}</span>
               </div>
             ))}
           </div>

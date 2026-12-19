@@ -54,8 +54,17 @@ export type UpgradeLine = {
   label: string;
   /** Materiales en orden, del primero al último */
   tiers: string[];
+  /** Ítem cuyo ícono representa al material inicial (los demás usan el primer ítem de la mejora que lleva a él) */
+  baseIcon?: string;
   steps: UpgradeStep[];
 };
+
+/** Ítem cuyo ícono representa a un material de la línea: el inicial su `baseIcon`, el resto el primer ítem de su mejora. */
+export function tierIconItem(line: UpgradeLine, tier: string): string | undefined {
+  if (tier === line.tiers[0]) return line.baseIcon;
+  const step = line.steps.find((s) => s.to === tier);
+  return (step?.items ?? step?.breakdown?.final)?.[0]?.name;
+}
 
 // Último salto, a Xymerald: igual para metales, maderas y telas (confirmado en las tres recetas del
 // juego, capturas del 2026-12-11). Pide 10 Xymerald + 5 Encantamientos. Cada Xymerald lleva
@@ -143,6 +152,7 @@ export const UPGRADE_LINES: UpgradeLine[] = [
     id: 'metales',
     label: 'Metales',
     tiers: ['Hierro', 'Acero', 'Acero fino', 'Aleación de acero', 'Xymerald'],
+    baseIcon: 'Lingote de hierro',
     steps: [
       {
         from: 'Hierro', to: 'Acero', craftingLevel: 6, success: 95, seconds: 26 * 60 + 40, exp: '0 (100-100)',
@@ -201,6 +211,7 @@ export const UPGRADE_LINES: UpgradeLine[] = [
     id: 'maderas',
     label: 'Maderas',
     tiers: ['Madera fina', 'Madera endurecida', 'Madera endurecida fina', 'Madera reforzada', 'Lámina de Xymerald'],
+    baseIcon: 'Tablón de madera fina',
     steps: [
       {
         from: 'Madera fina', to: 'Madera endurecida', craftingLevel: 6, success: 95, seconds: 26 * 60 + 40, exp: '0 (100-100)',

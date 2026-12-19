@@ -76,3 +76,8 @@ export function bonusSelectOptions(keys: readonly string[], labelOf: (key: strin
     .map((k) => ({ value: k, label: labelOf(k), group: bonusGroup(k) }))
     .sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group));
 }
+
+/** Valor de un bonus con signo: "+8", "-5" (Thorkul trae Resistir frío -5%). */
+export function signedValue(n: number): string {
+  return n < 0 ? `${n}` : `+${n}`;
+}

@@ -126,7 +126,7 @@ export function ArmorPicker({ items, selectedIds, maxSelected, onToggle, colorOf
               <ArmorSetIcon set={set} />
               {/* Nombre arriba con todo el ancho; quién lo usa y la protección en la línea de abajo */}
               <div className="min-w-0 flex-1">
-                <div className={`text-base font-medium leading-snug break-words ${isSelected ? 'text-amber-300' : 'text-zinc-100'}`}>{set.nombre}</div>
+                <div className={`text-base font-semibold leading-snug break-words ${isSelected ? 'text-amber-300' : 'text-zinc-100'}`}>{set.nombre}</div>
                 <div className="text-sm text-zinc-400 leading-snug mt-0.5">
                   {t(set.subclase ?? set.clase)} &middot; {t('{n} piezas', { n: Object.keys((set.subclase ? filterArmorForSubclase(set, set.subclase as Subclase) : set).pieces).length })}
                 </div>

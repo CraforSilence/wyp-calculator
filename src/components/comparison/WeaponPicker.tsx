@@ -103,10 +103,10 @@ export function WeaponPicker({ items, selectedIds, maxSelected, onToggle, ref }:
                 isSelected ? 'bg-amber-900/15 border-amber-700/50' : 'border-zinc-800/70 hover:bg-zinc-800/60'
               }`}
             >
-              <WeaponTile subcategoria={weapon.subcategoria} rareza={weapon.rareza} />
+              <WeaponTile subcategoria={weapon.subcategoria} rareza={weapon.rareza} icon={weapon.icon} />
               {/* Nombre arriba con todo el ancho; tipo, daño y DPS en las líneas de abajo */}
               <div className="min-w-0 flex-1">
-                <div className={`text-base font-medium leading-snug break-words ${isSelected ? 'text-amber-300' : 'text-zinc-100'}`}>{weapon.nombre}</div>
+                <div className={`text-base font-semibold leading-snug break-words ${isSelected ? 'text-amber-300' : 'text-zinc-100'}`}>{weapon.nombre}</div>
                 <div className="text-sm text-zinc-400 leading-snug mt-0.5">
                   {t(weapon.subcategoria)} &middot; {t(weapon.velocidad)} &middot; {result.danoMin}-{result.danoMax}
                 </div>

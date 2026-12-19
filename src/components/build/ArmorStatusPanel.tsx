@@ -135,11 +135,11 @@ export function ArmorStatusPanel() {
                 </div>
                 {/* La calidad (PF) solo pesa en el dano especial de gemas: se muestra si no es Normal */}
                 {quality !== 'Normal' && (
-                  <span className={`shrink-0 rounded border px-1 text-xs ${QUALITY_STYLES[quality]}`} title={t('Calidad promedio de las piezas: {calidad} (PF {pf}). Reduce el daño especial de gemas y muescas.', { calidad: t(quality), pf: (avgPF[dt] || 0).toFixed(2) })}>
+                  <span className={`shrink-0 rounded border px-1 text-sm ${QUALITY_STYLES[quality]}`} title={t('Calidad promedio de las piezas: {calidad} (PF {pf}). Reduce el daño especial de gemas y muescas.', { calidad: t(quality), pf: (avgPF[dt] || 0).toFixed(2) })}>
                     {quality}
                   </span>
                 )}
-                {res > 0 && <span className="shrink-0 text-xs text-cyan-400" title={t("Resistencia total (general + por tipo + mejoras)")}>res {Math.round(res * 10) / 10}%</span>}
+                {res !== 0 && <span className={`shrink-0 text-sm ${res > 0 ? 'text-cyan-400' : 'text-red-400'}`} title={t("Resistencia total (general + por tipo + mejoras)")}>res {Math.round(res * 10) / 10}%</span>}
               </div>
             </div>
           );

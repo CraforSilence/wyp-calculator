@@ -5,7 +5,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { Badge, rarezaToBadgeVariant } from '@/components/ui/Badge';
 import { useT, type TFunction } from '@/i18n/I18nProvider';
-import { CRAFT_FAMILIES, QUALITIES, RARITIES, craftDamage, type CraftFamily, type CraftMaterial } from '@/data/crafting';
+import { CRAFT_FAMILIES, craftDamage, familyQualities, familyRarities, rarityIgnored, type CraftFamily, type CraftMaterial } from '@/data/crafting';
 import { RARITY_THEME, canShareImage, craftImageFileName, materialTheme, renderCraftImage, shareOrDownload } from '@/lib/craftImage';
 import { useToast } from '@/components/ui/Toast';
 
@@ -13,7 +13,7 @@ export default function CrafteoPage() {
   const t = useT();
   const [familyId, setFamilyId] = useState<CraftFamily['id']>('guerrero');
   const family = CRAFT_FAMILIES.find((f) => f.id === familyId)!;
-  // Una pestaña por label; Báculos tiene dos familias (Madera / Metal) que se eligen abajo
+  // Una pestaña por label; Báculos (Madera / Metal) y Armaduras (Metal / Tela) tienen dos familias que se eligen abajo
   const tabs = CRAFT_FAMILIES.filter((f, i) => CRAFT_FAMILIES.findIndex((g) => g.label === f.label) === i);
   const variants = CRAFT_FAMILIES.filter((f) => f.label === family.label && f.variant);
 
@@ -21,12 +21,12 @@ export default function CrafteoPage() {
     <div className="max-w-4xl">
       <PageHeader
         title={t('Crafteo')}
-        description={t('Daño (+X) que sale en el tooltip de un arma crafteada, según material, calidad y rareza.')}
+        description={t('Bonus (+X) que sale en el tooltip de un arma o armadura crafteada, según material, calidad y rareza.')}
       />
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
       {/* Mismo selector que Comparar armas / armaduras */}
-      <nav className="inline-flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5" aria-label={t('Qué tabla ver')}>
+      <nav className="inline-flex max-w-full flex-wrap rounded-md border border-zinc-800 bg-zinc-900 p-0.5" aria-label={t('Qué tabla ver')}>
         {tabs.map((f) => {
           const active = f.label === family.label;
           return (
@@ -48,7 +48,7 @@ export default function CrafteoPage() {
       </div>
 
       {variants.length > 1 && (
-        <nav className="mb-3 inline-flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5" aria-label={t('Tipo de báculo')}>
+        <nav className="mb-3 inline-flex max-w-full flex-wrap rounded-md border border-zinc-800 bg-zinc-900 p-0.5" aria-label={t('Tipo de material')}>
           {variants.map((v) => {
             const active = v.id === familyId;
             return (
@@ -77,7 +77,9 @@ export default function CrafteoPage() {
       {family.estimatedQualities.length > 0 && (
         <p className="text-base text-zinc-400 mt-3">
           <span className="text-zinc-300">*</span>{' '}
-          {t('Estimado: todavía no vimos ningún arma de esa calidad o material en el juego, el valor sale solo de la fórmula.')}
+          {family.stat === 'Armadura'
+            ? t('Estimado: todavía no vimos ninguna armadura de esa calidad o material en el juego, el valor sale solo de la fórmula.')
+            : t('Estimado: todavía no vimos ningún arma de esa calidad o material en el juego, el valor sale solo de la fórmula.')}
         </p>
       )}
     </div>
@@ -87,10 +89,11 @@ export default function CrafteoPage() {
 function FormulaCard({ family, t }: { family: CraftFamily; t: TFunction }) {
   const chip = 'inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-800 px-2.5 py-1 text-base text-zinc-200';
   const label = 'w-24 shrink-0 text-base text-zinc-400';
+  const noRarity = rarityIgnored(family);
   return (
     <Card>
       <div className="font-mono text-lg text-zinc-100">
-        {t('Daño')} = {t('material')} + {t('calidad')} + {t('rareza')}
+        {t(family.stat ?? 'Daño')} = {t('material')} + {t('calidad')}{noRarity ? '' : ` + ${t('rareza')}`}
       </div>
       <div className="mt-3 space-y-2">
         <div className="flex flex-wrap items-center gap-1.5">
@@ -101,13 +104,17 @@ function FormulaCard({ family, t }: { family: CraftFamily; t: TFunction }) {
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <span className={label}>{t('Calidad')}</span>
-          {QUALITIES.map((q) => (
-            <span key={q.name} className={chip}>{t(q.name)} <b className="text-zinc-100">+{q.bonus}</b></span>
+          {familyQualities(family).map((q) => (
+            <span key={q.name} className={chip}>
+              {t(q.name)} <b className="text-zinc-100">+{q.bonus}</b>
+              {family.estimatedQualities.includes(q.name) && '*'}
+            </span>
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <span className={label}>{t('Rareza')}</span>
-          {RARITIES.map((r) => (
+          {noRarity && <span className="text-base text-zinc-300">{t('No cambia el bonus: Mágica, Épica y Legendaria dan lo mismo.')}</span>}
+          {!noRarity && familyRarities(family).map((r) => (
             <Badge
               key={r.name}
               variant={rarezaToBadgeVariant(r.name)}
@@ -184,6 +191,8 @@ function MaterialTable({ family, material, t }: { family: CraftFamily; material:
   const [hover, setHover] = useState<{ r: number; q: number } | null>(null);
   const index = family.materials.indexOf(material);
   const isLast = index === family.materials.length - 1;
+  const quals = familyQualities(family);
+  const rars = familyRarities(family);
 
   return (
     <div className="animate-fade-in-up">
@@ -210,12 +219,12 @@ function MaterialTable({ family, material, t }: { family: CraftFamily; material:
           <table className="w-full min-w-[34rem] table-fixed text-lg tabular-nums" onMouseLeave={() => setHover(null)}>
             <colgroup>
               <col className="w-32" />
-              {QUALITIES.map((q) => <col key={q.name} />)}
+              {quals.map((q) => <col key={q.name} />)}
             </colgroup>
             <thead>
               <tr className="bg-zinc-950/60 text-xs sm:text-sm uppercase tracking-normal sm:tracking-wider">
                 <th className="py-2 px-3 text-left font-medium text-zinc-500">{t('Rareza')}</th>
-                {QUALITIES.map((q, qi) => (
+                {quals.map((q, qi) => (
                   <th
                     key={q.name}
                     className={`py-2 px-2 text-center font-medium transition-colors ${hover?.q === qi ? 'text-amber-300' : 'text-sky-300/80'}`}
@@ -227,12 +236,12 @@ function MaterialTable({ family, material, t }: { family: CraftFamily; material:
               </tr>
             </thead>
             <tbody>
-              {RARITIES.map((r, ri) => {
+              {rars.map((r, ri) => {
                 const style = RARITY_THEME[r.name];
                 return (
                   <tr key={r.name} className={`${style.row} border-t border-black/30`}>
                     <td className={`py-3 px-3 font-bold uppercase tracking-wide text-base ${style.label}`}>{t(r.name)}</td>
-                    {QUALITIES.map((q, qi) => {
+                    {quals.map((q, qi) => {
                       const estimated = material.estimated || family.estimatedQualities.includes(q.name);
                       const isCell = hover?.r === ri && hover?.q === qi;
                       const inLine = hover !== null && (hover.r === ri || hover.q === qi);

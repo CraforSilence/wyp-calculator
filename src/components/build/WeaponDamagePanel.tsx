@@ -64,7 +64,7 @@ export function DamagePanel({ calc: c, subclase, jewelry = null, title }: {
       <div className="px-4 pt-3 pb-3 bg-gradient-to-b from-amber-500/10 to-transparent">
         <p className="text-sm uppercase tracking-wider text-amber-500/80 font-semibold">{t("Daño por golpe")}</p>
         <p className="text-sm text-zinc-300 truncate" title={title}>{title}</p>
-        <p className="mt-1 text-3xl font-bold text-zinc-50 tabular-nums">
+        <p className="mt-1 text-2xl font-bold text-zinc-50 tabular-nums">
           {c.danoMin} <span className="text-zinc-400">–</span> {c.danoMax}
           <span className="ml-2 text-sm font-normal text-zinc-400">{t("mín – máx")}</span>
         </p>
@@ -87,7 +87,7 @@ export function DamagePanel({ calc: c, subclase, jewelry = null, title }: {
             <p className="text-sm text-zinc-400">{t("Crítico")}</p>
             <p className="font-semibold text-zinc-100 tabular-nums">{c.critTotalPct}% <span className="text-sm font-normal text-zinc-400">x{c.critMult}</span></p>
             {critBonusPct > 0 && (
-              <p className="text-xs text-zinc-400 tabular-nums">{critBase}% base <span className="text-amber-400/80">+{critBonusPct}%</span></p>
+              <p className="text-sm text-zinc-400 tabular-nums">{critBase}% base <span className="text-amber-400/80">+{critBonusPct}%</span></p>
             )}
           </div>
           <div className="rounded-md bg-zinc-800/60 px-2.5 py-1.5">
@@ -103,11 +103,19 @@ export function DamagePanel({ calc: c, subclase, jewelry = null, title }: {
               <span className="flex items-center gap-1.5 text-zinc-200">
                 <span className={`w-1.5 h-1.5 rounded-full ${PHYSICAL_DAMAGE_TYPES.includes(dt) ? 'bg-orange-500' : 'bg-blue-500'}`} />
                 <DamageIcon type={dt} /> {t(DAMAGE_TYPE_LABELS[dt] || dt)}
-                {c.specialDamagePerType[dt] != null && (
-                  <span className="text-xs text-purple-400" title={t("Daño especial: solo lo reduce el factor de protección (PF)")}>+{c.specialDamagePerType[dt]} {t('esp.')}</span>
-                )}
               </span>
               <span className="tabular-nums text-zinc-100">{min} – {max}</span>
+            </div>
+          ))}
+          {/* Formulas.md 3.e: el especial se suma aparte, después de los tipos */}
+          {(Object.entries(c.specialDamagePerType) as [DamageTypeName, number][]).filter(([, v]) => v > 0).map(([dt, v]) => (
+            <div key={`esp-${dt}`} className="flex items-center justify-between gap-2 py-0.5" title={t("Daño especial: solo lo reduce el factor de protección (PF)")}>
+              <span className="flex items-center gap-1.5 text-zinc-200">
+                <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+                <DamageIcon type={dt} /> {t(DAMAGE_TYPE_LABELS[dt] || dt)}
+                <span className="text-sm text-purple-400">{t('especial')}</span>
+              </span>
+              <span className="tabular-nums text-purple-300">+{v}</span>
             </div>
           ))}
         </div>

@@ -6,6 +6,7 @@ import type { Subclase } from '@/types/character';
 import type { CatalogArmorSet, ArmorBonus, ArmorBonusType } from '@/types/armor';
 import type { DamageTypeName } from '@/types/weapon';
 import { useT } from '@/i18n/I18nProvider';
+import { signedValue } from '@/lib/bonusDisplay';
 
 /**
  * Totaliza bonuses de piezas + mejoras + conjunto, agrupando por tipo. Con subclase cuenta solo
@@ -143,7 +144,7 @@ export function ArmorSetTable({
                         {allBonuses.map((b, i) => (
                           <span key={i} className="text-sm">
                             <span className="text-zinc-300">{t(ARMOR_BONUS_LABELS[b.type])}:</span>{' '}
-                            <span className="font-medium text-amber-300">+{b.value}</span>
+                            <span className="font-medium text-amber-300">{signedValue(b.value)}</span>
                           </span>
                         ))}
                         {allBonuses.length === 0 && hasMultipleSubclases && (

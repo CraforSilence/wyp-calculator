@@ -22,6 +22,7 @@ import type { Weapon, Subcategoria } from '@/types/weapon';
 import type { Clase, Subclase } from '@/types/character';
 import { useT } from '@/i18n/I18nProvider';
 import { WeaponIcon } from '@/components/icons/WeaponIcon';
+import { useFormScroll } from '@/hooks/useFormScroll';
 
 export default function ArmasPage() {
   const t = useT();
@@ -35,6 +36,7 @@ export default function ArmasPage() {
   const { share } = useShare();
   const { importShare } = useShareImport();
   const [showForm, setShowForm] = useState(false);
+  const { formRef, toForm, back } = useFormScroll();
   const [editingWeapon, setEditingWeapon] = useState<Weapon | null>(null);
   const [showHidden, setShowHidden] = useState(false);
   const [claseFilter, setClaseFilter] = useState<'Todas' | Clase>('Todas');
@@ -111,11 +113,13 @@ export default function ArmasPage() {
     }
     setShowForm(false);
     setEditingWeapon(null);
+    back();
   };
 
   const handleEdit = (weapon: Weapon) => {
     setEditingWeapon(weapon);
     setShowForm(true);
+    toForm();
   };
 
   const handleShare = (weapon: Weapon) => {
@@ -143,7 +147,7 @@ export default function ArmasPage() {
             )}
             <Button variant="secondary" size="sm" onClick={resetAll}>{t("Reset todo")}</Button>
             <Button variant="secondary" size="sm" onClick={() => setShowImport(true)}>{t("Importar")}</Button>
-            <Button size="sm" onClick={() => { setEditingWeapon(null); setShowForm(!showForm); }}>
+            <Button size="sm" onClick={() => { setEditingWeapon(null); if (showForm) back(); else toForm(); setShowForm(!showForm); }}>
               {showForm ? t("Cerrar") : t("+ Nueva arma")}
             </Button>
           </div>
@@ -249,11 +253,11 @@ export default function ArmasPage() {
       )}
 
       {showForm && (
-        <div className="mb-6">
+        <div ref={formRef} className="mb-6 scroll-mt-20">
           <WeaponForm
             editingWeapon={editingWeapon}
             onSave={handleSave}
-            onCancel={() => { setShowForm(false); setEditingWeapon(null); }}
+            onCancel={() => { setShowForm(false); setEditingWeapon(null); back(); }}
           />
         </div>
       )}

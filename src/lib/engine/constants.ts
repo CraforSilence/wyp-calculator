@@ -131,7 +131,7 @@ export function pieceRareza(piece: Pick<ArmorPiece, 'rareza'> | undefined, setRa
 
 /**
  * Mejoras de armadura (Resistir +1% / +2%) por pieza segun el set. Los magos tienen menos
- * piezas y por eso cada una lleva mas. El escudo y el brazalete no llevan mejoras.
+ * piezas y por eso cada una lleva mas. El escudo no lleva; el brazalete solo en Thorkul.
  */
 export const ARMOR_UPGRADES_POR_FAMILIA: Record<ArmorFamilia, { mago: number; resto: number; magoPorSlot?: Partial<Record<ArmorSlot, number>> }> = {
   magnanitas: { mago: 7, resto: 4 },
@@ -139,13 +139,16 @@ export const ARMOR_UPGRADES_POR_FAMILIA: Record<ArmorFamilia, { mago: number; re
   dragon: { mago: 4, resto: 2 },
   // Mercenario (capturas 2026-12-11): la túnica lleva 4 y el sombrero y los guantes 3
   mercenario: { mago: 4, resto: 2, magoPorSlot: { casco: 3, guanteletes: 3 } },
+  // Thorkul (capturas 2026-12-19, a confirmar): túnica 5, sombrero y guantes 2, y el brazalete lleva 1
+  thorkul: { mago: 5, resto: 2, magoPorSlot: { casco: 2, guanteletes: 2, brazalete: 1 } },
 };
 
 /** Maximo de mejoras de una pieza. Sin familia (armadura cargada a mano) se usa el mayor de su clase. */
 export function maxArmorUpgrades(familia: ArmorFamilia | undefined, clase: Clase, slot: ArmorSlot): number {
   if (!familia) return clase === 'Mago' ? 7 : 4;
-  if (slot === 'escudo' || slot === 'brazalete') return 0;
   const limits = ARMOR_UPGRADES_POR_FAMILIA[familia];
+  if (slot === 'escudo') return 0;
+  if (slot === 'brazalete') return clase === 'Mago' ? limits.magoPorSlot?.brazalete ?? 0 : 0;
   if (clase === 'Mago') return limits.magoPorSlot?.[slot] ?? limits.mago;
   return limits.resto;
 }
@@ -279,6 +282,7 @@ export const ARMOR_BONUS_TYPES: ArmorBonusType[] = [
   'resistirFuego', 'resistirHielo', 'resistirElectricidad',
   'resistirAplastante', 'resistirCortante', 'resistirPunzante',
   'bloqueo',
+  'reduccionMelee', 'duracionPoder',
 ];
 
 // Bonus que solo aplican a escudos
@@ -311,6 +315,8 @@ export const ARMOR_BONUS_LABELS: Record<ArmorBonusType, string> = {
   resistirCortante: 'Res. Cortante %',
   resistirPunzante: 'Res. Punzante %',
   bloqueo: 'Bloqueo',
+  reduccionMelee: 'Daño Melee recibido -%',
+  duracionPoder: 'Duración de Poder %',
 };
 
 // Iconos por slot de armadura

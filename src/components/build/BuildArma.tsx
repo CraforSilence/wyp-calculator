@@ -131,6 +131,8 @@ function WeaponForm({ weapon, onWeaponChange, showPreload = true, fixedClase, al
   const [muescaRows, setMuescaRows] = useState<MuescaRow[]>(() => weaponToMuescaRows(weapon));
   // Subclase que pide el arma (solo precargadas que la traen); se toma del arma cargada, no del Build anterior
   const [weaponSubclase, setWeaponSubclase] = useState(weapon.subclase);
+  // Miniatura del juego del arma precargada; se pierde al limpiar o cargar otra sin ícono
+  const [icon, setIcon] = useState(weapon.icon);
 
   const loadWeapon = useCallback((w: Weapon) => {
     setNombre(w.nombre);
@@ -143,6 +145,7 @@ function WeaponForm({ weapon, onWeaponChange, showPreload = true, fixedClase, al
     setBonusRows(weaponToBonusRows(w));
     setMuescaRows(weaponToMuescaRows(w));
     setWeaponSubclase(w.subclase);
+    setIcon(w.icon);
   }, []);
 
   const { weapons: allSaved } = useWeapons();
@@ -203,10 +206,10 @@ function WeaponForm({ weapon, onWeaponChange, showPreload = true, fixedClase, al
       ...weapon,
       nombre, clase, subcategoria: subcategoria as Subcategoria, velocidad, rareza,
       bonusStat: 0, atributos, bonusAtributo, critChanceExtra, critDmgExtra, attackSpeedPct, castSpeedPct, atributoClasePct,
-      tiposDano, bonusDano, muescas, muescasLista, subclase: weaponSubclase, notas: '',
+      tiposDano, bonusDano, muescas, muescasLista, subclase: weaponSubclase, notas: '', icon,
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nombre, clase, subcategoria, velocidad, rareza, bonusAtributo, damageRows, bonusRows, muescaRows, weaponSubclase]);
+  }, [nombre, clase, subcategoria, velocidad, rareza, bonusAtributo, damageRows, bonusRows, muescaRows, weaponSubclase, icon]);
 
   const subcatOptions = (allowedSubcats ?? SUBCATEGORIAS_POR_CLASE[clase]).map((s) => ({ value: s, label: s }));
   const slots = RAREZA_SLOTS[rareza];
@@ -244,7 +247,7 @@ function WeaponForm({ weapon, onWeaponChange, showPreload = true, fixedClase, al
                   }}
                   renderIcon={(id) => {
                     const w = weaponById.get(id);
-                    return w ? <WeaponIcon subcategoria={w.subcategoria} /> : null;
+                    return w ? <WeaponIcon subcategoria={w.subcategoria} icon={w.icon} /> : null;
                   }}
                   options={[{ value: '', label: t('Elegir arma para cargar...') }, ...presetOptions]}
                   className={`w-full ${loadedWeapon ? 'border-emerald-500! ring-1 ring-emerald-500/40' : ''}`}

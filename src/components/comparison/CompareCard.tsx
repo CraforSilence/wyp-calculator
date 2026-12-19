@@ -44,7 +44,7 @@ function Row({ label, children, highlight }: { label: React.ReactNode; children:
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
     <div className="pt-2 mt-2 border-t border-zinc-800">
-      <div className="text-xs uppercase tracking-wider text-zinc-500 mb-1" title={hint}>{title}</div>
+      <div className="text-sm uppercase tracking-wider text-zinc-500 mb-1" title={hint}>{title}</div>
       {children}
     </div>
   );
@@ -67,7 +67,7 @@ export function CompareCard({ weapon, result, best, rank, dpsDiffPct = 0, onRemo
       <div className="flex items-start justify-between gap-2">
         {/* Ícono con el puesto encima; nombre con todo el ancho y los datos abajo */}
         <div className="relative shrink-0">
-          <WeaponTile subcategoria={weapon.subcategoria} rareza={weapon.rareza} className="w-10 h-10" />
+          <WeaponTile subcategoria={weapon.subcategoria} rareza={weapon.rareza} icon={weapon.icon} className="w-10 h-10" />
           {rank !== undefined && (
             <span
               className={`absolute -top-2 -left-2 inline-flex items-center justify-center w-5 h-5 rounded-full text-xs font-bold ring-2 ring-zinc-900 ${RANK_STYLES[rank - 1] ?? 'bg-zinc-700 text-zinc-200'}`}
@@ -113,7 +113,6 @@ export function CompareCard({ weapon, result, best, rank, dpsDiffPct = 0, onRemo
         <Row label={t("Mín – Máx")}>{result.danoMin} – {result.danoMax}</Row>
         <Row label={t("Promedio")} highlight={best.prom}>{result.danoPromedio}</Row>
         {Object.entries(result.desglose).map(([tipo, [min, max]]) => {
-          const special = result.specialDamagePerType[tipo] || 0;
           const label = DAMAGE_TYPE_LABELS[tipo as DamageTypeName] || tipo;
           const isPhysical = PHYSICAL_DAMAGE_TYPES.includes(tipo as DamageTypeName);
           return (
@@ -123,13 +122,22 @@ export function CompareCard({ weapon, result, best, rank, dpsDiffPct = 0, onRemo
                 <DamageIcon type={tipo as DamageTypeName} /> {t(label)}
               </span>
             }>
-              <span className="text-zinc-300">
-                {min === max ? min : `${min}-${max}`}
-                {special > 0 && <span className="text-purple-400/80 text-sm" title={t("Daño especial de gemas: solo lo reduce el factor de protección (PF)")}> +{special} {t('esp.')}</span>}
-              </span>
+              <span className="text-zinc-300">{min === max ? min : `${min}-${max}`}</span>
             </Row>
           );
         })}
+        {/* Formulas.md 3.e: el especial (gemas y joyería) no es de ningún tipo, se suma aparte al final */}
+        {Object.entries(result.specialDamagePerType).filter(([, v]) => v > 0).map(([tipo, valor]) => (
+          <Row key={`esp-${tipo}`} label={
+            <span className="pl-2 inline-flex items-center gap-1" title={t("Daño especial de gemas: solo lo reduce el factor de protección (PF)")}>
+              <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+              <DamageIcon type={tipo as DamageTypeName} /> {t(DAMAGE_TYPE_LABELS[tipo as DamageTypeName] || tipo)}
+              <span className="text-purple-400/80 text-sm">{t('especial')}</span>
+            </span>
+          }>
+            <span className="text-purple-300">+{valor}</span>
+          </Row>
+        ))}
       </Section>
 
       <Section title={t("Velocidad")} hint={t("s/g = segundos por golpe (menos es mejor) · g/s = golpes por segundo")}>

@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/Button';
 import { BonusIcon, DamageIcon } from '@/components/icons/StatIcons';
 import { getTotalBonuses, setProtection, type ArmorSetTableProps } from './ArmorSetTable';
 import { useT } from '@/i18n/I18nProvider';
+import { signedValue } from '@/lib/bonusDisplay';
+import { armorSetIcon } from '@/lib/armorIcons';
 
 /** Los mismos sets que ArmorSetTable, en tarjetas como las de Armas. */
 export function ArmorSetCards({
@@ -18,6 +20,7 @@ export function ArmorSetCards({
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {sets.map((set) => {
+        const setIcon = armorSetIcon(set.id);
         const modified = isModified?.(set.id) ?? false;
         const isSelected = selectedIds?.includes(set.id) ?? false;
         const { prot, totalProt } = setProtection(set, armorClass);
@@ -28,18 +31,22 @@ export function ArmorSetCards({
         return (
           <div
             key={set.id}
-            className={`bg-zinc-900 border rounded-lg p-4 transition-colors ${
+            className={`min-w-0 bg-zinc-900 border rounded-lg p-4 transition-colors ${
               isSelected ? 'border-amber-500/70 ring-1 ring-amber-500/30'
                 : !set.isDefault ? 'border-amber-800/50 hover:border-amber-700/60'
                 : modified ? 'border-yellow-800/50 hover:border-yellow-700/60'
                 : 'border-zinc-800 hover:border-zinc-700'
             }`}
           >
-            <div className="flex items-start justify-between gap-2 mb-3">
+            <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
               <div className="flex items-start gap-3 min-w-0">
-                <span className="inline-flex shrink-0 items-center justify-center w-14 h-14 rounded-lg border border-zinc-700 bg-zinc-800 p-1.5">
-                  <img src="/icons/pechera.svg" alt="" className="w-full h-full object-contain" />
-                </span>
+                {setIcon ? (
+                  <img src={setIcon} alt="" className="shrink-0 w-11 h-11 rounded-md object-cover" loading="lazy" />
+                ) : (
+                  <span className="inline-flex shrink-0 items-center justify-center w-11 h-11 rounded-md border border-zinc-700 bg-zinc-800 p-1">
+                    <img src={set.clase === 'Mago' ? '/icons/tunica.svg' : '/icons/pechera.svg'} alt="" className="w-full h-full object-contain" />
+                  </span>
+                )}
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="text-base font-semibold text-zinc-100 truncate" title={set.nombre}>{set.nombre}</h3>
@@ -90,7 +97,7 @@ export function ArmorSetCards({
             <div className="mt-2 pt-2 border-t border-zinc-800 flex flex-wrap items-center gap-x-3 gap-y-1">
               {bonuses.map((b) => (
                 <span key={b.type} className="text-sm text-zinc-300">
-                  <BonusIcon bonus={b.type} /> {t(ARMOR_BONUS_LABELS[b.type])}: <span className="font-medium text-amber-300">+{b.value}</span>
+                  <BonusIcon bonus={b.type} /> {t(ARMOR_BONUS_LABELS[b.type])}: <span className="font-medium text-amber-300">{signedValue(b.value)}</span>
                 </span>
               ))}
               {needsSubclase && <span className="text-sm text-zinc-400 italic">{t('Seleccioná la subclase')}</span>}

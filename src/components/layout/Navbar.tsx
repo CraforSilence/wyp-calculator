@@ -109,7 +109,7 @@ export function Navbar() {
           </Link>
 
           {/* Desktop menus */}
-          <div className="hidden md:flex items-center gap-1 flex-1">
+          <div className="hidden lg:flex items-center gap-1 flex-1">
             {NAV_GROUPS.map((group) => {
               const groupActive = group.items.some((i) => pathname === i.href);
               if (group.items.length === 1) {
@@ -168,7 +168,7 @@ export function Navbar() {
           <Link
             href="/importar"
             title={t("Pegá un código o link compartido")}
-            className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded border text-base font-medium transition-colors ${
+            className={`hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded border text-base font-medium transition-colors ${
               pathname === '/importar'
                 ? 'border-amber-600/60 bg-amber-600/20 text-amber-300'
                 : 'border-zinc-700 text-zinc-200 hover:text-zinc-100 hover:border-zinc-500 hover:bg-zinc-800'
@@ -179,7 +179,7 @@ export function Navbar() {
           </Link>
 
           {/* Idioma */}
-          <div className="hidden md:inline-flex ml-2 rounded border border-zinc-700 overflow-hidden text-sm font-semibold" role="group" aria-label="Idioma / Language">
+          <div className="hidden lg:inline-flex ml-2 rounded border border-zinc-700 overflow-hidden text-sm font-semibold" role="group" aria-label="Idioma / Language">
             {LANGS.map((l) => (
               <button
                 key={l}
@@ -195,7 +195,7 @@ export function Navbar() {
           {/* Hamburger button - mobile only */}
           <button
             onClick={() => setMenuOpen((o) => !o)}
-            className="md:hidden ml-auto p-2 rounded text-zinc-300 hover:text-zinc-100 hover:bg-zinc-800 transition-colors cursor-pointer"
+            className="lg:hidden ml-auto p-2 rounded text-zinc-300 hover:text-zinc-100 hover:bg-zinc-800 transition-colors cursor-pointer"
             aria-label={t('Menú')}
             aria-expanded={menuOpen}
           >
@@ -211,7 +211,7 @@ export function Navbar() {
 
         {/* Mobile dropdown panel */}
         {menuOpen && (
-          <div className="md:hidden border-t border-zinc-800 py-2 space-y-0.5">
+          <div className="lg:hidden border-t border-zinc-800 py-2 space-y-0.5">
             {NAV_GROUPS.map((group) => (
               <div key={group.label} className="pb-1">
                 <div className="px-3 pt-2 pb-1 text-xs uppercase tracking-wider text-zinc-400">{t(group.label)}</div>

@@ -10,6 +10,8 @@ import {
 import { DEFAULT_ARMOR_SETS } from '@/data/default-armor';
 import { QUALITY_STYLES } from '@/components/armor/ArmorPieceSummary';
 import { BonusIcon, DamageIcon } from '@/components/icons/StatIcons';
+import { signedValue } from '@/lib/bonusDisplay';
+import { magnaniteIconBySubclase } from '@/lib/armorIcons';
 import {
   MAGNANITE_FACTS, MAGNANITE_ITEM, MAGNANITE_SETS, formatCraftTime, type MagnaniteSet,
 } from '@/data/magnanite-sets';
@@ -76,6 +78,7 @@ export function MagnaniteSets({ t }: { t: TFunction }) {
 function SetCard({ set, t }: { set: MagnaniteSet; t: TFunction }) {
   const armor = DEFAULT_ARMOR_SETS.find((a) => a.id === set.armorId)!;
   const chestSlot = set.pieces[0].slot;
+  const chestIcon = magnaniteIconBySubclase(set.subclase, chestSlot);
   const chest = armor.pieces[chestSlot]!;
   const chestLabel = ARMOR_SLOT_LABEL_OVERRIDES[set.clase]?.[chestSlot] ?? ARMOR_SLOT_LABELS[chestSlot];
   const totals = set.pieces.reduce(
@@ -88,9 +91,13 @@ function SetCard({ set, t }: { set: MagnaniteSet; t: TFunction }) {
   return (
     <Card>
       <div className="flex items-start gap-3">
-        <span className="shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-md border border-amber-700/50 bg-amber-900/20 p-1.5">
-          <img src={ARMOR_SLOT_ICONS[chestSlot]} alt="" className="w-full h-full object-contain" />
-        </span>
+        {chestIcon ? (
+          <img src={chestIcon} alt="" className="shrink-0 w-10 h-10 rounded-md object-cover" />
+        ) : (
+          <span className="shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-md border border-amber-700/50 bg-amber-900/20 p-1.5">
+            <img src={ARMOR_SLOT_ICONS[chestSlot]} alt="" className="w-full h-full object-contain" />
+          </span>
+        )}
         <div className="min-w-0">
           <h3 className="text-base font-semibold text-amber-300 leading-tight">{t('Set de Magnanita de {sub}', { sub: t(set.subclase) })}</h3>
           <p className="text-sm text-zinc-400 mt-0.5">
@@ -129,7 +136,7 @@ function SetCard({ set, t }: { set: MagnaniteSet; t: TFunction }) {
             {armor.bonusConjunto.map((b) => (
               <li key={b.type} className={row}>
                 <span className="text-sky-200"><BonusIcon bonus={b.type} /> {t(ARMOR_BONUS_LABELS[b.type])}</span>
-                <span className="font-semibold text-sky-200 tabular-nums">+{b.value}</span>
+                <span className="font-semibold text-sky-200 tabular-nums">{signedValue(b.value)}</span>
               </li>
             ))}
           </ul>
@@ -170,13 +177,18 @@ function SetCard({ set, t }: { set: MagnaniteSet; t: TFunction }) {
               <tbody>
                 {set.pieces.map((pc) => {
                   const label = ARMOR_SLOT_LABEL_OVERRIDES[set.clase]?.[pc.slot] ?? ARMOR_SLOT_LABELS[pc.slot];
+                  const pieceIcon = magnaniteIconBySubclase(set.subclase, pc.slot);
                   return (
                     <tr key={pc.slot} className="border-b border-zinc-800/60">
                       <td className="px-2 py-1.5">
                         <span className="flex items-center gap-2 text-zinc-100">
-                          <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded border border-zinc-700 bg-zinc-800 p-0.5">
-                            <img src={ARMOR_SLOT_ICONS[pc.slot]} alt="" className="h-full w-full object-contain" />
-                          </span>
+                          {pieceIcon ? (
+                            <img src={pieceIcon} alt="" className="h-8 w-8 shrink-0 rounded object-cover" loading="lazy" />
+                          ) : (
+                            <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded border border-zinc-700 bg-zinc-800 p-0.5">
+                              <img src={ARMOR_SLOT_ICONS[pc.slot]} alt="" className="h-full w-full object-contain" />
+                            </span>
+                          )}
                           {t(label)}
                         </span>
                       </td>

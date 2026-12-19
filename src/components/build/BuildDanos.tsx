@@ -83,20 +83,11 @@ function DamageByType({ calc }: { calc: WeaponCalcResult }) {
       )}
       <div className="space-y-2.5">
         {entries.map(([tipo, [min, max]]) => {
-          const special = calc.specialDamagePerType[tipo];
           return (
             <div key={tipo}>
               <div className="flex items-center justify-between gap-2 text-base mb-0.5">
                 <span className="text-zinc-200">
                   <DamageIcon type={tipo} /> {t(DAMAGE_TYPE_LABELS[tipo] || tipo)}
-                  {special != null && (
-                    <span
-                      className="ml-2 text-sm text-purple-400"
-                      title={t("Daño especial de gemas y joyería: solo lo reduce el factor de protección (PF), no la armadura")}
-                    >
-                      +{special} especial · solo PF
-                    </span>
-                  )}
                 </span>
                 <span className="text-zinc-300 whitespace-nowrap">
                   {min} - {max}
@@ -113,6 +104,20 @@ function DamageByType({ calc }: { calc: WeaponCalcResult }) {
           );
         })}
       </div>
+      {hasSpecial && (
+        // Formulas.md 3.e: el especial no es de ningún tipo, se suma aparte al total
+        <div className="mt-3 pt-2 border-t border-zinc-800 space-y-1">
+          {(Object.entries(calc.specialDamagePerType) as [DamageTypeName, number][]).filter(([, v]) => v > 0).map(([tipo, v]) => (
+            <div key={tipo} className="flex items-center justify-between gap-2 text-base">
+              <span className="text-zinc-200">
+                <DamageIcon type={tipo} /> {t(DAMAGE_TYPE_LABELS[tipo] || tipo)}{' '}
+                <span className="text-sm text-purple-400">{t('especial')}</span>
+              </span>
+              <span className="text-purple-300 tabular-nums">+{v}</span>
+            </div>
+          ))}
+        </div>
+      )}
       {hasSpecial && (
         <p className="mt-3 text-sm text-zinc-400">
           <span className="text-purple-400">{t("Especial")}</span>: {t('daño de gemas y joyería que solo se reduce por el factor de protección (PF).')}
@@ -155,7 +160,7 @@ export function BuildDanos() {
           {isDualMode && dualCalc ? t("Duales (Combinado)") : calc.nombre || t('Arma del Build')}
         </h4>
         <span className="text-sm text-zinc-400">
-          {!isDualMode && <WeaponIcon subcategoria={weapon.subcategoria} />} {isDualMode ? t("Duales") : t(weapon.subcategoria)} &middot; {isDualMode ? `${t("vel.")} ${mainCalc.velEfectiva}s` : t(weapon.velocidad)}
+          {!isDualMode && <WeaponIcon subcategoria={weapon.subcategoria} icon={weapon.icon} />} {isDualMode ? t("Duales") : t(weapon.subcategoria)} &middot; {isDualMode ? `${t("vel.")} ${mainCalc.velEfectiva}s` : t(weapon.velocidad)}
         </span>
         {isArquero && hasArrows && (
           <span className="text-sm text-green-500">{t("+ Flechas")}</span>

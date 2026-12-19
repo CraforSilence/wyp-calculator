@@ -21,6 +21,7 @@ import type { ShareResult } from '@/lib/share';
 import type { CatalogArmorSet } from '@/types/armor';
 import type { Subclase } from '@/types/character';
 import { useT } from '@/i18n/I18nProvider';
+import { useFormScroll } from '@/hooks/useFormScroll';
 
 export default function ArmaduraPage() {
   const t = useT();
@@ -37,6 +38,7 @@ export default function ArmaduraPage() {
   const [showHidden, setShowHidden] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const { formRef, toForm, back } = useFormScroll();
   const [editingSet, setEditingSet] = useState<CatalogArmorSet | null>(null);
   const [claseFilter, setClaseFilter] = useState<'Todas' | 'Guerrero' | 'Arquero' | 'Mago'>('Todas');
   const [subclaseFilter, setSubclaseFilter] = useState<string>('Todas');
@@ -133,11 +135,13 @@ export default function ArmaduraPage() {
     }
     setShowForm(false);
     setEditingSet(null);
+    back();
   };
 
   const handleEdit = (set: CatalogArmorSet) => {
     setEditingSet(set);
     setShowForm(true);
+    toForm();
   };
 
   return (
@@ -159,7 +163,7 @@ export default function ArmaduraPage() {
             )}
             <Button variant="secondary" size="sm" onClick={resetAll}>{t("Reset todo")}</Button>
             <Button variant="secondary" size="sm" onClick={() => setShowImport(true)}>{t("Importar")}</Button>
-            <Button size="sm" onClick={() => { setEditingSet(null); setShowForm(!showForm); }}>
+            <Button size="sm" onClick={() => { setEditingSet(null); if (showForm) back(); else toForm(); setShowForm(!showForm); }}>
               {showForm ? t("Cerrar") : t("+ Nuevo set")}
             </Button>
           </div>
@@ -167,11 +171,11 @@ export default function ArmaduraPage() {
       />
 
       {showForm && (
-        <div className="mb-6">
+        <div ref={formRef} className="mb-6 scroll-mt-20">
           <ArmorSetForm
             editingSet={editingSet}
             onSave={handleSave}
-            onCancel={() => { setShowForm(false); setEditingSet(null); }}
+            onCancel={() => { setShowForm(false); setEditingSet(null); back(); }}
           />
         </div>
       )}
