@@ -134,6 +134,7 @@ export default function JoyeriaPage() {
       {showForm && (
         <div ref={formRef} className="mb-6 scroll-mt-20">
           <JewelryForm
+            key={editingItem?.id ?? 'new'}
             editingItem={editingItem}
             onSave={handleSave}
             onCancel={() => { setShowForm(false); setEditingItem(null); back(); }}

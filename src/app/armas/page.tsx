@@ -255,6 +255,9 @@ export default function ArmasPage() {
       {showForm && (
         <div ref={formRef} className="mb-6 scroll-mt-20">
           <WeaponForm
+            // El formulario copia el arma a su estado al montarse: sin key, editar otra arma con el
+            // formulario abierto seguía mostrando la anterior
+            key={editingWeapon?.id ?? 'new'}
             editingWeapon={editingWeapon}
             onSave={handleSave}
             onCancel={() => { setShowForm(false); setEditingWeapon(null); back(); }}

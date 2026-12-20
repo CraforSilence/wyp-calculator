@@ -173,6 +173,7 @@ export default function ArmaduraPage() {
       {showForm && (
         <div ref={formRef} className="mb-6 scroll-mt-20">
           <ArmorSetForm
+            key={editingSet?.id ?? 'new'}
             editingSet={editingSet}
             onSave={handleSave}
             onCancel={() => { setShowForm(false); setEditingSet(null); back(); }}
