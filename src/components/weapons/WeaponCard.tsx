@@ -26,8 +26,8 @@ export function WeaponCard({ weapon, calcResult, onEdit, onDelete, onDuplicate, 
     <div className={`min-w-0 bg-zinc-900 border rounded-lg p-4 hover:border-zinc-700 transition-colors ${
       !weapon.isDefault ? 'border-amber-800/50' : isModified ? 'border-yellow-800/50' : 'border-zinc-800'
     }`}>
-      <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
-        <div className="flex items-start gap-3 min-w-0">
+      <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-2 mb-3">
+        <div className="flex items-start gap-3 min-w-0 basis-full sm:basis-auto sm:flex-1">
           {isGameIcon(weapon.icon) ? (
             <img src={weapon.icon} alt="" className="shrink-0 w-14 h-14 object-contain" loading="lazy" />
           ) : (
@@ -37,7 +37,7 @@ export function WeaponCard({ weapon, calcResult, onEdit, onDelete, onDuplicate, 
           )}
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-base font-semibold text-zinc-100 truncate">{weapon.nombre}</h3>
+              <h3 className="text-base font-semibold text-zinc-100 break-words">{weapon.nombre}</h3>
               <Badge variant={rarezaToBadgeVariant(weapon.rareza)}>{t(weapon.rareza)}</Badge>
               {!weapon.isDefault && <Badge variant="info">{t("Temporal")}</Badge>}
               {isModified && <Badge variant="damage">{t("Modificada")}</Badge>}
