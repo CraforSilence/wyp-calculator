@@ -1,6 +1,35 @@
 # Idea: poderes por subclase en el cálculo de daño
 
-Estado: **idea, sin empezar** (anotada el 2026-12-03). Nada de esto está implementado.
+Estado: **hecho (2026-12-19) en las dos pestañas de la Simulación del Build** ("Escenario").
+
+- `src/lib/powers.ts` traduce los efectos del Entrenador (etiqueta EF + valor por nivel) a modificadores.
+  Plano o % se decide por el texto del valor ("+75" / "+15%"); "+20/25%" usa el primero.
+- `calcWeaponDamage(..., mods)` aplica: daño por tipo +X (paso 1a, solo tipos que tiene el arma), daño por
+  tipo +% (paso 1b, también infla su parte del bonus), atributos y Atributo de Clase %, "Bonus de daño del
+  arma" (paso 3b, **estimado**), crítico, daño crítico y velocidad.
+- Defensa del enemigo: protección % (se suma a la Armadura %, puede bajar hasta 0), resistencias y daño a
+  distancia recibido (`applyDefenderMods`). Resistencias netas negativas no suman daño.
+- Independiente del Entrenador (pedido del usuario): todo arranca apagado y en nivel 5, con buscador.
+- Grupos, con TODOS los poderes que corresponden (los que la simulación aplica van primero, el resto abajo):
+  tus poderes (toda tu subclase; cuentan lo que sube tu golpe y tus debuffs al enemigo), buffs de aliados
+  (otras subclases, solo los que llegan a un aliado: aura, alcance o área), debuffs de aliados (otras
+  subclases, cualquier efecto "debuff") y poderes del enemigo (toda su subclase).
+- Solo poderes que sirven para simular (`EMULABLE_EF` en powers.ts): daño, atributos, crítico, velocidad
+  de ataque, protección, resistencias, barrera. Afuera: curaciones, robo de vida, daño puro/en el tiempo
+  (Flecha etérea), rematar (Degollador), control, movimiento, evasión, maná, mascotas e invocaciones (134 de 290).
+- La simulación corre con y sin poderes con la misma semilla y muestra la diferencia.
+
+- Cinco grupos en las dos pestañas: tus poderes, buffs de aliados, debuffs de aliados, poderes del enemigo y
+  aliados del enemigo. Qué efecto cuenta en cada grupo depende de la pestaña (`GROUP_EFFECTS`): en la
+  ofensiva suben tu golpe y bajan la defensa del enemigo; en la defensiva, al revés. En los grupos de
+  aliados un buff solo cuenta si llega a un compañero.
+- Verificado con un arma sintética contra cuentas a mano (14 casos: pasos 1a, 1b, 3b, atributos, crítico,
+  velocidad, protección ±, resistencias, lados de cada efecto).
+
+Pendiente: golpe con habilidad (Impacto vigoroso, Cruz del Sur...) en la simulación,
+validar el caso de abajo con el tooltip del Martillo de Cthulu (no está guardado) y medir los "Bonus de daño %".
+
+Lo que sigue es la idea original (2026-12-03).
 
 ## Qué se quiere
 

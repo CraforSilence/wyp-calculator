@@ -4,10 +4,11 @@ import { bonusSelectOptions } from '@/lib/bonusDisplay';
 import { BonusIcon } from '@/components/icons/StatIcons';
 import { IconSelect } from '@/components/ui/IconSelect';
 import { Card } from '@/components/ui/Card';
-import { Select } from '@/components/ui/Select';
 import { Input } from '@/components/ui/Input';
-import { JEWELRY_BONUS_TYPES, JEWELRY_BONUS_LABELS, JEWELRY_BONUS_CATEGORIES, JEWELRY_ICONS, JEWELRY_MAX_BONUSES } from '@/lib/engine/constants';
-import { JEWELRY_PRESETS } from '@/data/jewelry-presets';
+import { JEWELRY_BONUS_TYPES, JEWELRY_BONUS_LABELS, JEWELRY_BONUS_CATEGORIES, JEWELRY_MAX_BONUSES } from '@/lib/engine/constants';
+import { useJewelryItems } from '@/hooks/useJewelryItems';
+import { useLocalStorage } from '@/hooks/useLocalStorage';
+import { JewelryPresetSelect, JewelrySlotIcon, jewelryPresetsFor } from '@/components/jewelry/JewelryPresetSelect';
 import { aggregateJewelryBonuses } from '@/hooks/useJewelry';
 import type { JewelrySet, JewelrySlot, JewelryBonusType, JewelryBonus } from '@/types/jewelry';
 import { useT } from '@/i18n/I18nProvider';
@@ -28,6 +29,9 @@ interface EnemyJewelryEditorProps {
 export function EnemyJewelryEditor({ jewelry, onUpdate }: EnemyJewelryEditorProps) {
   const t = useT();
   const totals = aggregateJewelryBonuses(jewelry);
+  const { items: savedItems } = useJewelryItems();
+  // Última joya elegida en cada pieza del enemigo (desempata joyas con los mismos bonus)
+  const [chosen, setChosen] = useLocalStorage<Partial<Record<JewelrySlot, string>>>('regnum-sim-enemy-jewelry-chosen', {});
 
   const addBonus = (slot: JewelrySlot) => {
     const piece = jewelry[slot];
@@ -61,38 +65,33 @@ export function EnemyJewelryEditor({ jewelry, onUpdate }: EnemyJewelryEditorProp
 
   return (
     <div className="space-y-3">
-      {/* Preset selector */}
-      {JEWELRY_PRESETS.length > 0 && (
-        <div className="w-64">
-          <Select
-            label={t("Cargar precargado")}
-            value=""
-            onChange={(e) => {
-              const preset = JEWELRY_PRESETS.find((p) => p.id === e.target.value);
-              if (preset) onUpdate(preset.jewelry);
-            }}
-            options={[
-              { value: '', label: 'Seleccionar...' },
-              ...JEWELRY_PRESETS.map((p) => ({ value: p.id, label: p.nombre })),
-            ]}
-          />
-        </div>
-      )}
-
       {/* Jewelry slots */}
       <div className="grid gap-4 md:grid-cols-3">
         {(['anillo1', 'anillo2', 'amuleto'] as JewelrySlot[]).map((slot) => {
           const piece = jewelry[slot];
           const usedTypes = piece.bonuses.map((b) => b.type);
+          const { presets, equipped } = jewelryPresetsFor(savedItems, slot, piece.bonuses, chosen[slot]);
 
           return (
             <Card key={slot} title={
               <span className="flex items-center gap-2">
-                <span className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-zinc-700 bg-zinc-800 p-1"><img src={JEWELRY_ICONS[slot]} alt={t(SLOT_LABELS[slot])} className="w-full h-full object-contain" /></span>
-                {t(SLOT_LABELS[slot])}
+                <JewelrySlotIcon slot={slot} equipped={equipped} alt={t(SLOT_LABELS[slot])} />
+                <span className="flex flex-col">
+                  {t(SLOT_LABELS[slot])}
+                  {equipped && <span className="text-sm font-normal text-zinc-400">{equipped.nombre}</span>}
+                </span>
               </span>
             }>
               <div className="flex flex-col gap-2">
+                <JewelryPresetSelect
+                  slot={slot}
+                  presets={presets}
+                  equippedId={equipped?.id}
+                  onPick={(found) => {
+                    onUpdate({ ...jewelry, [slot]: { ...piece, bonuses: found.bonuses.map((b) => ({ ...b })) } });
+                    setChosen((prev) => ({ ...prev, [slot]: found.id }));
+                  }}
+                />
                 {piece.bonuses.map((bonus, idx) => {
                   const availableTypes = JEWELRY_BONUS_TYPES.filter(
                     (dt) => dt === bonus.type || !usedTypes.includes(dt)

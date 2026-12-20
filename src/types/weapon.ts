@@ -76,7 +76,7 @@ export interface WeaponCalcResult {
   velBase: number;
   attackSpeedPct: number;
   /** De donde sale attackSpeedPct: propio del arma, muescas de vel. ataque y joyeria */
-  attackSpeedSources: { arma: number; muescas: number; joyeria: number };
+  attackSpeedSources: { arma: number; muescas: number; joyeria: number; poderes?: number };
   castSpeedPct: number;
   velEfectiva: number;
   golpesPorSeg: number;

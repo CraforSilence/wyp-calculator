@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
+import type { AttackerMods } from '@/types/powers';
 import { useCharacter } from '@/hooks/useCharacter';
 import { useJewelry } from '@/hooks/useJewelry';
 import { useBuildWeapon } from '@/hooks/useBuildWeapon';
@@ -40,8 +41,15 @@ export function useBuildDamage() {
   // Lo que se muestra como resultado principal: duales combinados o el arma sola
   const mainCalc = isDualMode && dualCalc ? dualCalc : calc;
 
+  /** El mismo cálculo que mainCalc, con poderes (Simulación > Escenario) */
+  const calcWith = useCallback((mods: AttackerMods | null) => {
+    if (!hasWeapon) return null;
+    if (isDualMode && hasSecondaryWeapon) return calcDualDamage(weapon, secondaryWeapon, character, jewelry, mods);
+    return calcWeaponDamage(weapon, character, jewelry, isArquero && hasArrows ? arrows : null, mods);
+  }, [hasWeapon, isDualMode, hasSecondaryWeapon, weapon, secondaryWeapon, character, jewelry, isArquero, hasArrows, arrows]);
+
   return {
     weapon, secondaryWeapon, hasWeapon, hasArrows, jewelry, character, armorAttrs,
-    isArquero, isDualMode, calc, dualCalc, secondaryCalc, mainCalc,
+    isArquero, isDualMode, calc, dualCalc, secondaryCalc, mainCalc, calcWith,
   };
 }

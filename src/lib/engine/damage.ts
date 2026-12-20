@@ -6,6 +6,7 @@ import { aggregateJewelryBonuses } from '@/hooks/useJewelry';
 import { roundTo } from '../utils';
 import { getWeaponAttributes, sumWeaponAttributes } from '../weaponAttributes';
 import { muescaSlots } from '@/lib/muescas';
+import type { AttackerMods } from '@/types/powers';
 
 /**
  * Daño promedio de un golpe crítico: el multiplicador afecta solo el daño normal,
@@ -86,7 +87,9 @@ export function calcWeaponDamage(
   weapon: Weapon,
   character: CharacterProfile,
   jewelry: JewelrySet | null,
-  arrows?: ArrowSet | null
+  arrows?: ArrowSet | null,
+  /** Poderes que modifican el golpe (Simulación > Escenario). Sin definir = sin poderes. */
+  mods?: AttackerMods | null
 ): WeaponCalcResult {
   // If arrows provided, merge their damage and bonuses
   const tipos = arrows ? mergeArrowDamage(weapon.tiposDano, arrows) : weapon.tiposDano;
@@ -98,7 +101,8 @@ export function calcWeaponDamage(
   // Agregar bonuses de joyería
   const jBonus = jewelry ? aggregateJewelryBonuses(jewelry) : {};
 
-  const critExtra = weapon.critChanceExtra + (arrows?.critChanceExtra || 0) + (jBonus.critChance || 0);
+  // Con debuffs apilados el crítico no baja de 0 (−100%)
+  const critExtra = Math.max(-100, weapon.critChanceExtra + (arrows?.critChanceExtra || 0) + (jBonus.critChance || 0) + (mods?.critPct || 0));
 
   // Determinar stat principal y multiplicador según subclase
   const mainStat = SUBCLASE_MAIN_STAT[character.subclase];
@@ -111,7 +115,10 @@ export function calcWeaponDamage(
   const statBase = character.stats[mainStat];
   const statJoyeria = (jBonus[mainStat] || 0) + (jBonus.classAttribute || 0);
   const statArmadura = character.equipStats?.[mainStat] || 0;
-  const mainStatValue = statBase * (1 + atributoClasePct / 100) + statJoyeria + statArmadura;
+  // Poderes: los % de atributo suben el base junto con el Atributo de Clase; los planos van después
+  const statPct = atributoClasePct + (mods?.classAttrPct || 0) + (mods?.attrPct[mainStat] || 0);
+  const statPoderes = mods?.attrFlat[mainStat] || 0;
+  const mainStatValue = statBase * (1 + statPct / 100) + statJoyeria + statArmadura + statPoderes;
 
   // Paso 1a: Daño del arma por tipo, con las líneas "Daño [tipo] +X" del arma y de las flechas.
   // Según Formulas.md se suman acá, así que pasan por los % y cuentan para repartir el bonus.
@@ -127,21 +134,29 @@ export function calcWeaponDamage(
       tiposConBonus[tipo] = [prev[0] + valor, prev[1] + valor];
     }
   }
+  // Poderes "Daño [tipo] +X": también paso 1a, solo en los tipos que el arma ya tiene
+  for (const [tipo, valor] of Object.entries(mods?.typeFlat ?? {})) {
+    if (!valor || !tiposConBonus[tipo]) continue;
+    tiposConBonus[tipo] = [tiposConBonus[tipo][0] + valor, tiposConBonus[tipo][1] + valor];
+  }
   const totalMax = Object.values(tiposConBonus).reduce((sum, v) => sum + v[1], 0);
 
   // Paso 3b: "% Daño de Arma" — aplica a todos los tipos (incluidas las líneas "Daño +X").
   // Multiplicar el mín y el máx equivale a multiplicar el valor aleatorio del golpe.
-  const weaponDmgPct = jBonus.weaponDmgPct || 0;
-  const pctMult = 1 + weaponDmgPct / 100;
+  const weaponDmgPct = (jBonus.weaponDmgPct || 0) + (mods?.weaponDmgPct || 0);
+  const pctMult = Math.max(0, 1 + weaponDmgPct / 100);
 
   // Paso 2: Bonus de atributo + "(+X)" del arma, repartido según el máximo de cada tipo (paso 1a)
   const extraTotal = calcAttributeBonus(mainStatValue, bonusStat, bonusAtributo, attributeMultiplier);
 
-  // Paso 3c: Daño por tipo = daño del arma con % + su parte del bonus
+  // Paso 3c: Daño por tipo = daño del arma con % + su parte del bonus.
+  // Paso 1b (poderes "Daño [tipo] +X%"): sube el daño de ese tipo y también su parte del bonus, porque
+  // se reparte con el máximo del tipo con el % sobre el total sin el % (doc literal, validado en el juego).
   const resultado: Record<string, [number, number]> = {};
   for (const [tipo, [dmin, dmax]] of Object.entries(tiposConBonus)) {
-    const extra = totalMax > 0 ? extraTotal * (dmax / totalMax) : 0;
-    resultado[tipo] = [dmin * pctMult + extra, dmax * pctMult + extra];
+    const k = Math.max(0, 1 + (mods?.typePct[tipo as keyof AttackerMods['typePct']] || 0) / 100);
+    const extra = totalMax > 0 ? extraTotal * (dmax * k / totalMax) : 0;
+    resultado[tipo] = [dmin * k * pctMult + extra, dmax * k * pctMult + extra];
   }
 
   // Track special damage (muescas + jewelry flat) — reduced only by PF in combat
@@ -181,13 +196,15 @@ export function calcWeaponDamage(
     arma: weapon.attackSpeedPct,
     muescas: muescaSpeeds.attackSpeed,
     joyeria: jBonus.attackSpeed || 0,
+    poderes: mods?.attackSpeedPct || 0,
   };
-  const attackSpeedPct = attackSpeedSources.arma + attackSpeedSources.muescas + attackSpeedSources.joyeria;
+  // Tope: con ralentizaciones apiladas el arma sigue pegando (como mucho, 10 veces más lento)
+  const attackSpeedPct = Math.max(-90, attackSpeedSources.arma + attackSpeedSources.muescas + attackSpeedSources.joyeria + attackSpeedSources.poderes);
   const castSpeedPct = (weapon.castSpeedPct || 0) + (jBonus.castSpeed || 0) + muescaSpeeds.castSpeed;
   const golpesPorSeg = (1.0 / velBase) * (1 + attackSpeedPct / 100);
   const velEfectiva = 1.0 / golpesPorSeg;
 
-  const critDmgExtra = weapon.critDmgExtra + (arrows?.critDmgExtra || 0);
+  const critDmgExtra = weapon.critDmgExtra + (arrows?.critDmgExtra || 0) + (mods?.critDmgPct || 0);
   const critMultTotal = character.critMult + critDmgExtra / 100;
   const critBaseValue = CRIT_BASE[character.subclase];
   const critTotal = (critBaseValue * (1 + critExtra / 100)) / 100;
@@ -260,7 +277,8 @@ export function calcDualDamage(
   primary: Weapon,
   secondary: Weapon,
   character: CharacterProfile,
-  jewelry: JewelrySet | null
+  jewelry: JewelrySet | null,
+  mods?: AttackerMods | null
 ): WeaponCalcResult {
   // Merge damage types from both weapons
   const mergedTipos: Partial<Record<string, [number, number]>> = {};
@@ -313,7 +331,7 @@ export function calcDualDamage(
   };
 
   // Calculate with the merged weapon
-  const result = calcWeaponDamage(mergedWeapon, character, jewelry);
+  const result = calcWeaponDamage(mergedWeapon, character, jewelry, null, mods);
 
   // Override velocity: average of both weapons
   const velPrimary = VELOCIDADES[primary.velocidad] ?? 2.20;
@@ -325,7 +343,7 @@ export function calcDualDamage(
   const velEfectiva = 1.0 / golpesPorSeg;
 
   const critBaseValue = CRIT_BASE[character.subclase];
-  const critExtra = mergedWeapon.critChanceExtra + (jBonus.critChance || 0);
+  const critExtra = Math.max(-100, mergedWeapon.critChanceExtra + (jBonus.critChance || 0) + (mods?.critPct || 0));
   const critTotal = (critBaseValue * (1 + critExtra / 100)) / 100;
   const critMultTotal = result.critMult;
   const dpsEfectivo = calcDps(result.danoPromedio, result.pasos.especial, golpesPorSeg, critTotal, critMultTotal);

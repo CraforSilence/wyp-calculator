@@ -1,10 +1,13 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { useArmor } from '@/hooks/useArmor';
 import { useBuildDamage } from '@/hooks/useBuildDamage';
-import { simulateHits } from '@/lib/engine/simulation';
+import { simulateHits, seededRng } from '@/lib/engine/simulation';
+import { applyDefenderMods, hasMods } from '@/lib/powers';
+import { SimEscenario, useScenario } from './SimEscenario';
+import type { DamageTypeName } from '@/types/weapon';
 import { useWeapons } from '@/hooks/useWeapons';
 import { ARMOR_CLASSES, CLASE_SUBCLASES, SUBCLASE_MAIN_STAT, CRIT_BASE, ALL_DAMAGE_TYPES } from '@/lib/engine/constants';
 import { calcWeaponDamage } from '@/lib/engine/damage';
@@ -19,7 +22,7 @@ import { EnemyJewelryEditor } from './EnemyJewelryEditor';
 import { SimResultados } from './SimResultados';
 import type { ArmorSet, ArmorSlot, ArmorPiece } from '@/types/armor';
 import type { JewelrySet } from '@/types/jewelry';
-import type { Weapon } from '@/types/weapon';
+import type { Weapon, WeaponCalcResult } from '@/types/weapon';
 import type { Clase, Subclase, CharacterProfile } from '@/types/character';
 import type { SimulationResult } from '@/types/simulation';
 import { useT } from '@/i18n/I18nProvider';
@@ -102,6 +105,22 @@ function SimStep({ n, title, hint, optional, action }: {
   );
 }
 
+/** Total con el Escenario contra los mismos golpes sin poderes */
+function ScenarioComparison({ result, base, defensive = false }: { result: SimulationResult; base: SimulationResult; defensive?: boolean }) {
+  const t = useT();
+  const pct = base.totalDamage > 0 ? Math.round((result.totalDamage / base.totalDamage - 1) * 100) : 0;
+  // En la defensiva, recibir más daño es malo
+  const good = defensive ? pct <= 0 : pct >= 0;
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 rounded-lg border border-amber-700/40 bg-amber-500/5 px-4 py-2.5 text-base">
+      <span className="text-zinc-300">{t('Con el Escenario:')} <span className="font-bold text-amber-300">{result.totalDamage}</span> <span className="text-sm text-zinc-400">({t('prom.')} {result.averageDamage})</span></span>
+      <span className="text-zinc-300">{t('Sin poderes:')} <span className="font-semibold text-zinc-100">{base.totalDamage}</span> <span className="text-sm text-zinc-400">({t('prom.')} {base.averageDamage})</span></span>
+      {base.totalDamage > 0 && <span className={`font-semibold ${good ? 'text-emerald-400' : 'text-red-400'}`}>{pct >= 0 ? '+' : ''}{pct}%</span>}
+      <span className="w-full text-sm text-zinc-400">{t('Mismo sorteo de golpes con y sin poderes. Si un poder cambia la chance de crítico, puede cambiar qué golpes salen críticos.')}</span>
+    </div>
+  );
+}
+
 interface BuildSimulacionProps {
   /** Lleva al paso del Build donde se carga lo que falta. */
   onGoTo?: (step: 'armas' | 'armadura') => void;
@@ -112,7 +131,7 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
   const { armorSet: myArmor } = useArmor();
   // Personaje (con los atributos de la armadura), joyería y daño del arma tal como los calcula el Build:
   // con flechas o en duales si corresponde
-  const { character, jewelry, weapon: myWeapon, hasWeapon, mainCalc } = useBuildDamage();
+  const { character, jewelry, weapon: myWeapon, hasWeapon, mainCalc, calcWith } = useBuildDamage();
   const { weapons: allWeapons } = useWeapons();
   const customWeapons = allWeapons.filter((w) => !w.isDefault);
   const defaultWeapons = allWeapons.filter((w) => w.isDefault);
@@ -124,6 +143,22 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
   const [enemyClase, setEnemyClase] = useLocalStorage<Clase>('regnum-sim-enemy-clase', 'Guerrero');
   const [enemySubclase, setEnemySubclase] = useLocalStorage<Subclase>('regnum-sim-enemy-subclase', 'Bárbaro');
   const [offResult, setOffResult] = useLocalStorage<SimulationResult | null>('regnum-sim-off-result', null);
+  // Los mismos golpes sin ningún poder, para comparar (solo si el Escenario tenía algo prendido)
+  const [offBase, setOffBase] = useLocalStorage<SimulationResult | null>('regnum-sim-off-base', null);
+  // Estadísticas del arma con las que se simuló (si después cambia el Escenario, el resultado no se mezcla)
+  const [offStats, setOffStats] = useLocalStorage<WeaponCalcResult | null>('regnum-sim-off-stats', null);
+
+  // --- Escenario: poderes tuyos, de aliados y del enemigo ---
+  const weaponTypes = useMemo(
+    () => (mainCalc ? Object.keys(mainCalc.desglose) : Object.keys(myWeapon.tiposDano)) as DamageTypeName[],
+    [mainCalc, myWeapon.tiposDano],
+  );
+  const scenario = useScenario({ side: 'ofensiva', mySub: character.subclase, enemySub: enemySubclase, attackerWeaponTypes: weaponTypes });
+  const scenarioActive = hasMods(scenario.mods);
+  const powerCalc = useMemo(
+    () => (scenarioActive ? calcWith(scenario.mods.attacker) : mainCalc),
+    [scenarioActive, calcWith, scenario.mods.attacker, mainCalc],
+  );
 
   const handleChangeEnemyClase = useCallback((clase: Clase) => {
     setEnemyClase(clase);
@@ -157,8 +192,15 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
   const [defEnemySubclase, setDefEnemySubclase] = useLocalStorage<Subclase>('regnum-sim-def-subclase', 'Bárbaro');
   const [defEnemyMainStat, setDefEnemyMainStat] = useLocalStorage<number>('regnum-sim-def-mainstat', 100);
   const [defResult, setDefResult] = useLocalStorage<SimulationResult | null>('regnum-sim-def-result', null);
+  const [defBase, setDefBase] = useLocalStorage<SimulationResult | null>('regnum-sim-def-base', null);
+  const [defStats, setDefStats] = useLocalStorage<WeaponCalcResult | null>('regnum-sim-def-stats', null);
 
   const enemyWeapon = allWeapons.find((w) => w.id === enemyWeaponId) || null;
+
+  // Escenario de la defensiva: tu defensa y lo que le bajás al atacante, y sus poderes
+  const enemyWeaponTypes = useMemo(() => Object.keys(enemyWeapon?.tiposDano ?? {}) as DamageTypeName[], [enemyWeapon]);
+  const scenarioDef = useScenario({ side: 'defensiva', mySub: character.subclase, enemySub: defEnemySubclase, attackerWeaponTypes: enemyWeaponTypes });
+  const scenarioDefActive = hasMods(scenarioDef.mods);
 
   const handleChangeDefEnemyClase = useCallback((clase: Clase) => {
     setDefEnemyClase(clase);
@@ -169,6 +211,8 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
   const clearEnemyArmor = () => {
     setEnemyArmor(EMPTY_ARMOR);
     setOffResult(null);
+    setOffBase(null);
+    setOffStats(null);
   };
   const clearEnemyJewelry = () => setEnemyJewelry(EMPTY_JEWELRY);
   const clearEnemyAttacker = () => {
@@ -177,6 +221,8 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
     setDefEnemySubclase('Bárbaro');
     setDefEnemyMainStat(100);
     setDefResult(null);
+    setDefBase(null);
+    setDefStats(null);
   };
 
   // Build enemy character profile for defensive simulation
@@ -195,15 +241,24 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
   // --- Simulate offensive ---
   const handleSimOffensive = () => {
     if (!hasWeapon) return;
-    const sim = simulateHits(myWeapon, character, jewelry, enemyArmor, 10, enemySubclase, enemyJewelry, mainCalc);
-    setOffResult(sim);
+    // Misma semilla con y sin poderes: los mismos golpes y críticos, así se ve solo lo que cambian los poderes
+    const seed = Math.floor(Math.random() * 2 ** 31);
+    const armor = scenarioActive ? applyDefenderMods(enemyArmor, scenario.mods.defender) : enemyArmor;
+    setOffResult(simulateHits(myWeapon, character, jewelry, armor, 10, enemySubclase, enemyJewelry, powerCalc, seededRng(seed)));
+    setOffStats(powerCalc);
+    setOffBase(scenarioActive ? simulateHits(myWeapon, character, jewelry, enemyArmor, 10, enemySubclase, enemyJewelry, mainCalc, seededRng(seed)) : null);
   };
 
   // --- Simulate defensive ---
   const handleSimDefensive = () => {
     if (!enemyWeapon) return;
-    const sim = simulateHits(enemyWeapon, enemyAttackerProfile, enemyJewelry, myArmor, 10, character.subclase, jewelry);
-    setDefResult(sim);
+    // Misma semilla con y sin poderes, como en la ofensiva
+    const seed = Math.floor(Math.random() * 2 ** 31);
+    const armor = scenarioDefActive ? applyDefenderMods(myArmor, scenarioDef.mods.defender) : myArmor;
+    const attackerCalc = enemyPowerCalc ?? enemyWeaponCalc;
+    setDefResult(simulateHits(enemyWeapon, enemyAttackerProfile, enemyJewelry, armor, 10, character.subclase, jewelry, attackerCalc, seededRng(seed)));
+    setDefBase(scenarioDefActive ? simulateHits(enemyWeapon, enemyAttackerProfile, enemyJewelry, myArmor, 10, character.subclase, jewelry, enemyWeaponCalc, seededRng(seed)) : null);
+    setDefStats(attackerCalc);
   };
 
   // --- Weapon calc for summary ---
@@ -218,7 +273,17 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
   }).length;
 
   const activeMode = SIM_TABS.find((dt) => dt.id === simTab) ?? SIM_TABS[0];
-  const enemyWeaponCalc = enemyWeapon ? calcWeaponDamage(enemyWeapon, enemyAttackerProfile, enemyJewelry) : null;
+  const enemyWeaponCalc = useMemo(
+    () => (enemyWeapon ? calcWeaponDamage(enemyWeapon, enemyAttackerProfile, enemyJewelry) : null),
+    // enemyAttackerProfile se arma de estos valores en cada render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [enemyWeapon, defEnemyClase, defEnemySubclase, defEnemyMainStat, enemyJewelry],
+  );
+  const enemyPowerCalc = useMemo(
+    () => (enemyWeapon && scenarioDefActive ? calcWeaponDamage(enemyWeapon, enemyAttackerProfile, enemyJewelry, null, scenarioDef.mods.attacker) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [enemyWeapon, scenarioDefActive, defEnemyClase, defEnemySubclase, defEnemyMainStat, enemyJewelry, scenarioDef.mods.attacker],
+  );
   const changeLink = (label: string, step: 'armas' | 'armadura') => onGoTo && (
     <button
       onClick={() => onGoTo(step)}
@@ -329,6 +394,15 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
                     </div>
                   </div>
                 )}
+                {myWeaponCalc && scenarioActive && powerCalc && (
+                  <p className="mt-3 border-t border-zinc-800 pt-3 text-base text-zinc-300">
+                    {t('Con los poderes del Escenario:')}{' '}
+                    <span className="font-semibold text-amber-300">{powerCalc.danoMin}-{powerCalc.danoMax}</span>
+                    {' · '}{t('DPS')} <span className="font-semibold text-amber-300">{powerCalc.dpsEfectivo}</span>
+                    {' · '}{t('Crit')} {powerCalc.critTotalPct}%
+                    {' · '}{t('Vel')} {powerCalc.velEfectiva}s
+                  </p>
+                )}
               </Card>
 
               <SimStep
@@ -366,6 +440,16 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
                 />
               </Collapsible>
 
+              <SimStep
+                n={4}
+                title={t("Escenario")}
+                optional
+                hint={t("Poderes tuyos, de aliados y del enemigo. Prendé y apagá para ver qué cambia.")}
+              />
+              <Collapsible title={t('Escenario ({n} poderes prendidos)', { n: scenario.onCount })} defaultOpen={false}>
+                <SimEscenario scenario={scenario} enemySub={enemySubclase} />
+              </Collapsible>
+
               <div className="pt-2 flex flex-wrap items-center gap-3">
                 <Button size="lg" onClick={handleSimOffensive}>{t("⚔️ Simular 10 golpes tuyos")}</Button>
                 <span className="text-sm text-zinc-400">{t("Cada vez que simulás, los golpes y los críticos salen al azar.")}</span>
@@ -376,7 +460,8 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
                   <h3 className="text-base font-semibold text-amber-300">
                     {t('Resultado: daño que le hacés a un {subclase} con tu {arma}', { subclase: t(enemySubclase), arma: myWeapon.nombre || t('arma') })}
                   </h3>
-                  <SimResultados result={offResult} weaponStats={myWeaponCalc} />
+                  {offBase && <ScenarioComparison result={offResult} base={offBase} />}
+                  <SimResultados result={offResult} weaponStats={offStats ?? myWeaponCalc} />
                 </div>
               )}
             </>
@@ -508,6 +593,15 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
                       </div>
                     </div>
                   )}
+                  {enemyPowerCalc && (
+                    <p className="mt-3 border-t border-zinc-800 pt-3 text-base text-zinc-300">
+                      {t('Con los poderes del Escenario:')}{' '}
+                      <span className="font-semibold text-red-300">{enemyPowerCalc.danoMin}-{enemyPowerCalc.danoMax}</span>
+                      {' · '}{t('DPS')} <span className="font-semibold text-red-300">{enemyPowerCalc.dpsEfectivo}</span>
+                      {' · '}{t('Crit')} {enemyPowerCalc.critTotalPct}%
+                      {' · '}{t('Vel')} {enemyPowerCalc.velEfectiva}s
+                    </p>
+                  )}
                 </div>
               </Card>
 
@@ -523,6 +617,16 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
                   jewelry={enemyJewelry}
                   onUpdate={setEnemyJewelry}
                 />
+              </Collapsible>
+
+              <SimStep
+                n={5}
+                title={t("Escenario")}
+                optional
+                hint={t("Tu defensa, buffs de aliados, debuffs al atacante y sus poderes. Prendé y apagá para ver qué cambia.")}
+              />
+              <Collapsible title={t('Escenario ({n} poderes prendidos)', { n: scenarioDef.onCount })} defaultOpen={false}>
+                <SimEscenario scenario={scenarioDef} enemySub={defEnemySubclase} />
               </Collapsible>
 
               <div className="pt-2 flex flex-wrap items-center gap-3">
@@ -541,7 +645,8 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
                   <h3 className="text-base font-semibold text-red-200">
                     {enemyWeapon ? t('Resultado: daño que recibís de un {subclase} con {arma}', { subclase: t(defEnemySubclase), arma: enemyWeapon.nombre }) : t('Resultado: daño que recibís de un {subclase}', { subclase: t(defEnemySubclase) })}
                   </h3>
-                  <SimResultados result={defResult} weaponStats={enemyWeaponCalc} />
+                  {defBase && <ScenarioComparison result={defResult} base={defBase} defensive />}
+                  <SimResultados result={defResult} weaponStats={defStats ?? enemyWeaponCalc} />
                 </div>
               )}
             </>

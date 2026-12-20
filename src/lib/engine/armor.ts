@@ -82,9 +82,10 @@ export function calcPieceProtection(
       protection += protection * typePctBonus / 100;
     }
 
-    // Step 1d: Overall armor % bonus (global, from buffs/skills)
-    if (bonusArmaduraPct > 0) {
-      protection += protection * bonusArmaduraPct / 100;
+    // Step 1d: Overall armor % bonus (global, from buffs/skills). Los debuffs de protección la bajan,
+    // sin pasar de 0.
+    if (bonusArmaduraPct !== 0) {
+      protection *= Math.max(0, 1 + bonusArmaduraPct / 100);
     }
 
     // Step 1e: Multiply by armor class
