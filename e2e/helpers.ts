@@ -13,6 +13,11 @@ export function selectByPlaceholder(scope: Page | Locator, placeholder: string):
   return scope.locator('select').filter({ has: scope.locator('option', { hasText: placeholder }) });
 }
 
+/** Un IconSelect (combobox propio) reconocido por el texto que muestra mientras no se eligió nada. */
+export function comboboxByPlaceholder(scope: Page | Locator, placeholder: string): Locator {
+  return scope.getByRole('combobox').filter({ hasText: placeholder });
+}
+
 /** Avanza al paso siguiente con el botón "Continuar con …" del pie. */
 export async function continueTo(page: Page, step: string) {
   await page.getByRole('button', { name: `Continuar con ${step}` }).click();

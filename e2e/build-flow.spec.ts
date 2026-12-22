@@ -1,11 +1,11 @@
 import { test, expect, type Page } from '@playwright/test';
-import { STEPS, selectByPlaceholder, continueTo, sidePanel, addJewelryBonus } from './helpers';
+import { STEPS, selectByPlaceholder, comboboxByPlaceholder, chooseInCombobox, continueTo, sidePanel, addJewelryBonus } from './helpers';
 
 // Flujo principal del Build: Personaje → Arma y Joyería → Armadura → Simulación.
 // Cada test arranca con el navegador limpio (sin localStorage), así que parte del personaje por defecto.
 // Los números esperados salen del motor con ese personaje: si cambian las fórmulas, hay que actualizarlos.
 
-const WEAPON = '[G] Martillo ancestral de Magnanita (Nv 55)';
+const WEAPON = 'Martillo ancestral de Magnanita (Nv 55)';
 const ARMOR_SET = 'Set de Magnanitas de Caballero';
 
 async function chooseCaballero(page: Page) {
@@ -15,12 +15,13 @@ async function chooseCaballero(page: Page) {
 }
 
 async function loadWeapon(page: Page) {
-  await selectByPlaceholder(page, 'Elegir arma para cargar...').selectOption({ label: WEAPON });
+  // Los precargadores del Build son IconSelect (con ícono), no <select> nativos
+  await chooseInCombobox(comboboxByPlaceholder(page, 'Elegir arma para cargar...'), WEAPON);
   await expect(page.getByText('✓ cargada')).toBeVisible();
 }
 
 async function loadArmor(page: Page) {
-  await selectByPlaceholder(page, 'Elegir set para cargar...').selectOption({ label: ARMOR_SET });
+  await chooseInCombobox(comboboxByPlaceholder(page, 'Elegir set para cargar...'), ARMOR_SET);
 }
 
 test.describe('Build', () => {
@@ -90,7 +91,7 @@ test.describe('Build', () => {
     await page.getByRole('button', { name: STEPS.simulacion }).first().click();
     await expect(page.getByText('Para simular tu daño necesitás cargar un arma.')).toBeVisible();
     await page.getByRole('button', { name: 'Cargar arma →' }).click();
-    await expect(selectByPlaceholder(page, 'Elegir arma para cargar...')).toBeVisible();
+    await expect(comboboxByPlaceholder(page, 'Elegir arma para cargar...')).toBeVisible();
   });
 
   test('sin armadura, la simulación defensiva avisa y lleva al paso de armadura', async ({ page }) => {
@@ -99,7 +100,7 @@ test.describe('Build', () => {
     await page.getByRole('button', { name: /¿Cuánto daño te hacen\?/ }).click();
     await expect(page.getByText('Para probar un arma enemiga contra vos necesitás cargar tu armadura.')).toBeVisible();
     await page.getByRole('button', { name: 'Cargar armadura →' }).click();
-    await expect(selectByPlaceholder(page, 'Elegir set para cargar...')).toBeVisible();
+    await expect(comboboxByPlaceholder(page, 'Elegir set para cargar...')).toBeVisible();
   });
 
   test('Bárbaro en modo Duales edita dos armas', async ({ page }) => {
@@ -110,6 +111,6 @@ test.describe('Build', () => {
     await page.getByRole('button', { name: 'Duales', exact: true }).click();
     await expect(page.getByRole('button', { name: /Arma Principal/ })).toBeVisible();
     await expect(page.getByRole('button', { name: /Arma Secundaria/ })).toBeVisible();
-    await expect(selectByPlaceholder(page, 'Elegir arma para cargar...')).toHaveCount(2);
+    await expect(comboboxByPlaceholder(page, 'Elegir arma para cargar...')).toHaveCount(2);
   });
 });
