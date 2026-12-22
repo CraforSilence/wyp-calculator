@@ -11,7 +11,7 @@ import { armorSetIcon } from '@/lib/armorIcons';
 
 /** Los mismos sets que ArmorSetTable, en tarjetas como las de Armas. */
 export function ArmorSetCards({
-  sets, armorClass, subclase, onEdit, onDelete, onDuplicate, onShare,
+  sets, armorClass, subclase, onView, onEdit, onDelete, onDuplicate, onShare,
   onReset, isModified, selectedIds, onToggleSelect,
 }: ArmorSetTableProps) {
   const t = useT();
@@ -60,6 +60,9 @@ export function ArmorSetCards({
                 </div>
               </div>
               <div className="flex gap-1 shrink-0 items-center">
+                {onView && (
+                  <Button size="sm" variant="ghost" onClick={() => onView(set)} title={t("Ver detalle")}>{t("Ver")}</Button>
+                )}
                 {onShare && (
                   <Button size="sm" variant="ghost" onClick={() => onShare(set)} title={t("Compartir")}>
                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

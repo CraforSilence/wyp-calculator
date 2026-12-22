@@ -1567,4 +1567,13 @@ export const EN: Record<string, string> = {
   'Mordida perforadora de Thorkul': "Thorkul's Piercing Bite",
   'Garra mortal de Evendim': "Evendim's Deadly Claw",
   'Datos sacados de capturas del juego (diciembre de 2026).': 'Data taken from in-game screenshots (December 2026).',
+  // Armaduras: ficha de detalle del set
+  'Ver': 'View',
+  'Ver detalle': 'View details',
+  'Detalle del set': 'Set details',
+  'Protección del set': 'Set protection',
+  'Con el set completo:': 'With the full set:',
+  'Total de bonus': 'Total bonuses',
+  'Total de bonus ({sub})': 'Total bonuses ({sub})',
+  'Piezas': 'Pieces',
 };

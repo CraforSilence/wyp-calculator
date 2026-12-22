@@ -6,6 +6,7 @@ import { useShowMore } from '@/hooks/useShowMore';
 import { useCharacter } from '@/hooks/useCharacter';
 import { ArmorSetTable } from '@/components/armor/ArmorSetTable';
 import { ArmorSetCards } from '@/components/armor/ArmorSetCards';
+import { ArmorSetDetail } from '@/components/armor/ArmorSetDetail';
 import { ArmorComparison } from '@/components/armor/ArmorComparison';
 import { ArmorSetForm } from '@/components/armor/ArmorSetForm';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -15,6 +16,7 @@ import { useToast } from '@/components/ui/Toast';
 import { CATALOG_ARMOR_SETS } from '@/data/catalog-armor';
 import { ARMOR_CLASSES } from '@/lib/engine/constants';
 import { ImportModal } from '@/components/ui/ImportModal';
+import { Modal } from '@/components/ui/Modal';
 import { useShare } from '@/components/ui/ShareProvider';
 import { useShareImport } from '@/hooks/useShareImport';
 import type { ShareResult } from '@/lib/share';
@@ -40,6 +42,7 @@ export default function ArmaduraPage() {
   const [showForm, setShowForm] = useState(false);
   const { formRef, toForm, back } = useFormScroll();
   const [editingSet, setEditingSet] = useState<CatalogArmorSet | null>(null);
+  const [viewingSet, setViewingSet] = useState<CatalogArmorSet | null>(null);
   const [claseFilter, setClaseFilter] = useState<'Todas' | 'Guerrero' | 'Arquero' | 'Mago'>('Todas');
   const [subclaseFilter, setSubclaseFilter] = useState<string>('Todas');
 
@@ -300,6 +303,7 @@ export default function ArmaduraPage() {
                 sets={customSets}
                 armorClass={armorClass}
                 subclase={character.subclase}
+                onView={setViewingSet}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
                 onDuplicate={handleDuplicate}
@@ -331,6 +335,7 @@ export default function ArmaduraPage() {
                 sets={baseSets}
                 armorClass={armorClass}
                 subclase={character.subclase}
+                onView={setViewingSet}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
                 onDuplicate={handleDuplicate}
@@ -359,6 +364,18 @@ export default function ArmaduraPage() {
           </div>
         )}
       </div>
+
+      <Modal open={!!viewingSet} onClose={() => setViewingSet(null)} title={t('Detalle del set')}>
+        {viewingSet && (
+          <ArmorSetDetail
+            set={viewingSet}
+            armorClass={armorClass}
+            subclase={character.subclase}
+            onEdit={(s) => { setViewingSet(null); handleEdit(s); }}
+            onDuplicate={(s) => { setViewingSet(null); handleDuplicate(s); }}
+          />
+        )}
+      </Modal>
 
       <ImportModal
         open={showImport}
