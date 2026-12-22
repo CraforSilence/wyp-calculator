@@ -41,6 +41,8 @@ interface ArmorSetFormProps {
   onSave: (set: Omit<CatalogArmorSet, 'id' | 'createdAt'>) => void;
   editingSet?: CatalogArmorSet | null;
   onCancel?: () => void;
+  /** Dentro de un modal las piezas van de a dos: el ancho de 3 columnas depende de la pantalla, no del modal */
+  inModal?: boolean;
 }
 
 function makeEmptyPiece(slot: ArmorSlot): ArmorPiece {
@@ -58,7 +60,7 @@ function initPieces(clase: Clase, existing?: Partial<Record<ArmorSlot, ArmorPiec
   return result as Record<ArmorSlot, ArmorPiece>;
 }
 
-export function ArmorSetForm({ onSave, editingSet, onCancel }: ArmorSetFormProps) {
+export function ArmorSetForm({ onSave, editingSet, onCancel, inModal }: ArmorSetFormProps) {
   const t = useT();
   const [nombre, setNombre] = useState(editingSet?.nombre || '');
   const [clase, setClase] = useState<Clase>(editingSet?.clase || 'Guerrero');
@@ -194,7 +196,7 @@ export function ArmorSetForm({ onSave, editingSet, onCancel }: ArmorSetFormProps
         {/* Armor pieces */}
         <div>
           <span className="text-sm font-medium text-zinc-300 mb-2 block">{t("Piezas de Armadura")}</span>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className={`grid gap-3 sm:grid-cols-2 ${inModal ? '' : 'lg:grid-cols-3'}`}>
             {slots.map((slot) => {
               const piece = pieces[slot] || makeEmptyPiece(slot);
               const slotLabel = ARMOR_SLOT_LABEL_OVERRIDES[clase]?.[slot] ?? ARMOR_SLOT_LABELS[slot];

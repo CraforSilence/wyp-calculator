@@ -7,11 +7,11 @@ interface ModalProps {
   onClose: () => void;
   title: string;
   children: React.ReactNode;
-  /** Ancho maximo: 'md' para fichas angostas, 'lg' (por defecto) para formularios */
-  size?: 'md' | 'lg';
+  /** Ancho maximo: 'md' para fichas angostas, 'lg' (por defecto) para formularios, 'xl' para formularios anchos */
+  size?: 'md' | 'lg' | 'xl';
 }
 
-const SIZE_CLASSES = { md: 'max-w-md', lg: 'max-w-2xl' } as const;
+const SIZE_CLASSES = { md: 'max-w-md', lg: 'max-w-2xl', xl: 'max-w-5xl' } as const;
 
 export function Modal({ open, onClose, title, children, size = 'lg' }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);

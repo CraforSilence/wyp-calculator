@@ -1,5 +1,6 @@
 'use client';
 
+import { CompareCardFooter } from './CompareItemModals';
 import { Badge, rarezaToBadgeVariant } from '@/components/ui/Badge';
 import { WeaponAbility } from '@/components/weapons/WeaponAbility';
 import { DAMAGE_TYPE_LABELS, MUESCA_TYPE_LABELS, PHYSICAL_DAMAGE_TYPES } from '@/lib/engine/constants';
@@ -30,6 +31,9 @@ interface CompareCardProps {
   /** Diferencia de DPS contra la mejor, en %; 0 para la mejor */
   dpsDiffPct?: number;
   onRemove: () => void;
+  /** Abren la ficha o el formulario en un modal, sin salir de Comparar */
+  onView?: () => void;
+  onEdit?: () => void;
 }
 
 function Row({ label, children, highlight }: { label: React.ReactNode; children: React.ReactNode; highlight?: boolean }) {
@@ -54,7 +58,7 @@ const fmtPct = (n: number) => `${n > 0 ? '+' : ''}${n}%`;
 
 const RANK_STYLES = ['bg-amber-500 text-zinc-950', 'bg-zinc-300 text-zinc-900', 'bg-orange-800 text-orange-100'];
 
-export function CompareCard({ weapon, result, best, rank, dpsDiffPct = 0, onRemove }: CompareCardProps) {
+export function CompareCard({ weapon, result, best, rank, dpsDiffPct = 0, onRemove, onView, onEdit }: CompareCardProps) {
   const t = useT();
   const { arma, muescas } = result.attackSpeedSources;
   // Las muescas de velocidad ya se muestran en la seccion Velocidad
@@ -179,6 +183,7 @@ export function CompareCard({ weapon, result, best, rank, dpsDiffPct = 0, onRemo
           <WeaponAbility result={result} fallback={<span className="text-zinc-500 text-sm">{t("Sin habilidad propia")}</span>} />
         </div>
       </Section>
+      {onView && onEdit && <div className="mt-auto"><CompareCardFooter onView={onView} onEdit={onEdit} /></div>}
     </div>
   );
 }

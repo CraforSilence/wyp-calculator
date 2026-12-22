@@ -1,5 +1,6 @@
 'use client';
 
+import { CompareCardFooter } from './CompareItemModals';
 import { ARMOR_BONUS_LABELS } from '@/lib/engine/constants';
 import { BonusIcon } from '@/components/icons/StatIcons';
 import { ArmorSetIcon } from '@/components/icons/ArmorSetIcon';
@@ -33,6 +34,9 @@ interface ArmorCompareCardProps {
   best: ArmorBestFlags;
   rank?: number;
   onRemove: () => void;
+  /** Abren la ficha o el formulario en un modal, sin salir de Comparar */
+  onView?: () => void;
+  onEdit?: () => void;
 }
 
 /** Defensivos primero: son los que cambian el daño recibido. */
@@ -40,14 +44,14 @@ const DEFENSIVE = new Set(['armaduraPct', 'bloqueo', 'resistirFisico', 'resistir
   'resistirElectricidad', 'resistirAplastante', 'resistirCortante', 'resistirPunzante', 'reduccionMelee']);
 
 export function ArmorCompareCard({
-  set, color, defender, armorClass, fisica, magica, total, bonuses, extras = [], received, receivedDiffPct, best, rank, onRemove,
+  set, color, defender, armorClass, fisica, magica, total, bonuses, extras = [], received, receivedDiffPct, best, rank, onRemove, onView, onEdit,
 }: ArmorCompareCardProps) {
   const t = useT();
   const sorted = [...bonuses].sort((a, b) => Number(DEFENSIVE.has(b.type)) - Number(DEFENSIVE.has(a.type)));
   const num = (on: boolean) => (on ? 'text-emerald-400' : 'text-zinc-100');
 
   return (
-    <div className="relative bg-zinc-900 border border-zinc-800 rounded-lg p-4 border-t-4 animate-fade-in-up" style={{ borderTopColor: color }}>
+    <div className="relative flex flex-col bg-zinc-900 border border-zinc-800 rounded-lg p-4 border-t-4 animate-fade-in-up" style={{ borderTopColor: color }}>
       <div className="flex items-start justify-between gap-2">
         <ArmorSetIcon set={set} className="w-10 h-10" />
         <div className="min-w-0 flex-1">
@@ -111,6 +115,7 @@ export function ArmorCompareCard({
         ))}
         {sorted.length === 0 && <span className="text-sm text-zinc-500">{t('Sin bonus')}</span>}
       </div>
+      {onView && onEdit && <div className="mt-auto"><CompareCardFooter onView={onView} onEdit={onEdit} /></div>}
     </div>
   );
 }

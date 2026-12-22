@@ -12,6 +12,7 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { WeaponPicker } from '@/components/comparison/WeaponPicker';
 import { CompareCard, type BestFlags } from '@/components/comparison/CompareCard';
+import { WeaponCompareModal, type CompareModalMode } from '@/components/comparison/CompareItemModals';
 import { WeaponAbility, weaponAbilityKind, weaponAbilityValue } from '@/components/weapons/WeaponAbility';
 import { ImportModal } from '@/components/ui/ImportModal';
 import { useToast } from '@/components/ui/Toast';
@@ -53,7 +54,9 @@ function HowToStep({ n, done, title, text }: { n: number; done: boolean; title: 
 export default function CompararPage() {
   const t = useT();
   const { character } = useCharacter();
-  const { weapons } = useWeapons();
+  const { weapons, updateWeapon } = useWeapons();
+  // Ficha o formulario abierto en un modal, sin salir de Comparar
+  const [modal, setModal] = useState<{ id: string; mode: CompareModalMode } | null>(null);
   const { jewelry } = useJewelry();
   const [storedIds, setSelectedIds] = useLocalStorage<string[]>(SELECTED_KEY, []);
   // Por defecto arma contra arma, sin joyeria (igual que en /armas)
@@ -270,6 +273,8 @@ export default function CompararPage() {
               rank={selected.length >= 2 ? rankOf(weapon.id) : undefined}
               dpsDiffPct={dpsDiff(result.dpsEfectivo)}
               onRemove={() => toggleWeapon(weapon.id)}
+              onView={() => setModal({ id: weapon.id, mode: 'view' })}
+              onEdit={() => setModal({ id: weapon.id, mode: 'edit' })}
             />
           ))}
           {selected.length === 0 && allResults.length >= 2 && (() => {
@@ -405,6 +410,22 @@ export default function CompararPage() {
       {selected.length === 1 && (
         <div className="text-center py-6 text-zinc-400 text-base">{t("Agregá al menos una arma más para ver el veredicto y el cuadro comparativo.")}</div>
       )}
+
+      {modal && (() => {
+        const item = allResults.find((r) => r.weapon.id === modal.id);
+        if (!item) return null;
+        return (
+          <WeaponCompareModal
+            key={`${modal.id}-${modal.mode}`}
+            weapon={item.weapon}
+            result={item.result}
+            subclase={character.subclase}
+            mode={modal.mode}
+            onSave={(data) => { updateWeapon(item.weapon.id, data); toast(t("Arma actualizada"), 'success'); setModal(null); }}
+            onClose={() => setModal(null)}
+          />
+        );
+      })()}
     </div>
   );
 }

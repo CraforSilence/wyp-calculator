@@ -23,7 +23,8 @@ export function ArmorSetDetail({ set, armorClass, subclase, onEdit, onDuplicate 
   /** Subclase del personaje: elige los bonus por subclase del total cuando el set no tiene subclase propia */
   subclase?: string;
   onEdit: (set: CatalogArmorSet) => void;
-  onDuplicate: (set: CatalogArmorSet) => void;
+  /** Sin esto no se muestra el botón (ej. en Comparar) */
+  onDuplicate?: (set: CatalogArmorSet) => void;
 }) {
   const t = useT();
   const clase = set.clase as Clase;
@@ -125,7 +126,7 @@ export function ArmorSetDetail({ set, armorClass, subclase, onEdit, onDuplicate 
       </section>
 
       <div className="flex justify-end gap-2 border-t border-zinc-800 pt-3">
-        <Button size="sm" variant="ghost" onClick={() => onDuplicate(set)}>{t('Duplicar')}</Button>
+        {onDuplicate && <Button size="sm" variant="ghost" onClick={() => onDuplicate(set)}>{t('Duplicar')}</Button>}
         <Button size="sm" onClick={() => onEdit(set)}>{t('Editar')}</Button>
       </div>
     </div>

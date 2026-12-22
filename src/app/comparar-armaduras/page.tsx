@@ -16,6 +16,8 @@ import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
 import { ArmorPicker } from '@/components/comparison/ArmorPicker';
 import { ArmorCompareCard, type ArmorBestFlags } from '@/components/comparison/ArmorCompareCard';
+import { ArmorCompareModal, type CompareModalMode } from '@/components/comparison/CompareItemModals';
+import { useToast } from '@/components/ui/Toast';
 import { ArmorHitsChart } from '@/components/comparison/ArmorHitsChart';
 import { ArmorComparison } from '@/components/armor/ArmorComparison';
 import { ExtraPieceEditor, EXTRA_SLOTS, DEFAULT_COMPARE_SHIELD, DEFAULT_COMPARE_BRACER, type ExtraSlot } from '@/components/comparison/ExtraPieceEditor';
@@ -86,7 +88,10 @@ const sumOf = (perType: Record<string, number>, types: string[]) => types.reduce
 
 export default function CompararArmadurasPage() {
   const t = useT();
-  const { sets: catalog } = useArmorSets();
+  const { sets: catalog, updateSet } = useArmorSets();
+  const { toast } = useToast();
+  // Ficha o formulario abierto en un modal, sin salir de Comparar
+  const [modal, setModal] = useState<{ id: string; defender: Subclase; armorClass: number; mode: CompareModalMode } | null>(null);
   const [shield, setShield] = useLocalStorage<ArmorPiece>('regnum-compare-armor-shield', DEFAULT_COMPARE_SHIELD);
   const [bracer, setBracer] = useLocalStorage<ArmorPiece>('regnum-compare-armor-bracer', DEFAULT_COMPARE_BRACER);
   const extraState: Record<ExtraSlot, { piece: ArmorPiece; set: (p: ArmorPiece) => void; reset: () => void }> = {
@@ -324,6 +329,8 @@ export default function CompararArmadurasPage() {
               best={flags.get(r.set.id)!}
               rank={rows.length >= 2 ? rankOf(r.set.id) : undefined}
               onRemove={() => toggleSet(r.set.id)}
+              onView={() => setModal({ id: r.set.id.split('|')[0], defender: r.defender, armorClass: r.armorClass, mode: 'view' })}
+              onEdit={() => setModal({ id: r.set.id.split('|')[0], defender: r.defender, armorClass: r.armorClass, mode: 'edit' })}
             />
           ))}
           {emptySlots > 0 && (
@@ -363,6 +370,23 @@ export default function CompararArmadurasPage() {
       {rows.length === 1 && (
         <div className="text-center py-6 text-zinc-400 text-base">{t("Agregá al menos un set más para ver el veredicto y el cuadro comparativo.")}</div>
       )}
+
+      {modal && (() => {
+        // Se edita el set del catálogo (sin la subclase de la variante ni la pieza agregada al comparar)
+        const original = catalog.find((c) => c.id === modal.id);
+        if (!original) return null;
+        return (
+          <ArmorCompareModal
+            key={`${modal.id}-${modal.mode}`}
+            set={original}
+            armorClass={modal.armorClass}
+            subclase={modal.defender}
+            mode={modal.mode}
+            onSave={(data) => { updateSet(original.id, data); toast(t("Set actualizado"), 'success'); setModal(null); }}
+            onClose={() => setModal(null)}
+          />
+        );
+      })()}
     </div>
   );
 }
