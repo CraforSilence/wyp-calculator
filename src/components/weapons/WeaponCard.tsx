@@ -2,7 +2,7 @@
 
 import type { Weapon, WeaponCalcResult } from '@/types/weapon';
 import { Badge, rarezaToBadgeVariant } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { CardActions } from '@/components/ui/CardActions';
 import { DAMAGE_TYPE_LABELS } from '@/lib/engine/constants';
 import type { DamageTypeName } from '@/types/weapon';
 import { useT } from '@/i18n/I18nProvider';
@@ -49,27 +49,17 @@ export function WeaponCard({ weapon, calcResult, onView, onEdit, onDelete, onDup
             </div>
           </div>
         </div>
-        <div className="flex gap-1 shrink-0">
-          {onView && (
-            <Button size="sm" variant="ghost" onClick={onView} title={t("Ver detalle")}>{t("Ver")}</Button>
-          )}
-          {onShare && (
-            <Button size="sm" variant="ghost" onClick={onShare} title={t("Compartir")}>
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-              </svg>
-            </Button>
-          )}
-          {onDuplicate && (
-            <Button size="sm" variant="ghost" onClick={onDuplicate} title={t("Duplicar como temporal")}>{t("Dup")}</Button>
-          )}
-          <Button size="sm" variant="ghost" onClick={onEdit}>{t("Editar")}</Button>
-          {onReset && (
-            <Button size="sm" variant="secondary" onClick={onReset} title={t("Restaurar original")}>{t("Reset")}</Button>
-          )}
-          <Button size="sm" variant="danger-ghost" onClick={onDelete} title={weapon.isDefault ? t("Ocultar") : t("Eliminar")}>
-            {weapon.isDefault ? t('Ocultar') : 'x'}
-          </Button>
+        <div className="ml-auto">
+        <CardActions
+          onView={onView}
+          onShare={onShare}
+          onDuplicate={onDuplicate}
+          duplicateLabel={t("Duplicar como temporal")}
+          onEdit={onEdit}
+          onReset={onReset}
+          onDelete={onDelete}
+          deleteMode={weapon.isDefault ? 'hide' : 'delete'}
+        />
         </div>
       </div>
 

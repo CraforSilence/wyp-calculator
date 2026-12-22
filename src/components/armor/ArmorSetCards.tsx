@@ -1,13 +1,17 @@
 'use client';
 
-import { ARMOR_BONUS_LABELS, DAMAGE_TYPE_LABELS, ALL_DAMAGE_TYPES } from '@/lib/engine/constants';
+import {
+  ARMOR_BONUS_LABELS, DAMAGE_TYPE_LABELS, ALL_DAMAGE_TYPES, ARMOR_SLOTS_POR_CLASE, ARMOR_SLOT_ICONS,
+  ARMOR_SLOT_LABELS, ARMOR_SLOT_LABEL_OVERRIDES,
+} from '@/lib/engine/constants';
+import type { Clase } from '@/types/character';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { CardActions } from '@/components/ui/CardActions';
 import { BonusIcon, DamageIcon } from '@/components/icons/StatIcons';
 import { getTotalBonuses, setProtection, type ArmorSetTableProps } from './ArmorSetTable';
 import { useT } from '@/i18n/I18nProvider';
 import { signedValue } from '@/lib/bonusDisplay';
-import { armorSetIcon } from '@/lib/armorIcons';
+import { armorPieceIcon, armorSetIcon } from '@/lib/armorIcons';
 
 /** Los mismos sets que ArmorSetTable, en tarjetas como las de Armas. */
 export function ArmorSetCards({
@@ -38,46 +42,50 @@ export function ArmorSetCards({
                 : 'border-zinc-800 hover:border-zinc-700'
             }`}
           >
-            <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
-              <div className="flex items-start gap-3 min-w-0">
-                {setIcon ? (
-                  <img src={setIcon} alt="" className="shrink-0 w-11 h-11 rounded-md object-cover" loading="lazy" />
-                ) : (
-                  <span className="inline-flex shrink-0 items-center justify-center w-11 h-11 rounded-md border border-zinc-700 bg-zinc-800 p-1">
-                    <img src={set.clase === 'Mago' ? '/icons/tunica.svg' : '/icons/pechera.svg'} alt="" className="w-full h-full object-contain" />
-                  </span>
-                )}
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-base font-semibold text-zinc-100 truncate" title={set.nombre}>{set.nombre}</h3>
-                    {!set.isDefault && <Badge variant="info">{t("Propio")}</Badge>}
-                    {modified && <Badge variant="damage">{t("Modificado")}</Badge>}
-                  </div>
-                  <div className="text-sm text-zinc-400 mt-0.5">
-                    {t(set.clase)}{set.subclase && <> &middot; {t(set.subclase)}</>} &middot; {t('{n} piezas', { n: pieceCount })}
-                  </div>
-                  {set.notas && <p className="text-sm text-zinc-400 mt-0.5 line-clamp-2">{set.notas}</p>}
+            {/* Encabezado: ícono del set, nombre con la fila de piezas, y la barra de acciones */}
+            <div className="flex flex-wrap items-start gap-3 mb-3">
+              {setIcon ? (
+                <img src={setIcon} alt="" className="shrink-0 w-16 h-16 rounded-lg object-cover" loading="lazy" />
+              ) : (
+                <span className="inline-flex shrink-0 items-center justify-center w-16 h-16 rounded-lg border border-zinc-700 bg-zinc-800 p-2">
+                  <img src={set.clase === 'Mago' ? '/icons/tunica.svg' : '/icons/pechera.svg'} alt="" className="w-full h-full object-contain" />
+                </span>
+              )}
+              <div className="min-w-[12rem] flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="text-base font-semibold text-zinc-100 leading-tight" title={set.nombre}>{set.nombre}</h3>
+                  {!set.isDefault && <Badge variant="info">{t("Propio")}</Badge>}
+                  {modified && <Badge variant="damage">{t("Modificado")}</Badge>}
                 </div>
+                <div className="text-sm text-zinc-400 mt-0.5">
+                  {t(set.clase)}{set.subclase && <> &middot; {t(set.subclase)}</>} &middot; {t('{n} piezas', { n: pieceCount })}
+                </div>
+                {/* Una miniatura por pieza, en el orden de la clase */}
+                <div className="mt-1.5 flex flex-wrap gap-1">
+                  {ARMOR_SLOTS_POR_CLASE[set.clase as Clase].filter((slot) => set.pieces[slot]).map((slot) => {
+                    const label = t(ARMOR_SLOT_LABEL_OVERRIDES[set.clase as Clase]?.[slot] ?? ARMOR_SLOT_LABELS[slot]);
+                    const icon = armorPieceIcon(set.id, slot);
+                    return icon ? (
+                      <img key={slot} src={icon} alt={label} title={label} className="w-7 h-7 rounded object-cover" loading="lazy" />
+                    ) : (
+                      <span key={slot} title={label} className="inline-flex w-7 h-7 items-center justify-center rounded border border-zinc-700 bg-zinc-800 p-1">
+                        <img src={ARMOR_SLOT_ICONS[slot]} alt={label} className="w-full h-full object-contain" />
+                      </span>
+                    );
+                  })}
+                </div>
+                {set.notas && <p className="text-sm text-zinc-400 mt-1 line-clamp-2">{set.notas}</p>}
               </div>
-              <div className="flex gap-1 shrink-0 items-center">
-                {onView && (
-                  <Button size="sm" variant="ghost" onClick={() => onView(set)} title={t("Ver detalle")}>{t("Ver")}</Button>
-                )}
-                {onShare && (
-                  <Button size="sm" variant="ghost" onClick={() => onShare(set)} title={t("Compartir")}>
-                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-                    </svg>
-                  </Button>
-                )}
-                <Button size="sm" variant="ghost" onClick={() => onDuplicate(set)} title={t("Duplicar")}>{t("Dup")}</Button>
-                <Button size="sm" variant="ghost" onClick={() => onEdit(set)}>{t("Editar")}</Button>
-                {onReset && modified && (
-                  <Button size="sm" variant="secondary" onClick={() => onReset(set)} title={t("Restaurar original")}>{t("Reset")}</Button>
-                )}
-                <Button size="sm" variant="danger-ghost" onClick={() => onDelete(set)} title={set.isDefault ? t("Ocultar") : t("Eliminar")}>
-                  {set.isDefault ? t('Ocultar') : 'x'}
-                </Button>
+              <div className="ml-auto">
+                <CardActions
+                  onView={onView && (() => onView(set))}
+                  onShare={onShare && (() => onShare(set))}
+                  onDuplicate={() => onDuplicate(set)}
+                  onEdit={() => onEdit(set)}
+                  onReset={onReset && modified ? () => onReset(set) : undefined}
+                  onDelete={() => onDelete(set)}
+                  deleteMode={set.isDefault ? 'hide' : 'delete'}
+                />
               </div>
             </div>
 
