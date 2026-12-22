@@ -8,12 +8,13 @@
 import type { ArmorSlot } from '@/types/armor';
 import type { Clase } from '@/types/character';
 import type { DamageTypeName } from '@/types/weapon';
-import { BOSSES, type Boss, type RecipeItem } from './boss-weapons';
+import type { RecipeItem } from './boss-weapons';
+import { SUPERBOSSES, type BossLoot, type SuperbossId } from './superbosses';
 
-export type BossArmorId = 'thorkul' | 'daen' | 'evendim';
+export type BossArmorId = SuperbossId;
 
 /** Rol de cada material en la receta: el botín del jefe (Boss.loot) o un material común. */
-type Role = keyof NonNullable<Boss['loot']> | 'tela' | 'tablon' | 'encantamiento' | 'lingote';
+type Role = keyof BossLoot | 'tela' | 'tablon' | 'encantamiento' | 'lingote';
 
 const COMMON: Partial<Record<Role, string>> = {
   tela: 'Tela fina de algodón',
@@ -67,12 +68,12 @@ export function bossArmorRecipe(clase: Clase, slot: BossArmorSlot): ArmorRecipe 
 
 /** Materiales de una receta con el botín del jefe. */
 export function bossArmorItems(bossId: BossArmorId, recipe: ArmorRecipe): RecipeItem[] {
-  const loot = BOSSES.find((b) => b.id === bossId)!.loot!;
+  const { loot } = SUPERBOSSES[bossId];
   return recipe.items.map(([role, qty]) => {
     const common = COMMON[role];
     return common
       ? { name: common, qty, loot: false }
-      : { name: loot[role as keyof typeof loot], qty, loot: true };
+      : { name: loot[role as keyof BossLoot], qty, loot: true };
   });
 }
 
@@ -126,7 +127,6 @@ export type BossArrow = {
 
 export type BossArmorBoss = {
   id: BossArmorId;
-  name: string;
   /** Diferencias con BOSS_ARMOR_PIECES en este jefe */
   overrides?: Partial<Record<Clase, Partial<Record<ArmorSlot, Partial<Pick<BossArmorPiece, 'weight' | 'itemLevel'>>>>>>;
   /** Flecha que se craftea con el mismo botín (Daen-Rha no tiene captura) */
@@ -141,16 +141,16 @@ const arrow = (name: string, icon: string, quality: string, magic: DamageTypeNam
 });
 
 export const BOSS_ARMOR: BossArmorBoss[] = [
-  { id: 'thorkul', name: 'Thorkul', render: '/crafteo/armaduras/set-thorkul.webp?v=1', arrow: arrow('Mordida perforadora de Thorkul', 'mordida-perforadora-thorkul', 'Gran', 'hielo') },
+  { id: 'thorkul', render: '/crafteo/armaduras/set-thorkul.webp?v=1', arrow: arrow('Mordida perforadora de Thorkul', 'mordida-perforadora-thorkul', 'Gran', 'hielo') },
   {
-    id: 'daen', name: 'Daen-Rha', render: '/crafteo/armaduras/set-daen.webp?v=1',
+    id: 'daen', render: '/crafteo/armaduras/set-daen.webp?v=1',
     overrides: {
       Arquero: { pechera: { weight: 17000 }, casco: { weight: 4000 } },
       Mago: { casco: { itemLevel: 64 } },
     },
   },
   {
-    id: 'evendim', name: 'Evendim', render: '/crafteo/armaduras/set-evendim.webp?v=1',
+    id: 'evendim', render: '/crafteo/armaduras/set-evendim.webp?v=1',
     overrides: { Arquero: { perneras: { weight: 12000 }, casco: { weight: 4000 } } },
     arrow: arrow('Garra mortal de Evendim', 'garra-mortal-evendim', 'Maestre', 'electrico'),
   },

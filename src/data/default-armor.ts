@@ -1,4 +1,5 @@
 import type { ArmorBonus, ArmorPiece, ArmorSlot, DefaultArmorSet } from '@/types/armor';
+import { SUPERBOSSES, type SuperbossId } from './superbosses';
 
 const MAGNANTIAS_CABALLERO_PF = {
   cortante: 'Mala' as const,
@@ -62,18 +63,16 @@ const MAGNANTIAS_CONJURADOR_PF = {
 // - Mago: Tela fina 240 (+7): inteligencia, velocidad de invocación y daño melee recibido (-4% la túnica, -2% el resto).
 // - Escudo (Caballero): 240 (+9), Bloqueo +15.
 // El atributo de subclase y el bonus de conjunto van por subclase, por eso hay un set por subclase.
-type BossSetId = 'thorkul' | 'daen' | 'evendim';
+type BossSetId = SuperbossId;
 type AtributoSubclase = 'fuerza' | 'constitucion' | 'destreza' | 'inteligencia';
 type ProtectionFactors = ArmorPiece['protectionFactors'];
 
-const BOSS_SETS: Record<BossSetId, { nombre: string; pf: ProtectionFactors; resist: ArmorBonus; pbaMago?: Partial<Record<ArmorSlot, number>> }> = {
+const BOSS_SETS: Record<BossSetId, { pf: ProtectionFactors; resist: ArmorBonus; pbaMago?: Partial<Record<ArmorSlot, number>> }> = {
   thorkul: {
-    nombre: 'Thorkul',
     pf: { cortante: 'Normal', punzante: 'Normal', aplastante: 'Buena', fuego: 'Muy Mala', hielo: 'Excelente', electrico: 'Mala' },
     resist: { type: 'resistirHielo', value: -5 },
   },
   daen: {
-    nombre: 'Daen-Rha',
     pf: { cortante: 'Buena', punzante: 'Normal', aplastante: 'Normal', fuego: 'Excelente', hielo: 'Muy Mala', electrico: 'Mala' },
     // A confirmar: se supone el mismo -5% de Thorkul pero en el elemento del jefe
     resist: { type: 'resistirFuego', value: -5 },
@@ -81,7 +80,6 @@ const BOSS_SETS: Record<BossSetId, { nombre: string; pf: ProtectionFactors; resi
     pbaMago: { casco: 235 },
   },
   evendim: {
-    nombre: 'Evendim',
     pf: { cortante: 'Normal', punzante: 'Buena', aplastante: 'Normal', fuego: 'Muy Mala', hielo: 'Mala', electrico: 'Excelente' },
     // A confirmar: ídem Daen-Rha
     resist: { type: 'resistirElectricidad', value: -5 },
@@ -114,7 +112,8 @@ function bossMago(boss: BossSetId): Partial<Record<ArmorSlot, ArmorPiece>> {
  * Tirador Vel. ataque +7%.
  */
 function bossSets(boss: BossSetId): DefaultArmorSet[] {
-  const { nombre, resist } = BOSS_SETS[boss];
+  const { resist } = BOSS_SETS[boss];
+  const nombre = SUPERBOSSES[boss].name;
   const base = { familia: boss, rareza: 'Épica' as const };
   return [
     { ...base, id: `${boss}-barbaro`, nombre: `Set ${nombre} de Bárbaro`, clase: 'Guerrero', subclase: 'Bárbaro',

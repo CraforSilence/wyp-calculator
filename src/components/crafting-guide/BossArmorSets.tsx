@@ -9,7 +9,8 @@ import {
   ARMOR_BONUS_LABELS, ARMOR_SLOT_ICONS, DAMAGE_TYPE_LABELS, MAGICAL_DAMAGE_TYPES, PHYSICAL_DAMAGE_TYPES, maxArmorUpgrades,
 } from '@/lib/engine/constants';
 import { DEFAULT_ARMOR_SETS } from '@/data/default-armor';
-import { BOSSES, type RecipeItem } from '@/data/boss-weapons';
+import type { RecipeItem } from '@/data/boss-weapons';
+import { SUPERBOSSES, type SuperbossId } from '@/data/superbosses';
 import {
   BOSS_ARMOR, BOSS_ARMOR_FACTS, bossArmorItems, bossArmorPieces, bossArmorRecipe,
   type BossArmorBoss, type BossArmorPiece, type BossArrow,
@@ -21,7 +22,7 @@ import { LabelWithIcon, DAMAGE_TEXT_COLOR } from '@/components/ui/LabelWithIcon'
 import { signedValue } from '@/lib/bonusDisplay';
 import { armorPieceIcon } from '@/lib/armorIcons';
 import { ItemIcon } from './ItemIcon';
-import { Fact, NEUTRAL_TONE, REALM, type Tone } from './BossWeapons';
+import { Fact, REALM, type Tone } from './BossWeapons';
 
 const num = (n: number) => n.toLocaleString('es-AR');
 const weight = (g: number) => (g >= 1000 ? `${num(g / 1000)} kg` : `${num(g)} g`);
@@ -44,10 +45,8 @@ function armorSet(bossId: string, sub: string) {
   return set;
 }
 
-const toneOf = (bossId: string): Tone => {
-  const realm = BOSSES.find((b) => b.id === bossId)?.realm;
-  return realm ? REALM[realm] : NEUTRAL_TONE;
-};
+const toneOf = (bossId: SuperbossId): Tone => REALM[SUPERBOSSES[bossId].realm];
+const nameOf = (bossId: SuperbossId) => SUPERBOSSES[bossId].name;
 
 /** Bonus de la pieza como en el tooltip del juego. */
 function pieceBonus(b: ArmorBonus): [string, string] {
@@ -97,7 +96,7 @@ export function BossArmorSets({ t }: { t: TFunction }) {
                 }`}
               >
                 <span className={`h-2 w-2 rounded-full ${tn.dot}`} aria-hidden />
-                {b.name}
+                {nameOf(b.id)}
               </button>
             );
           })}
@@ -154,7 +153,7 @@ function SetSummary({ boss, clase, t }: { boss: BossArmorBoss; clase: Clase; t: 
     <Card className={toneOf(boss.id).card}>
       <div className={boss.render ? 'flex gap-3 sm:gap-4' : ''}>
       <div className="min-w-0 flex-1">
-      <h3 className="text-base font-semibold text-purple-200">{t('Set {jefe} de {clase}', { jefe: boss.name, clase: t(clase) })}</h3>
+      <h3 className="text-base font-semibold text-purple-200">{t('Set {jefe} de {clase}', { jefe: nameOf(boss.id), clase: t(clase) })}</h3>
       <div className="mt-3 grid gap-4 sm:grid-cols-2">
         <div>
           {/* Como en los sets de Magnanita: físicos en la primera fila, mágicos en la segunda */}
@@ -203,7 +202,7 @@ function SetSummary({ boss, clase, t }: { boss: BossArmorBoss; clase: Clase; t: 
       </div>
       {boss.render && (
         <div className="flex w-24 shrink-0 items-center justify-center rounded-md border border-zinc-800 bg-gradient-to-b from-zinc-950 to-zinc-900 p-1.5 sm:w-36">
-          <img src={boss.render} alt={t('Apariencia: {arma}', { arma: t('Set {jefe}', { jefe: boss.name }) })} className="max-h-72 w-full object-contain" loading="lazy" />
+          <img src={boss.render} alt={t('Apariencia: {arma}', { arma: t('Set {jefe}', { jefe: nameOf(boss.id) }) })} className="max-h-72 w-full object-contain" loading="lazy" />
         </div>
       )}
       </div>
@@ -236,7 +235,7 @@ function PieceCard({ boss, clase, piece: p, t }: { boss: BossArmorBoss; clase: C
   return (
     <Card className={tn.card}>
       <div className={`-mx-4 -mt-4 mb-3 h-1 rounded-t-[7px] ${tn.bar}`} aria-hidden />
-      <Header icon={armorPieceIcon(set.id, p.slot) ?? ARMOR_SLOT_ICONS[p.slot]} tone={tn} name={t('{pieza} de {jefe}', { pieza: t(p.name), jefe: boss.name })}
+      <Header icon={armorPieceIcon(set.id, p.slot) ?? ARMOR_SLOT_ICONS[p.slot]} tone={tn} name={t('{pieza} de {jefe}', { pieza: t(p.name), jefe: nameOf(boss.id) })}
         meta={`${t(material)} · ${t('Gran')} · ${t('Épica')}`} />
 
       <div className="mt-3 flex items-baseline gap-1.5">

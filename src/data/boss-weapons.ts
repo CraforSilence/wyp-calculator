@@ -3,6 +3,9 @@
 // captura ("Faja ritualística de Da...") se completaron con el nombre del jefe.
 
 import type { DamageTypeName } from '@/types/weapon';
+import { SUPERBOSSES, type BossLoot, type Realm } from './superbosses';
+
+export type { Realm };
 
 // Lo que se ve en el tooltip, en el orden del juego
 export type BossWeapon = {
@@ -36,8 +39,6 @@ export type BossWeapon = {
   craft?: { cost: number; seconds?: number; level?: number; success?: number };
 };
 
-export type Realm = 'rojo' | 'verde' | 'azul';
-
 export type Boss = {
   id: string;
   name: string;
@@ -48,7 +49,7 @@ export type Boss = {
   /** Imagen del modelo del arma (render del juego), para reconocerla por apariencia */
   render?: string;
   /** Materiales propios del jefe, por rol en la receta (solo superjefes) */
-  loot?: { esencia: string; raro: string; x25: string; x60: string; x180: string };
+  loot?: BossLoot;
   weapons: BossWeapon[];
 };
 
@@ -87,16 +88,7 @@ const ICON = '/icons/armas/';
 
 export const BOSSES: Boss[] = [
   {
-    id: 'daen',
-    name: 'Daen Rha',
-    realm: 'rojo',
-    loot: {
-      esencia: 'Esencia hirviente de Daen Rha',
-      raro: 'Runa de invocación de Daen Rha',
-      x25: 'Faja ritualística de Daen Rha',
-      x60: 'Antiguos tejidos de Daen Rha',
-      x180: 'Fragmento de escudo de Daen Rha',
-    },
+    ...SUPERBOSSES.daen,
     weapons: [
       {
         name: 'Bengala fulminante del vengador', category: 'Báculo', icon: '/armas/bengala-fulminante-vengador.webp?v=1', material: 'Acero fino', bcmt: 21,
@@ -126,16 +118,7 @@ export const BOSSES: Boss[] = [
     ],
   },
   {
-    id: 'evendim',
-    name: 'Evendim',
-    realm: 'verde',
-    loot: {
-      esencia: 'Esencia mágica de Evendim',
-      raro: 'Gema antigua de Evendim',
-      x25: 'Hueso espectral de Evendim',
-      x60: 'Harapos inscritos de Evendim',
-      x180: 'Fragmento de armadura de Evendim',
-    },
+    ...SUPERBOSSES.evendim,
     weapons: [
       {
         name: 'Veneno del rey lich', category: 'Báculo', icon: '/armas/veneno-rey-lich.webp?v=1', material: 'Acero fino', bcmt: 21,
@@ -165,16 +148,7 @@ export const BOSSES: Boss[] = [
     ],
   },
   {
-    id: 'thorkul',
-    name: 'Thorkul',
-    realm: 'azul',
-    loot: {
-      esencia: 'Esencia pútrida de Thorkul',
-      raro: 'Músculo de corazón de Thorkul',
-      x25: 'Colmillo afilado de Thorkul',
-      x60: 'Punta de púa de Thorkul',
-      x180: 'Piel gruesa de Thorkul',
-    },
+    ...SUPERBOSSES.thorkul,
     weapons: [
       {
         name: 'Aliento desintegrador de Thorkul', category: 'Báculo', icon: '/armas/aliento-desintegrador-thorkul.webp?v=1', material: 'Acero fino', bcmt: 21,
