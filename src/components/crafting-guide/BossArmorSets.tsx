@@ -6,7 +6,7 @@ import type { TFunction } from '@/i18n/I18nProvider';
 import type { Clase } from '@/types/character';
 import type { ArmorBonus, ArmorPiece } from '@/types/armor';
 import {
-  ARMOR_BONUS_LABELS, ARMOR_SLOT_ICONS, DAMAGE_TYPE_LABELS, MAGICAL_DAMAGE_TYPES, PHYSICAL_DAMAGE_TYPES, maxArmorUpgrades,
+  ARMOR_BONUS_LABELS, ARMOR_SLOT_ICONS, ARMOR_SLOT_LABELS, ARMOR_SLOT_LABEL_OVERRIDES, DAMAGE_TYPE_LABELS, MAGICAL_DAMAGE_TYPES, PHYSICAL_DAMAGE_TYPES, maxArmorUpgrades,
 } from '@/lib/engine/constants';
 import { DEFAULT_ARMOR_SETS } from '@/data/default-armor';
 import type { RecipeItem } from '@/data/boss-weapons';
@@ -136,6 +136,8 @@ function SetSummary({ boss, clase, t }: { boss: BossArmorBoss; clase: Clase; t: 
   const subs = SUBCLASES[clase];
   const main = armorSet(boss.id, subs[0]);
   const first = Object.values(main.pieces)[0] as ArmorPiece;
+  // Piezas con otra armadura que la del resumen (ej. el sombrero de Daen-Rha, 235): se aclaran debajo
+  const odd = (Object.values(main.pieces) as ArmorPiece[]).filter((p) => p.pba !== first.pba);
   // El set completo son las piezas de las dos subclases; el escudo del Caballero va aparte
   const pieces = bossArmorPieces(boss, clase).filter((p) => p.slot !== 'escudo');
   const recipes = pieces.map((p) => bossArmorRecipe(clase, p.slot));
@@ -178,7 +180,9 @@ function SetSummary({ boss, clase, t }: { boss: BossArmorBoss; clase: Clase; t: 
           </div>
           <p className="mt-1.5 text-xs text-zinc-400">
             {t('Iguales en todas las piezas del set.')}
-            {boss.id === 'daen' && clase === 'Mago' && <> {t('El sombrero tiene 235 de armadura.')}</>}
+            {odd.map((p) => (
+              <span key={p.slot}> {t('{pieza}: {n} de armadura.', { pieza: t(ARMOR_SLOT_LABEL_OVERRIDES[clase]?.[p.slot] ?? ARMOR_SLOT_LABELS[p.slot]), n: p.pba })}</span>
+            ))}
           </p>
         </div>
 
