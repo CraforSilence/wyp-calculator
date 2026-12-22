@@ -46,6 +46,22 @@ const SLUGS: Record<string, string> = {
   "Lingote de aleación de acero": "lingote-de-aleacion-de-acero",
   "Xymerald": "xymerald",
   "Mineral de xymerald": "mineral-de-xymerald",
+  // Botín de los superjefes (recortes de 19 px de las recetas de sus armaduras, 2026-12-22)
+  "Esencia pútrida de Thorkul": "esencia-putrida-de-thorkul",
+  "Punta de púa de Thorkul": "punta-de-pua-de-thorkul",
+  "Músculo de corazón de Thorkul": "musculo-de-corazon-de-thorkul",
+  "Piel gruesa de Thorkul": "piel-gruesa-de-thorkul",
+  "Colmillo afilado de Thorkul": "colmillo-afilado-de-thorkul",
+  "Esencia hirviente de Daen Rha": "esencia-hirviente-de-daen-rha",
+  "Antiguos tejidos de Daen Rha": "antiguos-tejidos-de-daen-rha",
+  "Runa de invocación de Daen Rha": "runa-de-invocacion-de-daen-rha",
+  "Fragmento de escudo de Daen Rha": "fragmento-de-escudo-de-daen-rha",
+  "Faja ritualística de Daen Rha": "faja-ritualistica-de-daen-rha",
+  "Esencia mágica de Evendim": "esencia-magica-de-evendim",
+  "Harapos inscritos de Evendim": "harapos-inscritos-de-evendim",
+  "Gema antigua de Evendim": "gema-antigua-de-evendim",
+  "Fragmento de armadura de Evendim": "fragmento-de-armadura-de-evendim",
+  "Hueso espectral de Evendim": "hueso-espectral-de-evendim",
 };
 
 const BY_NORM = new Map(Object.entries(SLUGS).map(([k, v]) => [norm(k), v]));

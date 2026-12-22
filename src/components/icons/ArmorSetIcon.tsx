@@ -2,7 +2,7 @@ import type { CatalogArmorSet } from '@/types/armor';
 import { armorSetIcon } from '@/lib/armorIcons';
 
 /** Familia de un set: define el color del borde del ícono. */
-export type ArmorFamily = 'propio' | 'champion' | 'magnanita' | 'dragon' | 'mercenario' | 'thorkul' | 'otro';
+export type ArmorFamily = 'propio' | 'champion' | 'magnanita' | 'dragon' | 'mercenario' | 'thorkul' | 'daen' | 'evendim' | 'otro';
 
 const FAMILY_BORDER: Record<ArmorFamily, string> = {
   propio: '#fde68a',     // amarillo claro
@@ -10,7 +10,9 @@ const FAMILY_BORDER: Record<ArmorFamily, string> = {
   magnanita: '#22d3ee',  // turquesa
   dragon: '#86efac',     // verde claro
   mercenario: '#000000', // negro (lleva un aro gris afuera para que se vea sobre fondo oscuro)
-  thorkul: '#c084fc',    // violeta (épica)
+  thorkul: '#93c5fd',    // celeste (hielo)
+  daen: '#f87171',       // rojo (fuego)
+  evendim: '#facc15',    // amarillo (eléctrico)
   otro: '#71717a',       // gris
 };
 
@@ -23,6 +25,8 @@ export function armorFamily(set: Pick<CatalogArmorSet, 'id' | 'isDefault'>): Arm
   if (id.startsWith('dragon-')) return 'dragon';
   if (id.startsWith('mercenario-')) return 'mercenario';
   if (id.startsWith('thorkul-')) return 'thorkul';
+  if (id.startsWith('daen-')) return 'daen';
+  if (id.startsWith('evendim-')) return 'evendim';
   return 'otro';
 }
 

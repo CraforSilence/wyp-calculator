@@ -5,13 +5,13 @@ export type ArmorSlot =
   | 'guanteletes' | 'escudo' | 'brazalete' | 'tunica';
 
 export type ProtectionQuality =
-  | 'Muy Mala' | 'Mala' | 'Normal' | 'Buena' | 'Muy Buena';
+  | 'Muy Mala' | 'Mala' | 'Normal' | 'Buena' | 'Muy Buena' | 'Excelente';
 
 /** Rareza de una pieza de armadura. Artesano existe solo en armaduras (Magnanitas, Champion). */
 export type ArmorRareza = 'Mágica' | 'Épica' | 'Legendaria' | 'Arcana' | 'Artesano';
 
 /** Familia de los sets precargados: define cuantas mejoras de armadura lleva cada pieza. */
-export type ArmorFamilia = 'magnanitas' | 'champion' | 'dragon' | 'mercenario' | 'thorkul';
+export type ArmorFamilia = 'magnanitas' | 'champion' | 'dragon' | 'mercenario' | 'thorkul' | 'daen' | 'evendim';
 
 export type GeneralDamageType = 'fisico' | 'magico';
 

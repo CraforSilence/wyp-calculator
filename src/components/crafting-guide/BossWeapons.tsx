@@ -26,16 +26,16 @@ const DAMAGE_COLOR: Record<DamageTypeName, string> = {
   electrico: 'text-yellow-300',
 };
 
-type Tone = { pill: string; dot: string; card: string; bar: string; icon: string };
+export type Tone = { pill: string; dot: string; card: string; bar: string; icon: string };
 
 // Color del reino del jefe: Ignis rojo, Syrtis verde, Alsius azul; neutro si no lo sabemos
-const REALM: Record<Realm, Tone> = {
+export const REALM: Record<Realm, Tone> = {
   rojo: { pill: 'bg-red-900/30 text-red-400', dot: 'bg-red-500', card: 'border-red-900/60', bar: 'bg-red-500/80', icon: 'border-red-700/60 bg-red-900/25' },
   verde: { pill: 'bg-emerald-900/30 text-emerald-400', dot: 'bg-emerald-500', card: 'border-emerald-900/60', bar: 'bg-emerald-500/80', icon: 'border-emerald-700/60 bg-emerald-900/25' },
   azul: { pill: 'bg-sky-900/30 text-sky-400', dot: 'bg-sky-500', card: 'border-sky-900/60', bar: 'bg-sky-500/80', icon: 'border-sky-700/60 bg-sky-900/25' },
 };
-const NEUTRAL: Tone = { pill: 'bg-amber-900/30 text-amber-300', dot: 'bg-zinc-500', card: '', bar: 'bg-zinc-600/80', icon: 'border-zinc-700 bg-zinc-800' };
-const tone = (b: Boss) => (b.realm ? REALM[b.realm] : NEUTRAL);
+export const NEUTRAL_TONE: Tone = { pill: 'bg-amber-900/30 text-amber-300', dot: 'bg-zinc-500', card: '', bar: 'bg-zinc-600/80', icon: 'border-zinc-700 bg-zinc-800' };
+const tone = (b: Boss) => (b.realm ? REALM[b.realm] : NEUTRAL_TONE);
 
 type Category = { id: string; label: string; bosses: Boss[]; intro: (t: TFunction) => React.ReactNode };
 
@@ -159,7 +159,7 @@ function BossGroup({ cat, t }: { cat: Category; t: TFunction }) {
   );
 }
 
-function Fact({ label, value }: { label: string; value: React.ReactNode }) {
+export function Fact({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="rounded border border-zinc-800 bg-zinc-950/40 px-2 py-1.5">
       <dt className="text-xs text-zinc-400">{label}</dt>

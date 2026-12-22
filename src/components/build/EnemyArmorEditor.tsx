@@ -26,6 +26,7 @@ const QUALITY_OPTIONS: { value: string; label: string }[] = [
   { value: 'Normal', label: 'Normal' },
   { value: 'Buena', label: 'Buena' },
   { value: 'Muy Buena', label: 'Muy Buena' },
+  { value: 'Excelente', label: 'Excelente' },
 ];
 
 // Orden intercalado: físicos a la izquierda, mágicos a la derecha en grid-cols-2

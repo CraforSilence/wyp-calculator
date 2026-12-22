@@ -176,6 +176,7 @@ Mala: 0.35
 Normal: 0.5
 Buena: 0.65
 Muy Buena: 0.8
+Excelente: 0.95 (supuesto: sin dato oficial, siguiente escalón de +0.15)
 
 //----------------------------
 // PASO 1. Obtener Protección

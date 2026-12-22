@@ -76,6 +76,8 @@ export const PROTECTION_FACTORS: Record<ProtectionQuality, number> = {
   'Normal': 0.5,
   'Buena': 0.65,
   'Muy Buena': 0.8,
+  // Excelente (sets de superjefes, 2026-12-22): sin dato oficial; se supone el siguiente escalón de +0,15
+  'Excelente': 0.95,
 };
 
 // Tipos de daño físico y mágico
@@ -131,7 +133,7 @@ export function pieceRareza(piece: Pick<ArmorPiece, 'rareza'> | undefined, setRa
 
 /**
  * Mejoras de armadura (Resistir +1% / +2%) por pieza segun el set. Los magos tienen menos
- * piezas y por eso cada una lleva mas. El escudo no lleva; el brazalete solo en Thorkul.
+ * piezas y por eso cada una lleva mas. El escudo no lleva; el brazalete solo en los sets de superjefes.
  */
 export const ARMOR_UPGRADES_POR_FAMILIA: Record<ArmorFamilia, { mago: number; resto: number; magoPorSlot?: Partial<Record<ArmorSlot, number>> }> = {
   magnanitas: { mago: 7, resto: 4 },
@@ -139,8 +141,10 @@ export const ARMOR_UPGRADES_POR_FAMILIA: Record<ArmorFamilia, { mago: number; re
   dragon: { mago: 4, resto: 2 },
   // Mercenario (capturas 2026-12-11): la túnica lleva 4 y el sombrero y los guantes 3
   mercenario: { mago: 4, resto: 2, magoPorSlot: { casco: 3, guanteletes: 3 } },
-  // Thorkul (capturas 2026-12-19, a confirmar): túnica 5, sombrero y guantes 2, y el brazalete lleva 1
+  // Superjefes Thorkul, Daen-Rha y Evendim (capturas 2026-12-22): túnica 5, sombrero y guantes 2, y el brazalete lleva 1
   thorkul: { mago: 5, resto: 2, magoPorSlot: { casco: 2, guanteletes: 2, brazalete: 1 } },
+  daen: { mago: 5, resto: 2, magoPorSlot: { casco: 2, guanteletes: 2, brazalete: 1 } },
+  evendim: { mago: 5, resto: 2, magoPorSlot: { casco: 2, guanteletes: 2, brazalete: 1 } },
 };
 
 /** Maximo de mejoras de una pieza. Sin familia (armadura cargada a mano) se usa el mayor de su clase. */

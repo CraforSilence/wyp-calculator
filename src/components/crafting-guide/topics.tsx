@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { TFunction } from '@/i18n/I18nProvider';
 import { BossWeapons } from './BossWeapons';
 import { MagnaniteSets } from './MagnaniteSets';
+import { BossArmorSets } from './BossArmorSets';
 import { Materials } from './Materials';
 import { Upgrades } from './Upgrades';
 import { UpgradeSimulator } from './UpgradeSimulator';
@@ -21,6 +22,7 @@ export type GuideTopic = {
 /** /crafteo/armas-y-armaduras: equipo que se craftea (armas de jefes, sets, y lo que venga) */
 export const GEAR_TOPICS: GuideTopic[] = [
   { id: 'jefes', label: 'Armas de jefes', render: (t) => <BossWeapons t={t} /> },
+  { id: 'superjefes', label: 'Sets de superjefes', render: (t) => <BossArmorSets t={t} /> },
   { id: 'magnanita', label: 'Sets de Magnanita', render: (t) => <MagnaniteSets t={t} /> },
 ];
 

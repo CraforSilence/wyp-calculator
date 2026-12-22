@@ -54,41 +54,89 @@ const MAGNANTIAS_CONJURADOR_PF = {
   electrico: 'Mala' as const,
 };
 
-// Set Thorkul (capturas del juego, 2026-12-19). A CONFIRMAR: puede cambiar antes de salir; sirve para comparar.
-// Mismas piezas para guerreros y arqueros (Acero fino, 235 +9) y magos (Tejido fino, 235 +7); el "atributo de
-// subclase" de cada pieza se carga como el atributo concreto, por eso va un set por subclase.
-const THORKUL_PF = {
-  cortante: 'Normal' as const,
-  punzante: 'Normal' as const,
-  aplastante: 'Normal' as const,
-  fuego: 'Muy Mala' as const,
-  hielo: 'Muy Buena' as const,
-  electrico: 'Mala' as const,
+// Sets de los superjefes Thorkul, Daen-Rha y Evendim (capturas del juego, versión definitiva 2026-12-22).
+// Los tres traen las mismas piezas y bonus; solo cambian las protecciones (cada uno Excelente en el elemento
+// de su jefe) y el sombrero de Daen-Rha, que tiene 235 de armadura en vez de 240.
+// - Guerrero: Acero fino 240 (+9): atributo, velocidad de ataque y daño melee recibido -2%.
+// - Arquero: Acero fino 240 (+9): atributo, velocidad de invocación (sí, de invocación) y daño melee recibido -2%.
+// - Mago: Tela fina 240 (+7): inteligencia, velocidad de invocación y daño melee recibido (-4% la túnica, -2% el resto).
+// - Escudo (Caballero): 240 (+9), Bloqueo +15.
+// El atributo de subclase y el bonus de conjunto van por subclase, por eso hay un set por subclase.
+type BossSetId = 'thorkul' | 'daen' | 'evendim';
+type AtributoSubclase = 'fuerza' | 'constitucion' | 'destreza' | 'inteligencia';
+type ProtectionFactors = ArmorPiece['protectionFactors'];
+
+const BOSS_SETS: Record<BossSetId, { nombre: string; pf: ProtectionFactors; resist: ArmorBonus; pbaMago?: Partial<Record<ArmorSlot, number>> }> = {
+  thorkul: {
+    nombre: 'Thorkul',
+    pf: { cortante: 'Normal', punzante: 'Normal', aplastante: 'Buena', fuego: 'Muy Mala', hielo: 'Excelente', electrico: 'Mala' },
+    resist: { type: 'resistirHielo', value: -5 },
+  },
+  daen: {
+    nombre: 'Daen-Rha',
+    pf: { cortante: 'Buena', punzante: 'Normal', aplastante: 'Normal', fuego: 'Excelente', hielo: 'Muy Mala', electrico: 'Mala' },
+    // A confirmar: se supone el mismo -5% de Thorkul pero en el elemento del jefe
+    resist: { type: 'resistirFuego', value: -5 },
+    // Solo el sombrero de mago: el yelmo de guerrero y arquero tiene 240
+    pbaMago: { casco: 235 },
+  },
+  evendim: {
+    nombre: 'Evendim',
+    pf: { cortante: 'Normal', punzante: 'Buena', aplastante: 'Normal', fuego: 'Muy Mala', hielo: 'Mala', electrico: 'Excelente' },
+    // A confirmar: ídem Daen-Rha
+    resist: { type: 'resistirElectricidad', value: -5 },
+  },
 };
 
-type AtributoSubclase = 'fuerza' | 'constitucion' | 'destreza' | 'inteligencia';
-
-function thorkulPiece(slot: ArmorSlot, bcmt: number, bonuses: ArmorBonus[]): ArmorPiece {
-  return { slot, pba: 235, bcmt, protectionFactors: { ...THORKUL_PF }, bonusProteccionPct: {}, bonuses, upgrades: [] };
+function bossPiece(boss: BossSetId, slot: ArmorSlot, bcmt: number, bonuses: ArmorBonus[], pba = 240): ArmorPiece {
+  return { slot, pba, bcmt, protectionFactors: { ...BOSS_SETS[boss].pf }, bonusProteccionPct: {}, bonuses, upgrades: [] };
 }
 
-/** Piezas de guerrero/arquero: atributo, daño melee recibido y velocidad de ataque (3 en pechera y casco, 2 el resto). */
-function thorkulFisico(attr: AtributoSubclase): Partial<Record<ArmorSlot, ArmorPiece>> {
-  const p = (slot: ArmorSlot, v: number) => thorkulPiece(slot, 9, [
-    { type: attr, value: v }, { type: 'reduccionMelee', value: v }, { type: 'velocidadAtaque', value: v },
+/** Guerrero (velocidad de ataque) o arquero (velocidad de invocación): 3 en pechera y casco, 2 el resto; melee -2% en todas. */
+function bossFisico(boss: BossSetId, attr: AtributoSubclase, velocidad: 'velocidadAtaque' | 'velocidadIncantacion'): Partial<Record<ArmorSlot, ArmorPiece>> {
+  const p = (slot: ArmorSlot, v: number) => bossPiece(boss, slot, 9, [
+    { type: attr, value: v }, { type: velocidad, value: v }, { type: 'reduccionMelee', value: 2 },
   ]);
   return { pechera: p('pechera', 3), hombreras: p('hombreras', 2), guanteletes: p('guanteletes', 2), perneras: p('perneras', 2), casco: p('casco', 3) };
 }
 
-/** Piezas de mago: atributo, velocidad de invocación y daño melee recibido (túnica 5, sombrero 3, guantes y brazalete 2). */
-function thorkulMago(): Partial<Record<ArmorSlot, ArmorPiece>> {
-  const p = (slot: ArmorSlot, v: number) => thorkulPiece(slot, 7, [
-    { type: 'inteligencia', value: v }, { type: 'velocidadIncantacion', value: v }, { type: 'reduccionMelee', value: v },
-  ]);
-  return { tunica: p('tunica', 5), casco: p('casco', 3), guanteletes: p('guanteletes', 2), brazalete: p('brazalete', 2) };
+/** Mago: túnica 5 (melee -4%), sombrero 3, guantes y brazalete 2 (melee -2%). */
+function bossMago(boss: BossSetId): Partial<Record<ArmorSlot, ArmorPiece>> {
+  const p = (slot: ArmorSlot, v: number, melee: number) => bossPiece(boss, slot, 7, [
+    { type: 'inteligencia', value: v }, { type: 'velocidadIncantacion', value: v }, { type: 'reduccionMelee', value: melee },
+  ], BOSS_SETS[boss].pbaMago?.[slot]);
+  return { tunica: p('tunica', 5, 4), casco: p('casco', 3, 2), guanteletes: p('guanteletes', 2, 2), brazalete: p('brazalete', 2, 2) };
 }
 
-const THORKUL_RESIST_FRIO: ArmorBonus = { type: 'resistirHielo', value: -5 };
+/**
+ * Los 6 sets de un jefe. Bonus de conjunto: los de la versión de prueba de Thorkul, con los cambios ya
+ * validados (2026-12-22): Conjurador Duración de poderes +12%, Cazador Vel. movimiento +7%, Brujo Vida +425,
+ * Tirador Vel. ataque +7%.
+ */
+function bossSets(boss: BossSetId): DefaultArmorSet[] {
+  const { nombre, resist } = BOSS_SETS[boss];
+  const base = { familia: boss, rareza: 'Épica' as const };
+  return [
+    { ...base, id: `${boss}-barbaro`, nombre: `Set ${nombre} de Bárbaro`, clase: 'Guerrero', subclase: 'Bárbaro',
+      pieces: bossFisico(boss, 'fuerza', 'velocidadAtaque'),
+      bonusConjunto: [{ type: 'fuerza', value: 8 }, resist] },
+    { ...base, id: `${boss}-caballero`, nombre: `Set ${nombre} de Caballero`, clase: 'Guerrero', subclase: 'Caballero',
+      pieces: { ...bossFisico(boss, 'constitucion', 'velocidadAtaque'), escudo: bossPiece(boss, 'escudo', 9, [{ type: 'bloqueo', value: 15 }]) },
+      bonusConjunto: [{ type: 'armaduraPct', value: 8 }, resist] },
+    { ...base, id: `${boss}-cazador`, nombre: `Set ${nombre} de Cazador`, clase: 'Arquero', subclase: 'Cazador',
+      pieces: bossFisico(boss, 'destreza', 'velocidadIncantacion'),
+      bonusConjunto: [{ type: 'velocidadMovimiento', value: 7 }, resist] },
+    { ...base, id: `${boss}-tirador`, nombre: `Set ${nombre} de Tirador`, clase: 'Arquero', subclase: 'Tirador',
+      pieces: bossFisico(boss, 'destreza', 'velocidadIncantacion'),
+      bonusConjunto: [{ type: 'velocidadAtaque', value: 7 }, resist] },
+    { ...base, id: `${boss}-conjurador`, nombre: `Set ${nombre} de Conjurador`, clase: 'Mago', subclase: 'Conjurador',
+      pieces: bossMago(boss),
+      bonusConjunto: [{ type: 'duracionPoder', value: 12 }, resist] },
+    { ...base, id: `${boss}-brujo`, nombre: `Set ${nombre} de Brujo`, clase: 'Mago', subclase: 'Brujo',
+      pieces: bossMago(boss),
+      bonusConjunto: [{ type: 'vida', value: 425 }, resist] },
+  ];
+}
 
 export const DEFAULT_ARMOR_SETS: DefaultArmorSet[] = [
   {
@@ -525,68 +573,8 @@ export const DEFAULT_ARMOR_SETS: DefaultArmorSet[] = [
       { type: 'regeneracionSalud', value: 20 },
     ],
   },
-  // Thorkul (a confirmar): ver THORKUL_PF arriba.
-  {
-    id: 'thorkul-barbaro',
-    familia: 'thorkul',
-    rareza: 'Épica',
-    nombre: 'Set Thorkul de Bárbaro (a confirmar)',
-    clase: 'Guerrero',
-    subclase: 'Bárbaro',
-    pieces: thorkulFisico('fuerza'),
-    bonusConjunto: [{ type: 'fuerza', value: 8 }, THORKUL_RESIST_FRIO],
-  },
-  {
-    id: 'thorkul-caballero',
-    familia: 'thorkul',
-    rareza: 'Épica',
-    nombre: 'Set Thorkul de Caballero (a confirmar)',
-    clase: 'Guerrero',
-    subclase: 'Caballero',
-    pieces: {
-      ...thorkulFisico('constitucion'),
-      escudo: thorkulPiece('escudo', 9, [{ type: 'bloqueo', value: 15 }]),
-    },
-    bonusConjunto: [{ type: 'armaduraPct', value: 8 }, THORKUL_RESIST_FRIO],
-  },
-  {
-    id: 'thorkul-cazador',
-    familia: 'thorkul',
-    rareza: 'Épica',
-    nombre: 'Set Thorkul de Cazador (a confirmar)',
-    clase: 'Arquero',
-    subclase: 'Cazador',
-    pieces: thorkulFisico('destreza'),
-    bonusConjunto: [{ type: 'velocidadAtaque', value: 10 }, THORKUL_RESIST_FRIO],
-  },
-  {
-    id: 'thorkul-tirador',
-    familia: 'thorkul',
-    rareza: 'Épica',
-    nombre: 'Set Thorkul de Tirador (a confirmar)',
-    clase: 'Arquero',
-    subclase: 'Tirador',
-    pieces: thorkulFisico('destreza'),
-    bonusConjunto: [{ type: 'destreza', value: 8 }, THORKUL_RESIST_FRIO],
-  },
-  {
-    id: 'thorkul-conjurador',
-    familia: 'thorkul',
-    rareza: 'Épica',
-    nombre: 'Set Thorkul de Conjurador (a confirmar)',
-    clase: 'Mago',
-    subclase: 'Conjurador',
-    pieces: thorkulMago(),
-    bonusConjunto: [{ type: 'inteligencia', value: 8 }, THORKUL_RESIST_FRIO],
-  },
-  {
-    id: 'thorkul-brujo',
-    familia: 'thorkul',
-    rareza: 'Épica',
-    nombre: 'Set Thorkul de Brujo (a confirmar)',
-    clase: 'Mago',
-    subclase: 'Brujo',
-    pieces: thorkulMago(),
-    bonusConjunto: [{ type: 'duracionPoder', value: 10 }, THORKUL_RESIST_FRIO],
-  },
+  // Superjefes: ver BOSS_SETS arriba.
+  ...bossSets('thorkul'),
+  ...bossSets('daen'),
+  ...bossSets('evendim'),
 ];

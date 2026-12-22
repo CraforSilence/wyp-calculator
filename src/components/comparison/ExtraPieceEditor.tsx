@@ -48,7 +48,7 @@ export const DEFAULT_EXTRA_PIECES: Record<ExtraSlot, ArmorPiece> = {
   brazalete: DEFAULT_COMPARE_BRACER,
 };
 
-const QUALITIES: ProtectionQuality[] = ['Muy Mala', 'Mala', 'Normal', 'Buena', 'Muy Buena'];
+const QUALITIES: ProtectionQuality[] = ['Muy Mala', 'Mala', 'Normal', 'Buena', 'Muy Buena', 'Excelente'];
 const DAMAGE_TYPES_PAIRED = PHYSICAL_DAMAGE_TYPES.flatMap((p, i) => [p, MAGICAL_DAMAGE_TYPES[i]]);
 
 interface ExtraPieceEditorProps {

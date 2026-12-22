@@ -32,6 +32,7 @@ const QUALITY_OPTIONS: { value: string; label: string }[] = [
   { value: 'Normal', label: 'Normal' },
   { value: 'Buena', label: 'Buena' },
   { value: 'Muy Buena', label: 'Muy Buena' },
+  { value: 'Excelente', label: 'Excelente' },
 ];
 
 const DAMAGE_TYPES_PAIRED = PHYSICAL_DAMAGE_TYPES.flatMap((p, i) => [p, MAGICAL_DAMAGE_TYPES[i]]);
@@ -185,7 +186,7 @@ export function ArmorSetForm({ onSave, editingSet, onCancel }: ArmorSetFormProps
           />
           <Select
             label={t("Tipo de set")}
-            tooltip={t('Define cuántas mejoras lleva cada pieza. Magnanitas 4 (magos 7), Champion 3 (magos 5), Dragon 2 (magos 4), Mercenario 2 (magos 3, la túnica 4), Thorkul 2 (túnica 5, brazalete 1); el escudo no lleva y el brazalete solo en Thorkul.')}
+            tooltip={t('Define cuántas mejoras lleva cada pieza. Magnanitas 4 (magos 7), Champion 3 (magos 5), Dragon 2 (magos 4), Mercenario 2 (magos 3, la túnica 4), superjefes 2 (túnica 5, brazalete 1); el escudo no lleva y el brazalete solo en los superjefes.')}
             value={familia}
             onChange={(e) => setFamilia(e.target.value as ArmorFamilia | '')}
             options={[
@@ -195,6 +196,8 @@ export function ArmorSetForm({ onSave, editingSet, onCancel }: ArmorSetFormProps
               { value: 'dragon', label: 'Dragon' },
               { value: 'mercenario', label: 'Mercenario' },
               { value: 'thorkul', label: 'Thorkul' },
+              { value: 'daen', label: 'Daen-Rha' },
+              { value: 'evendim', label: 'Evendim' },
             ]}
           />
         </div>

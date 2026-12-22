@@ -11,13 +11,14 @@ import { signedValue } from '@/lib/bonusDisplay';
 // En grid-cols-3: los físicos en la primera fila, los mágicos en la segunda
 const SUMMARY_DAMAGE_TYPES = [...PHYSICAL_DAMAGE_TYPES, ...MAGICAL_DAMAGE_TYPES];
 
-/** Color de cada calidad de proteccion: de rojo (Muy Mala) a verde (Muy Buena). */
+/** Color de cada calidad de proteccion: de rojo (Muy Mala) a verde (Muy Buena) y celeste (Excelente). */
 export const QUALITY_STYLES: Record<ProtectionQuality, string> = {
   'Muy Mala': 'text-red-400 bg-red-500/10 border-red-500/30',
   'Mala': 'text-orange-400 bg-orange-500/10 border-orange-500/30',
   'Normal': 'text-zinc-200 bg-zinc-800 border-zinc-700',
   'Buena': 'text-lime-400 bg-lime-500/10 border-lime-500/30',
   'Muy Buena': 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
+  'Excelente': 'text-cyan-300 bg-cyan-500/10 border-cyan-400/40',
 };
 
 /** Vista de solo lectura de una pieza: PBA, calidad por tipo de dano, bonus y mejoras. */

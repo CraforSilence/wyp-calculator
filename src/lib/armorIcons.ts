@@ -2,12 +2,18 @@ import type { ArmorSlot } from '@/types/armor';
 
 /**
  * Miniaturas del juego de las piezas de los sets precargados (capturas del 2026-12-19).
- * Archivos en public/armaduras/<familia>-<subclase>-<pieza>.webp. Por ahora: Magnanitas y Champion,
- * que traen las mismas piezas por subclase.
+ * Archivos en public/armaduras/<familia>-<subclase>-<pieza>.webp (Magnanitas y Champion, un ícono por subclase)
+ * o <familia>-<clase>-<pieza>.webp (superjefes, 2026-12-22: las dos subclases de una clase usan las mismas piezas).
  */
-const FAMILIES: Record<string, { idPrefix: string; file: string }> = {
+const FAMILIES: Record<string, { idPrefix: string; file: string; byClass?: boolean }> = {
   magnanitas: { idPrefix: 'magnantias-', file: 'magnanitas' },
   champion: { idPrefix: 'champion-', file: 'champion' },
+  thorkul: { idPrefix: 'thorkul-', file: 'thorkul', byClass: true },
+  daen: { idPrefix: 'daen-', file: 'daen', byClass: true },
+  evendim: { idPrefix: 'evendim-', file: 'evendim', byClass: true },
+};
+const CLASS_OF: Record<string, string> = {
+  caballero: 'guerrero', barbaro: 'guerrero', tirador: 'arquero', cazador: 'arquero', brujo: 'mago', conjurador: 'mago',
 };
 const SUB_SLUG: Record<string, string> = {
   Caballero: 'caballero', 'Bárbaro': 'barbaro', Tirador: 'tirador', Cazador: 'cazador', Brujo: 'brujo', Conjurador: 'conjurador',
@@ -25,10 +31,10 @@ const VERSION = '?v=1';
 function iconFor(familia: string | undefined, slug: string | undefined, slot: ArmorSlot): string | undefined {
   const fam = familia ? FAMILIES[familia] : undefined;
   if (!fam || !slug || !SLOTS[slug]?.includes(slot)) return undefined;
-  return `/armaduras/${fam.file}-${slug}-${slot}.webp${VERSION}`;
+  return `/armaduras/${fam.file}-${fam.byClass ? CLASS_OF[slug] : slug}-${slot}.webp${VERSION}`;
 }
 
-/** Ícono de una pieza por familia del set ('magnanitas', 'champion') y subclase ("Bárbaro", "Caballero"...). */
+/** Ícono de una pieza por familia del set ('magnanitas', 'champion', 'thorkul'...) y subclase ("Bárbaro", "Caballero"...). */
 export function armorIconByFamilia(familia: string | undefined, subclase: string | undefined, slot: ArmorSlot): string | undefined {
   return iconFor(familia, subclase ? SUB_SLUG[subclase] : undefined, slot);
 }
@@ -38,7 +44,7 @@ export function magnaniteIconBySubclase(subclase: string | undefined, slot: Armo
   return armorIconByFamilia('magnanitas', subclase, slot);
 }
 
-/** Ícono de una pieza según el id del set precargado ("magnantias-caballero", "champion-brujo", con o sin "|Subclase"). */
+/** Ícono de una pieza según el id del set precargado ("magnantias-caballero", "daen-brujo", con o sin "|Subclase"). */
 export function armorPieceIcon(setId: string | undefined, slot: ArmorSlot): string | undefined {
   const id = setId?.split('|')[0];
   if (!id) return undefined;

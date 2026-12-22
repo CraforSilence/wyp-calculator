@@ -33,9 +33,11 @@ protección = (ceil(PBA × distribución × factor) + BCMT) × (1 + Prot. tipo %
 | Normal | 0,50 | | Perneras | 0,20 |
 | Buena | 0,65 | | Hombreras | 0,16 |
 | Muy Buena | 0,80 | | Guanteletes | 0,12 |
-| | | | Escudo | 0,25 |
+| Excelente* | 0,95 | | Escudo | 0,25 |
 | | | | Brazalete | 0,20 |
 | | | | Túnica | 0,64 |
+
+\* Excelente (sets de los superjefes) no tiene valor oficial: se supone 0,95, el siguiente escalón de +0,15.
 
 - **Clase de armadura** según la subclase que la lleva: Bárbaro y Caballero 1,40, Tirador 1,35,
   Cazador 1,30, Conjurador y Brujo 1,20.

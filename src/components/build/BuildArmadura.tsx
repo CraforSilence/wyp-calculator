@@ -34,9 +34,9 @@ import { armorPieceIcon } from '@/lib/armorIcons';
 
 /** Grupo de cada familia de sets base en el precargador. */
 const FAMILY_GROUP: Record<ArmorFamily, string> = {
-  propio: 'Mis sets', champion: 'Champion', magnanita: 'Magnanita', dragon: 'Dragón', mercenario: 'Mercenario', thorkul: 'Thorkul (a confirmar)', otro: 'Otros sets base',
+  propio: 'Mis sets', champion: 'Champion', magnanita: 'Magnanita', dragon: 'Dragón', mercenario: 'Mercenario', thorkul: 'Thorkul', daen: 'Daen-Rha', evendim: 'Evendim', otro: 'Otros sets base',
 };
-const FAMILY_ORDER: ArmorFamily[] = ['propio', 'champion', 'magnanita', 'dragon', 'mercenario', 'thorkul', 'otro'];
+const FAMILY_ORDER: ArmorFamily[] = ['propio', 'champion', 'magnanita', 'dragon', 'mercenario', 'thorkul', 'daen', 'evendim', 'otro'];
 
 const QUALITY_OPTIONS: { value: string; label: string }[] = [
   { value: 'Muy Mala', label: 'Muy Mala' },
@@ -44,6 +44,7 @@ const QUALITY_OPTIONS: { value: string; label: string }[] = [
   { value: 'Normal', label: 'Normal' },
   { value: 'Buena', label: 'Buena' },
   { value: 'Muy Buena', label: 'Muy Buena' },
+  { value: 'Excelente', label: 'Excelente' },
 ];
 
 // Orden intercalado: físicos a la izquierda, mágicos a la derecha en grid-cols-2
