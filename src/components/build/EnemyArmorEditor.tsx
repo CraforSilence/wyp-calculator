@@ -9,6 +9,7 @@ import {
   ALL_DAMAGE_TYPES, DAMAGE_TYPE_LABELS, ARMOR_SLOT_LABELS,
   armorSlotsFor, ARMOR_SLOT_ICONS, CLASE_SUBCLASES,
   PHYSICAL_DAMAGE_TYPES, MAGICAL_DAMAGE_TYPES, ARMOR_SLOT_LABEL_OVERRIDES,
+  PROTECTION_QUALITY_OPTIONS,
 } from '@/lib/engine/constants';
 import { filterArmorForSubclase, setBonusesFor } from '@/lib/engine/armor';
 import { DEFAULT_ARMOR_SETS } from '@/data/default-armor';
@@ -19,15 +20,8 @@ import type { Clase, Subclase } from '@/types/character';
 import { useT } from '@/i18n/I18nProvider';
 import { DamageIcon } from '@/components/icons/StatIcons';
 
-const QUALITY_OPTIONS: { value: string; label: string }[] = [
-  { value: '', label: 'N/A' },
-  { value: 'Muy Mala', label: 'Muy Mala' },
-  { value: 'Mala', label: 'Mala' },
-  { value: 'Normal', label: 'Normal' },
-  { value: 'Buena', label: 'Buena' },
-  { value: 'Muy Buena', label: 'Muy Buena' },
-  { value: 'Excelente', label: 'Excelente' },
-];
+// "N/A" deja la calidad sin cargar; el resto sale de PROTECTION_FACTORS
+const QUALITY_OPTIONS = [{ value: '', label: 'N/A' }, ...PROTECTION_QUALITY_OPTIONS];
 
 // Orden intercalado: físicos a la izquierda, mágicos a la derecha en grid-cols-2
 const DAMAGE_TYPES_PAIRED = PHYSICAL_DAMAGE_TYPES.flatMap((p, i) => [p, MAGICAL_DAMAGE_TYPES[i]]);

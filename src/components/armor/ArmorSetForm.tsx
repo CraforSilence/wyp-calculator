@@ -11,6 +11,7 @@ import {
   ARMOR_BONUS_TYPES, ARMOR_BONUS_LABELS,
   PHYSICAL_DAMAGE_TYPES, MAGICAL_DAMAGE_TYPES, ARMOR_SLOT_LABEL_OVERRIDES,
   CLASE_SUBCLASES, ARMOR_RAREZAS, maxArmorUpgrades,
+  PROTECTION_QUALITY_OPTIONS,
 } from '@/lib/engine/constants';
 import { QUALITY_STYLES } from '@/components/armor/ArmorPieceSummary';
 import { ArmorBonusSlots, armorBonusLimitLabel } from './ArmorBonusSlots';
@@ -25,15 +26,8 @@ import { useT } from '@/i18n/I18nProvider';
 import { DamageIcon } from '@/components/icons/StatIcons';
 import { armorIconByFamilia } from '@/lib/armorIcons';
 
-const QUALITY_OPTIONS: { value: string; label: string }[] = [
-  { value: '', label: 'N/A' },
-  { value: 'Muy Mala', label: 'Muy Mala' },
-  { value: 'Mala', label: 'Mala' },
-  { value: 'Normal', label: 'Normal' },
-  { value: 'Buena', label: 'Buena' },
-  { value: 'Muy Buena', label: 'Muy Buena' },
-  { value: 'Excelente', label: 'Excelente' },
-];
+// "N/A" deja la calidad sin cargar; el resto sale de PROTECTION_FACTORS
+const QUALITY_OPTIONS = [{ value: '', label: 'N/A' }, ...PROTECTION_QUALITY_OPTIONS];
 
 const DAMAGE_TYPES_PAIRED = PHYSICAL_DAMAGE_TYPES.flatMap((p, i) => [p, MAGICAL_DAMAGE_TYPES[i]]);
 

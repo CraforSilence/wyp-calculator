@@ -11,6 +11,7 @@ import {
   ARMOR_BONUS_TYPES, ARMOR_BONUS_LABELS, ARMOR_SLOT_ICONS,
   ARMOR_SLOT_LABEL_OVERRIDES, pieceRareza, ITEM_DISTRIBUTION,
   maxArmorUpgrades,
+  PROTECTION_QUALITY_OPTIONS,
 } from '@/lib/engine/constants';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -37,15 +38,6 @@ const FAMILY_GROUP: Record<ArmorFamily, string> = {
   propio: 'Mis sets', champion: 'Champion', magnanita: 'Magnanita', dragon: 'Dragón', mercenario: 'Mercenario', thorkul: 'Thorkul', daen: 'Daen-Rha', evendim: 'Evendim', otro: 'Otros sets base',
 };
 const FAMILY_ORDER: ArmorFamily[] = ['propio', 'champion', 'magnanita', 'dragon', 'mercenario', 'thorkul', 'daen', 'evendim', 'otro'];
-
-const QUALITY_OPTIONS: { value: string; label: string }[] = [
-  { value: 'Muy Mala', label: 'Muy Mala' },
-  { value: 'Mala', label: 'Mala' },
-  { value: 'Normal', label: 'Normal' },
-  { value: 'Buena', label: 'Buena' },
-  { value: 'Muy Buena', label: 'Muy Buena' },
-  { value: 'Excelente', label: 'Excelente' },
-];
 
 // Orden intercalado: físicos a la izquierda, mágicos a la derecha en grid-cols-2
 const DAMAGE_TYPES_PAIRED = PHYSICAL_DAMAGE_TYPES.flatMap((p, i) => [p, MAGICAL_DAMAGE_TYPES[i]]);
@@ -223,7 +215,7 @@ export function BuildArmadura() {
                     className={`w-full rounded border px-1.5 py-1 text-sm focus:outline-none focus:border-amber-500 ${shared ? QUALITY_STYLES[shared] : 'bg-zinc-800 border-zinc-700 text-zinc-300'}`}
                   >
                     {!shared && <option value="" disabled>{t("Mixta")}</option>}
-                    {QUALITY_OPTIONS.map((opt) => (
+                    {PROTECTION_QUALITY_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value} className="bg-zinc-900 text-zinc-100">{opt.label}</option>
                     ))}
                   </select>
@@ -344,7 +336,7 @@ export function BuildArmadura() {
                             updateSlot(slot, { protectionFactors: factors });
                           }}
                         >
-                          {QUALITY_OPTIONS.map((opt) => (
+                          {PROTECTION_QUALITY_OPTIONS.map((opt) => (
                             <option key={opt.value} value={opt.value} className="bg-zinc-900 text-zinc-100">{opt.label}</option>
                           ))}
                         </select>

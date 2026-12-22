@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { ArmorBonusSlots } from '@/components/armor/ArmorBonusSlots';
 import { QUALITY_STYLES } from '@/components/armor/ArmorPieceSummary';
 import { DamageIcon } from '@/components/icons/StatIcons';
-import { DAMAGE_TYPE_LABELS, PHYSICAL_DAMAGE_TYPES, MAGICAL_DAMAGE_TYPES, ARMOR_SLOT_ICONS, ARMOR_SLOT_LABELS } from '@/lib/engine/constants';
+import { DAMAGE_TYPE_LABELS, PHYSICAL_DAMAGE_TYPES, MAGICAL_DAMAGE_TYPES, ARMOR_SLOT_ICONS, ARMOR_SLOT_LABELS, PROTECTION_QUALITIES } from '@/lib/engine/constants';
 import type { ArmorPiece, ArmorSlot, ProtectionQuality } from '@/types/armor';
 import { useT } from '@/i18n/I18nProvider';
 
@@ -48,7 +48,6 @@ export const DEFAULT_EXTRA_PIECES: Record<ExtraSlot, ArmorPiece> = {
   brazalete: DEFAULT_COMPARE_BRACER,
 };
 
-const QUALITIES: ProtectionQuality[] = ['Muy Mala', 'Mala', 'Normal', 'Buena', 'Muy Buena', 'Excelente'];
 const DAMAGE_TYPES_PAIRED = PHYSICAL_DAMAGE_TYPES.flatMap((p, i) => [p, MAGICAL_DAMAGE_TYPES[i]]);
 
 interface ExtraPieceEditorProps {
@@ -88,7 +87,7 @@ export function ExtraPieceEditor({ slot, piece, onChange, onReset }: ExtraPieceE
                   value={piece.protectionFactors[dt] || 'Normal'}
                   onChange={(e) => update({ protectionFactors: { ...piece.protectionFactors, [dt]: e.target.value as ProtectionQuality } })}
                 >
-                  {QUALITIES.map((q) => <option key={q} value={q} className="bg-zinc-900 text-zinc-100">{t(q)}</option>)}
+                  {PROTECTION_QUALITIES.map((q) => <option key={q} value={q} className="bg-zinc-900 text-zinc-100">{t(q)}</option>)}
                 </select>
               </div>
             ))}

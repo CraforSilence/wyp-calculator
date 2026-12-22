@@ -80,6 +80,10 @@ export const PROTECTION_FACTORS: Record<ProtectionQuality, number> = {
   'Excelente': 0.95,
 };
 
+/** Calidades de protección de peor a mejor, en el orden de los selectores. */
+export const PROTECTION_QUALITIES = Object.keys(PROTECTION_FACTORS) as ProtectionQuality[];
+export const PROTECTION_QUALITY_OPTIONS = PROTECTION_QUALITIES.map((q) => ({ value: q, label: q }));
+
 // Tipos de daño físico y mágico
 export const PHYSICAL_DAMAGE_TYPES: DamageTypeName[] = ['cortante', 'punzante', 'aplastante'];
 export const MAGICAL_DAMAGE_TYPES: DamageTypeName[] = ['fuego', 'hielo', 'electrico'];
