@@ -1576,4 +1576,8 @@ export const EN: Record<string, string> = {
   'Total de bonus': 'Total bonuses',
   'Total de bonus ({sub})': 'Total bonuses ({sub})',
   'Piezas': 'Pieces',
+  // Comparar: tarjeta resumida de arma
+  'Chance de pegar crítico': 'Chance to land a critical hit',
+  'Mínimo y máximo por golpe, antes de la armadura del enemigo': 'Minimum and maximum per hit, before the enemy armor',
+  'Segundos por golpe (menos es mejor)': 'Seconds per hit (lower is better)',
 };
