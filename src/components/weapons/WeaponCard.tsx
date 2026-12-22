@@ -12,6 +12,8 @@ import { DamageText } from '@/components/ui/LabelWithIcon';
 interface WeaponCardProps {
   weapon: Weapon;
   calcResult: WeaponCalcResult;
+  /** Abre la ficha de solo lectura del arma */
+  onView?: () => void;
   onEdit: () => void;
   onDelete: () => void;
   onDuplicate?: () => void;
@@ -20,7 +22,7 @@ interface WeaponCardProps {
   isModified?: boolean;
 }
 
-export function WeaponCard({ weapon, calcResult, onEdit, onDelete, onDuplicate, onReset, onShare, isModified }: WeaponCardProps) {
+export function WeaponCard({ weapon, calcResult, onView, onEdit, onDelete, onDuplicate, onReset, onShare, isModified }: WeaponCardProps) {
   const t = useT();
   return (
     <div className={`min-w-0 bg-zinc-900 border rounded-lg p-4 hover:border-zinc-700 transition-colors ${
@@ -48,6 +50,9 @@ export function WeaponCard({ weapon, calcResult, onEdit, onDelete, onDuplicate, 
           </div>
         </div>
         <div className="flex gap-1 shrink-0">
+          {onView && (
+            <Button size="sm" variant="ghost" onClick={onView} title={t("Ver detalle")}>{t("Ver")}</Button>
+          )}
           {onShare && (
             <Button size="sm" variant="ghost" onClick={onShare} title={t("Compartir")}>
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

@@ -14,11 +14,13 @@ import { useToast } from '@/components/ui/Toast';
 import { DEFAULT_WEAPONS } from '@/data/default-weapons';
 import { CLASE_SUBCLASES, SUBCATEGORIAS_POR_CLASE } from '@/lib/engine/constants';
 import { ImportModal } from '@/components/ui/ImportModal';
+import { Modal } from '@/components/ui/Modal';
+import { WeaponDetail } from '@/components/weapons/WeaponDetail';
 import { stripWeapon } from '@/lib/share';
 import { useShare } from '@/components/ui/ShareProvider';
 import { useShareImport } from '@/hooks/useShareImport';
 import type { ShareResult } from '@/lib/share';
-import type { Weapon, Subcategoria } from '@/types/weapon';
+import type { Weapon, Subcategoria, WeaponCalcResult } from '@/types/weapon';
 import type { Clase, Subclase } from '@/types/character';
 import { useT } from '@/i18n/I18nProvider';
 import { WeaponIcon } from '@/components/icons/WeaponIcon';
@@ -38,6 +40,7 @@ export default function ArmasPage() {
   const [showForm, setShowForm] = useState(false);
   const { formRef, toForm, back } = useFormScroll();
   const [editingWeapon, setEditingWeapon] = useState<Weapon | null>(null);
+  const [viewing, setViewing] = useState<{ weapon: Weapon; result: WeaponCalcResult } | null>(null);
   const [showHidden, setShowHidden] = useState(false);
   const [claseFilter, setClaseFilter] = useState<'Todas' | Clase>('Todas');
   const [subclaseFilter, setSubclaseFilter] = useState<'Todas' | Subclase>('Todas');
@@ -288,6 +291,7 @@ export default function ArmasPage() {
                               key={weapon.id}
                               weapon={weapon}
                               calcResult={result}
+                              onView={() => setViewing({ weapon, result })}
                               onEdit={() => handleEdit(weapon)}
                               onDelete={() => { deleteWeapon(weapon.id); toast(t("Arma eliminada"), 'info'); }}
                               onDuplicate={() => { duplicateAsTemp(weapon.id); toast(t("Arma duplicada"), 'success'); }}
@@ -334,6 +338,7 @@ export default function ArmasPage() {
                               key={weapon.id}
                               weapon={weapon}
                               calcResult={result}
+                              onView={() => setViewing({ weapon, result })}
                               onEdit={() => handleEdit(weapon)}
                               onDelete={() => { hideWeapon(weapon.id); toast(t("Arma oculta"), 'info'); }}
                               onDuplicate={() => { duplicateAsTemp(weapon.id); toast(t("Arma duplicada"), 'success'); }}
@@ -366,6 +371,22 @@ export default function ArmasPage() {
           </div>
         )}
       </div>
+
+      <Modal open={!!viewing} onClose={() => setViewing(null)} title={viewing?.result.nombre || ''} size="md">
+        {viewing && (
+          <WeaponDetail
+            weapon={viewing.weapon}
+            result={viewing.result}
+            subclase={character.subclase}
+            actions={
+              <div className="grid grid-cols-2 gap-2">
+                <Button size="sm" variant="secondary" className="w-full" onClick={() => { const w = viewing.weapon; setViewing(null); duplicateAsTemp(w.id); toast(t("Arma duplicada"), 'success'); }}>{t("Duplicar")}</Button>
+                <Button size="sm" className="w-full" onClick={() => { const w = viewing.weapon; setViewing(null); handleEdit(w); }}>{t("Editar")}</Button>
+              </div>
+            }
+          />
+        )}
+      </Modal>
 
       <ImportModal
         open={showImport}

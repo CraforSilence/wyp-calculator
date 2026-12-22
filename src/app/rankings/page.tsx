@@ -9,19 +9,17 @@ import { useBuildWeapon } from '@/hooks/useBuildWeapon';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { useToast } from '@/components/ui/Toast';
 import { Button } from '@/components/ui/Button';
-import { WeaponSheet } from '@/components/weapons/WeaponSheet';
-import { AbilityTable } from '@/components/weapons/AbilityTable';
+import { WeaponDetail } from '@/components/weapons/WeaponDetail';
 import { calcWeaponDamage } from '@/lib/engine/damage';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Select } from '@/components/ui/Select';
 import { Modal } from '@/components/ui/Modal';
 import { Badge, rarezaToBadgeVariant } from '@/components/ui/Badge';
-import { SUBCATEGORIAS_POR_CLASE, DAMAGE_TYPE_LABELS, PHYSICAL_DAMAGE_TYPES } from '@/lib/engine/constants';
-import type { WeaponCalcResult, DamageTypeName } from '@/types/weapon';
+import { SUBCATEGORIAS_POR_CLASE } from '@/lib/engine/constants';
+import type { WeaponCalcResult } from '@/types/weapon';
 import type { Clase } from '@/types/character';
 import type { Weapon } from '@/types/weapon';
 import { useT } from '@/i18n/I18nProvider';
-import { DamageIcon } from '@/components/icons/StatIcons';
 import { WeaponIcon } from '@/components/icons/WeaponIcon';
 import { IconSelect } from '@/components/ui/IconSelect';
 
@@ -262,89 +260,17 @@ export default function RankingsPage() {
         size="md"
       >
         {selectedDetail && (
-          <div className="space-y-3">
-            <div className="flex items-center gap-1.5 flex-wrap -mt-1">
-              <Badge variant={rarezaToBadgeVariant(selectedDetail.weapon.rareza)}>{t(selectedDetail.weapon.rareza)}</Badge>
-              <span className="text-sm text-zinc-400">
-                {t(selectedDetail.weapon.clase)} &middot; <WeaponIcon subcategoria={selectedDetail.weapon.subcategoria} /> {t(selectedDetail.weapon.subcategoria)} &middot; {t(selectedDetail.weapon.velocidad)}
-              </span>
-            </div>
-
-            <WeaponSheet weapon={selectedDetail.weapon} />
-
-            {(() => {
-              const r = selectedDetail.result;
-              const ability = r.riposteDmg
-                ? { label: 'Riposte', value: String(r.riposteDmg), color: 'text-red-400' }
-                : r.impactoVigoroso
-                  ? { label: 'Impacto', value: `${r.impactoVigoroso.min}–${r.impactoVigoroso.max}`, color: 'text-orange-400' }
-                  : r.cruzDelSur
-                    ? { label: 'Cruz del Sur', value: `${r.cruzDelSur.min}–${r.cruzDelSur.max}`, color: 'text-sky-400' }
-                    : null;
-              const tiles: { label: string; value: React.ReactNode; sub?: string; color?: string }[] = [
-                { label: 'Daño', value: `${r.danoMin}–${r.danoMax}` },
-                { label: 'Promedio', value: r.danoPromedio },
-                { label: 'DPS', value: r.dpsEfectivo, color: 'text-amber-300' },
-                { label: 'Crítico', value: `${r.critTotalPct}%`, sub: `x${r.critMult}` },
-                { label: 'Velocidad', value: `${r.velEfectiva}s`, sub: `${r.golpesPorSeg} g/s` },
-                ability
-                  ? { label: ability.label, value: ability.value, color: ability.color }
-                  : { label: 'Habilidad', value: '—', color: 'text-zinc-500' },
-              ];
-              return (
-                <div
-                  className="rounded-md border border-zinc-700/70 bg-zinc-950/70 px-3 py-2.5"
-                  title={t("Calculado con los atributos de tu personaje y tu joyería")}
-                >
-                  <span className="text-sm uppercase tracking-wider text-amber-500/80 font-semibold">{t("Con tu personaje")}</span>
-                  <div className="mt-1.5 grid grid-cols-3 gap-1.5">
-                    {tiles.map((dt) => (
-                      <div key={dt.label} className="rounded bg-zinc-900/80 px-1.5 py-1.5 text-center">
-                        <div className="text-sm uppercase tracking-wider text-zinc-400">{t(dt.label)}</div>
-                        <div className={`text-base font-semibold tabular-nums ${dt.color ?? 'text-zinc-100'}`}>{dt.value}</div>
-                        {dt.sub && <div className="text-sm text-zinc-400 tabular-nums">{dt.sub}</div>}
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="mt-2 pt-1.5 border-t border-zinc-800/80">
-                    <div className="text-sm uppercase tracking-wider text-zinc-500">{t("Desglose por tipo")}</div>
-                    {(Object.entries(r.desglose) as [DamageTypeName, [number, number]][]).map(([tipo, [min, max]]) => (
-                      <div key={tipo} className="flex items-baseline justify-between gap-2 py-0.5">
-                        <span className="text-sm text-zinc-400 inline-flex items-center gap-1">
-                          <span className={`w-1.5 h-1.5 rounded-full ${PHYSICAL_DAMAGE_TYPES.includes(tipo) ? 'bg-orange-500' : 'bg-blue-500'}`} />
-                          <DamageIcon type={tipo} /> {t(DAMAGE_TYPE_LABELS[tipo] || tipo)}
-                        </span>
-                        <span className="text-base text-zinc-100 tabular-nums">{min === max ? min : `${min} – ${max}`}</span>
-                      </div>
-                    ))}
-                    {(Object.entries(r.specialDamagePerType) as [DamageTypeName, number][]).filter(([, v]) => v > 0).map(([tipo, v]) => (
-                      <div key={`esp-${tipo}`} className="flex items-baseline justify-between gap-2 py-0.5" title={t("Daño especial de gemas: solo lo reduce el factor de protección (PF)")}>
-                        <span className="text-sm text-zinc-400 inline-flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
-                          <DamageIcon type={tipo} /> {t(DAMAGE_TYPE_LABELS[tipo] || tipo)}
-                          <span className="text-purple-400/80">{t('especial')}</span>
-                        </span>
-                        <span className="text-base text-purple-300 tabular-nums">+{v}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              );
-            })()}
-
-            <div className="rounded-md border border-zinc-700/70 bg-zinc-950/70 px-3 py-2.5">
-              <span className="text-sm uppercase tracking-wider text-amber-500/80 font-semibold">{t("Habilidades con esta arma")}</span>
-              <div className="mt-1.5">
-                <AbilityTable weapon={selectedDetail.weapon} calc={selectedDetail.result} subclase={character.subclase} compact />
+          <WeaponDetail
+            weapon={selectedDetail.weapon}
+            result={selectedDetail.result}
+            subclase={character.subclase}
+            actions={
+              <div className="grid grid-cols-2 gap-2">
+                <Button size="sm" className="w-full" onClick={() => loadInBuild(selectedDetail.weapon)}>{t("Usar en el Build")}</Button>
+                <Button size="sm" variant="secondary" className="w-full" onClick={() => addToCompare(selectedDetail.weapon.id)}>{t("Agregar a Comparar")}</Button>
               </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <Button size="sm" className="w-full" onClick={() => loadInBuild(selectedDetail.weapon)}>{t("Usar en el Build")}</Button>
-              <Button size="sm" variant="secondary" className="w-full" onClick={() => addToCompare(selectedDetail.weapon.id)}>{t("Agregar a Comparar")}</Button>
-            </div>
-          </div>
+            }
+          />
         )}
       </Modal>
     </div>
