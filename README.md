@@ -11,7 +11,7 @@ Todo corre en el navegador: no hay cuentas ni servidor. Lo que cargás queda gua
 | Ruta | Qué hace |
 |---|---|
 | `/` | Home: qué es la herramienta y acceso a cada sección |
-| `/build` | Build guiado en 4 pasos: personaje, arma y joyería, armadura y simulación contra un enemigo. Paneles fijos de "Daño por golpe" y "Estado de armadura". Acepta cualquier arma de la clase (ver abajo) |
+| `/build` | Build guiado en 4 pasos: personaje, arma y joyería, armadura y simulación contra un enemigo, con Escenario de poderes ([docs/ESCENARIO-PODERES.md](docs/ESCENARIO-PODERES.md)). Paneles fijos de "Daño por golpe" y "Estado de armadura". Acepta cualquier arma de la clase (ver abajo) |
 | `/armas` | Mis armas: precargadas y personalizadas, con bonus, gemas y muescas según la rareza. Filtro por clase, subclase y tipo ([docs/PRECARGADOS.md](docs/PRECARGADOS.md)) |
 | `/joyeria` | Mis joyas (anillos y amuleto, hasta 4 bonus) para precargar en el Build, con la joyería Warmaster precargada |
 | `/armadura` | Sets de armadura, protección por pieza y comparación ([docs/ARMADURA.md](docs/ARMADURA.md)) |
@@ -122,6 +122,14 @@ trae (`isEmptyArmorPiece`). Fórmulas, orden del cálculo, trampas conocidas, un
 (Élite vs Dragón) y una lista de control para secciones nuevas: [docs/ARMADURA.md](docs/ARMADURA.md).
 
 `npm run check:armor` recalcula ese caso con el motor real y avisa si algún número cambió.
+
+## Poderes en la Simulación
+
+Las dos pestañas de la Simulación tienen un **Escenario**: tus poderes, buffs y debuffs de aliados, y poderes
+del enemigo y sus aliados, con nivel y buscador. `src/lib/powers.ts` traduce los efectos del Entrenador a
+modificadores que entran en los pasos de `Formulas.md` (daño por tipo, atributos, Bonus de daño, crítico,
+velocidad, protección y resistencias). La simulación corre con y sin poderes con la misma semilla.
+Grupos, dónde entra cada efecto, topes y trampas: [docs/ESCENARIO-PODERES.md](docs/ESCENARIO-PODERES.md).
 
 ## Crafteo
 
