@@ -2,6 +2,7 @@ import type { Clase, Subclase, MainStat } from '@/types/character';
 import type { ArmorSlot, ArmorBonusType, ProtectionQuality, ArmorPiece, ArmorRareza, ArmorFamilia } from '@/types/armor';
 import type { DamageTypeName, MuescaSpeedType, MuescaType, Rareza } from '@/types/weapon';
 import type { JewelryBonusType } from '@/types/jewelry';
+import { armorFamilyDef } from '@/data/armor-families';
 
 // Multiplicador de atributo por subclase
 export const ATTRIBUTE_MULTIPLIERS: Record<Subclase, number> = {
@@ -135,26 +136,12 @@ export function pieceRareza(piece: Pick<ArmorPiece, 'rareza'> | undefined, setRa
   return piece?.rareza ?? setRareza ?? 'Legendaria';
 }
 
-/**
- * Mejoras de armadura (Resistir +1% / +2%) por pieza segun el set. Los magos tienen menos
- * piezas y por eso cada una lleva mas. El escudo no lleva; el brazalete solo en los sets de superjefes.
- */
-export const ARMOR_UPGRADES_POR_FAMILIA: Record<ArmorFamilia, { mago: number; resto: number; magoPorSlot?: Partial<Record<ArmorSlot, number>> }> = {
-  magnanitas: { mago: 7, resto: 4 },
-  champion: { mago: 5, resto: 3 },
-  dragon: { mago: 4, resto: 2 },
-  // Mercenario (capturas 2026-12-11): la túnica lleva 4 y el sombrero y los guantes 3
-  mercenario: { mago: 4, resto: 2, magoPorSlot: { casco: 3, guanteletes: 3 } },
-  // Superjefes Thorkul, Daen-Rha y Evendim (capturas 2026-12-22): túnica 5, sombrero y guantes 2, y el brazalete lleva 1
-  thorkul: { mago: 5, resto: 2, magoPorSlot: { casco: 2, guanteletes: 2, brazalete: 1 } },
-  daen: { mago: 5, resto: 2, magoPorSlot: { casco: 2, guanteletes: 2, brazalete: 1 } },
-  evendim: { mago: 5, resto: 2, magoPorSlot: { casco: 2, guanteletes: 2, brazalete: 1 } },
-};
+// Mejoras de armadura por familia: ver data/armor-families.ts. El escudo no lleva; el brazalete solo en los superjefes.
 
 /** Maximo de mejoras de una pieza. Sin familia (armadura cargada a mano) se usa el mayor de su clase. */
 export function maxArmorUpgrades(familia: ArmorFamilia | undefined, clase: Clase, slot: ArmorSlot): number {
   if (!familia) return clase === 'Mago' ? 7 : 4;
-  const limits = ARMOR_UPGRADES_POR_FAMILIA[familia];
+  const limits = armorFamilyDef(familia).upgrades;
   if (slot === 'escudo') return 0;
   if (slot === 'brazalete') return clase === 'Mago' ? limits.magoPorSlot?.brazalete ?? 0 : 0;
   if (clase === 'Mago') return limits.magoPorSlot?.[slot] ?? limits.mago;

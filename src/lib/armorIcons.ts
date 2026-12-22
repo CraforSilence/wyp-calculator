@@ -1,17 +1,18 @@
 import type { ArmorSlot } from '@/types/armor';
+import { ARMOR_FAMILIES, ARMOR_FAMILY_IDS, type ArmorFamilyDef } from '@/data/armor-families';
 
 /**
  * Miniaturas del juego de las piezas de los sets precargados (capturas del 2026-12-19).
  * Archivos en public/armaduras/<familia>-<subclase>-<pieza>.webp (Magnanitas y Champion, un ícono por subclase)
  * o <familia>-<clase>-<pieza>.webp (superjefes, 2026-12-22: las dos subclases de una clase usan las mismas piezas).
  */
-const FAMILIES: Record<string, { idPrefix: string; file: string; byClass?: boolean }> = {
-  magnanitas: { idPrefix: 'magnantias-', file: 'magnanitas' },
-  champion: { idPrefix: 'champion-', file: 'champion' },
-  thorkul: { idPrefix: 'thorkul-', file: 'thorkul', byClass: true },
-  daen: { idPrefix: 'daen-', file: 'daen', byClass: true },
-  evendim: { idPrefix: 'evendim-', file: 'evendim', byClass: true },
-};
+// Las familias con íconos y cómo se arma el archivo salen del registro (data/armor-families.ts)
+const FAMILIES: Record<string, { idPrefix: string; file: string; byClass: boolean }> = Object.fromEntries(
+  ARMOR_FAMILY_IDS.flatMap((f) => {
+    const { icons, idPrefix } = ARMOR_FAMILIES[f] as ArmorFamilyDef;
+    return icons ? [[f, { idPrefix, file: f, byClass: icons === 'byClass' }]] : [];
+  }),
+);
 const CLASS_OF: Record<string, string> = {
   caballero: 'guerrero', barbaro: 'guerrero', tirador: 'arquero', cazador: 'arquero', brujo: 'mago', conjurador: 'mago',
 };

@@ -32,12 +32,15 @@ import { ArmorSetIcon, armorFamily, type ArmorFamily } from '@/components/icons/
 import { IconSelect } from '@/components/ui/IconSelect';
 import { signedValue } from '@/lib/bonusDisplay';
 import { armorPieceIcon } from '@/lib/armorIcons';
+import { ARMOR_FAMILIES, ARMOR_FAMILY_IDS } from '@/data/armor-families';
 
 /** Grupo de cada familia de sets base en el precargador. */
 const FAMILY_GROUP: Record<ArmorFamily, string> = {
-  propio: 'Mis sets', champion: 'Champion', magnanita: 'Magnanita', dragon: 'Dragón', mercenario: 'Mercenario', thorkul: 'Thorkul', daen: 'Daen-Rha', evendim: 'Evendim', otro: 'Otros sets base',
-};
-const FAMILY_ORDER: ArmorFamily[] = ['propio', 'champion', 'magnanita', 'dragon', 'mercenario', 'thorkul', 'daen', 'evendim', 'otro'];
+  propio: 'Mis sets',
+  ...Object.fromEntries(ARMOR_FAMILY_IDS.map((f) => [f, ARMOR_FAMILIES[f].group])),
+  otro: 'Otros sets base',
+} as Record<ArmorFamily, string>;
+const FAMILY_ORDER: ArmorFamily[] = ['propio', ...ARMOR_FAMILY_IDS, 'otro'];
 
 // Orden intercalado: físicos a la izquierda, mágicos a la derecha en grid-cols-2
 const DAMAGE_TYPES_PAIRED = PHYSICAL_DAMAGE_TYPES.flatMap((p, i) => [p, MAGICAL_DAMAGE_TYPES[i]]);

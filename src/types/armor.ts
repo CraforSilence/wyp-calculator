@@ -1,4 +1,5 @@
 import type { DamageTypeName } from './weapon';
+import type { ArmorFamilia } from '@/data/armor-families';
 
 export type ArmorSlot =
   | 'pechera' | 'casco' | 'perneras' | 'hombreras'
@@ -10,8 +11,8 @@ export type ProtectionQuality =
 /** Rareza de una pieza de armadura. Artesano existe solo en armaduras (Magnanitas, Champion). */
 export type ArmorRareza = 'Mágica' | 'Épica' | 'Legendaria' | 'Arcana' | 'Artesano';
 
-/** Familia de los sets precargados: define cuantas mejoras de armadura lleva cada pieza. */
-export type ArmorFamilia = 'magnanitas' | 'champion' | 'dragon' | 'mercenario' | 'thorkul' | 'daen' | 'evendim';
+/** Familia de los sets precargados: define cuantas mejoras de armadura lleva cada pieza (ver data/armor-families.ts). */
+export type { ArmorFamilia };
 
 export type GeneralDamageType = 'fisico' | 'magico';
 

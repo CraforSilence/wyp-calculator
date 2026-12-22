@@ -25,6 +25,7 @@ import type { Clase } from '@/types/character';
 import { useT } from '@/i18n/I18nProvider';
 import { DamageIcon } from '@/components/icons/StatIcons';
 import { armorIconByFamilia } from '@/lib/armorIcons';
+import { ARMOR_FAMILIES, ARMOR_FAMILY_IDS } from '@/data/armor-families';
 
 // "N/A" deja la calidad sin cargar; el resto sale de PROTECTION_FACTORS
 const QUALITY_OPTIONS = [{ value: '', label: 'N/A' }, ...PROTECTION_QUALITY_OPTIONS];
@@ -185,13 +186,7 @@ export function ArmorSetForm({ onSave, editingSet, onCancel }: ArmorSetFormProps
             onChange={(e) => setFamilia(e.target.value as ArmorFamilia | '')}
             options={[
               { value: '', label: 'Otro' },
-              { value: 'magnanitas', label: 'Magnanitas' },
-              { value: 'champion', label: 'Champion' },
-              { value: 'dragon', label: 'Dragon' },
-              { value: 'mercenario', label: 'Mercenario' },
-              { value: 'thorkul', label: 'Thorkul' },
-              { value: 'daen', label: 'Daen-Rha' },
-              { value: 'evendim', label: 'Evendim' },
+              ...ARMOR_FAMILY_IDS.map((f) => ({ value: f, label: ARMOR_FAMILIES[f].label })),
             ]}
           />
         </div>
