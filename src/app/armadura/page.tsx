@@ -24,6 +24,8 @@ import type { CatalogArmorSet } from '@/types/armor';
 import type { Subclase } from '@/types/character';
 import { useT } from '@/i18n/I18nProvider';
 import { useFormScroll } from '@/hooks/useFormScroll';
+import { ClassIcon, SubclassIcon } from '@/components/icons/CharacterIcons';
+import { SearchInput, matchesSearch } from '@/components/ui/SearchInput';
 
 export default function ArmaduraPage() {
   const t = useT();
@@ -45,6 +47,7 @@ export default function ArmaduraPage() {
   const [viewingSet, setViewingSet] = useState<CatalogArmorSet | null>(null);
   const [claseFilter, setClaseFilter] = useState<'Todas' | 'Guerrero' | 'Arquero' | 'Mago'>('Todas');
   const [subclaseFilter, setSubclaseFilter] = useState<string>('Todas');
+  const [query, setQuery] = useState('');
 
   // Vista de los sets: tarjetas (como Armas) o tabla. Se recuerda en el navegador.
   const [view, setView] = useState<'cards' | 'list'>('cards');
@@ -75,16 +78,16 @@ export default function ArmaduraPage() {
   const filterByClaseAndSubclase = (s: CatalogArmorSet) => {
     if (claseFilter !== 'Todas' && s.clase !== claseFilter) return false;
     if (subclaseFilter !== 'Todas' && s.subclase && s.subclase !== subclaseFilter) return false;
-    return true;
+    return matchesSearch(query, `${s.nombre} ${t(s.clase)} ${s.subclase ? t(s.subclase) : ''} ${s.notas ?? ''}`);
   };
 
   const allBaseSets = useMemo(() =>
     allBaseSetsUnfiltered.filter(filterByClaseAndSubclase),
-    [allBaseSetsUnfiltered, claseFilter, subclaseFilter]
+    [allBaseSetsUnfiltered, claseFilter, subclaseFilter, query, t]
   );
   const allCustomSets = useMemo(() =>
     allCustomSetsUnfiltered.filter(filterByClaseAndSubclase),
-    [allCustomSetsUnfiltered, claseFilter, subclaseFilter]
+    [allCustomSetsUnfiltered, claseFilter, subclaseFilter, query, t]
   );
   const selectedSets = useMemo(() => sets.filter((s) => selectedIds.includes(s.id)), [sets, selectedIds]);
 
@@ -186,24 +189,31 @@ export default function ArmaduraPage() {
 
       {/* Filters */}
       <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="flex items-center gap-2">
+        <SearchInput
+          value={query}
+          onChange={setQuery}
+          placeholder={t('Buscar set por nombre o subclase...')}
+          className="w-full sm:max-w-md"
+        />
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm text-zinc-400">{t("Clase:")}</span>
           {(['Todas', 'Guerrero', 'Arquero', 'Mago'] as const).map((c) => (
             <button
               key={c}
               onClick={() => { setClaseFilter(c); setSubclaseFilter('Todas'); }}
-              className={`px-3 py-1 rounded text-sm border transition-colors cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1 rounded text-sm border transition-colors cursor-pointer ${
                 claseFilter === c
                   ? 'bg-amber-900/30 border-amber-700 text-amber-300'
                   : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-zinc-200'
               }`}
             >
+              {c !== 'Todas' && <ClassIcon clase={c} className="w-5 h-5 -my-1" />}
               {t(c)}
             </button>
           ))}
         </div>
         {subclaseOptions.length > 0 && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm text-zinc-400">{t("Subclase:")}</span>
             <button
               onClick={() => setSubclaseFilter('Todas')}
@@ -219,13 +229,14 @@ export default function ArmaduraPage() {
               <button
                 key={sc}
                 onClick={() => setSubclaseFilter(sc)}
-                className={`px-3 py-1 rounded text-sm border transition-colors cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1 rounded text-sm border transition-colors cursor-pointer ${
                   subclaseFilter === sc
                     ? 'bg-cyan-900/30 border-cyan-700 text-cyan-400'
                     : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-zinc-200'
                 }`}
               >
-                {sc}
+                <SubclassIcon subclase={sc as Subclase} className="w-5 h-5 -my-1" />
+                {t(sc)}
               </button>
             ))}
           </div>
@@ -355,6 +366,12 @@ export default function ArmaduraPage() {
               </button>
             )}
           </section>
+        )}
+
+        {sets.length > 0 && allBaseSets.length === 0 && allCustomSets.length === 0 && (
+          <div className="text-center py-12 text-zinc-400">
+            <p>{t('Nada coincide con esa búsqueda.')}</p>
+          </div>
         )}
 
         {sets.length === 0 && (

@@ -25,6 +25,8 @@ import type { Clase, Subclase } from '@/types/character';
 import { useT } from '@/i18n/I18nProvider';
 import { WeaponIcon } from '@/components/icons/WeaponIcon';
 import { useFormScroll } from '@/hooks/useFormScroll';
+import { ClassIcon, SubclassIcon } from '@/components/icons/CharacterIcons';
+import { SearchInput, matchesSearch } from '@/components/ui/SearchInput';
 
 export default function ArmasPage() {
   const t = useT();
@@ -46,6 +48,7 @@ export default function ArmasPage() {
   const [subclaseFilter, setSubclaseFilter] = useState<'Todas' | Subclase>('Todas');
   const [subcatFilter, setSubcatFilter] = useState<'Todas' | Subcategoria>('Todas');
   const [showImport, setShowImport] = useState(false);
+  const [query, setQuery] = useState('');
 
   type CalcItem = { weapon: Weapon; result: ReturnType<typeof calcWeaponDamage> };
 
@@ -78,7 +81,8 @@ export default function ArmasPage() {
   const filterItems = (r: CalcItem) => {
     if (!matchesClass(r.weapon)) return false;
     if (subcatFilter !== 'Todas' && r.weapon.subcategoria !== subcatFilter) return false;
-    return true;
+    const w = r.weapon;
+    return matchesSearch(query, `${w.nombre} ${t(w.clase)} ${w.subclase ? t(w.subclase) : ''} ${t(w.subcategoria)} ${w.rareza ?? ''}`);
   };
 
   // Helper: group items by clase -> subcategoria
@@ -94,8 +98,8 @@ export default function ArmasPage() {
     return map;
   };
 
-  const allBaseResults = useMemo(() => calcResults.filter((r) => r.weapon.isDefault).filter(filterItems), [calcResults, claseFilter, subclaseFilter, subcatFilter]);
-  const allCustomResults = useMemo(() => calcResults.filter((r) => !r.weapon.isDefault).filter(filterItems), [calcResults, claseFilter, subclaseFilter, subcatFilter]);
+  const allBaseResults = useMemo(() => calcResults.filter((r) => r.weapon.isDefault).filter(filterItems), [calcResults, claseFilter, subclaseFilter, subcatFilter, query, t]);
+  const allCustomResults = useMemo(() => calcResults.filter((r) => !r.weapon.isDefault).filter(filterItems), [calcResults, claseFilter, subclaseFilter, subcatFilter, query, t]);
 
   const baseShowMore = useShowMore(allBaseResults);
   const customShowMore = useShowMore(allCustomResults);
@@ -159,24 +163,31 @@ export default function ArmasPage() {
 
       {/* Filters */}
       <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="flex items-center gap-2">
+        <SearchInput
+          value={query}
+          onChange={setQuery}
+          placeholder={t('Buscar arma por nombre, tipo, rareza...')}
+          className="w-full sm:max-w-md"
+        />
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm text-zinc-400">{t("Clase:")}</span>
           {(['Todas', 'Guerrero', 'Arquero', 'Mago'] as const).map((c) => (
             <button
               key={c}
               onClick={() => { setClaseFilter(c); setSubclaseFilter('Todas'); setSubcatFilter('Todas'); }}
-              className={`px-3 py-1 rounded text-sm border transition-colors cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1 rounded text-sm border transition-colors cursor-pointer ${
                 claseFilter === c
                   ? 'bg-amber-900/30 border-amber-700 text-amber-300'
                   : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-zinc-200'
               }`}
             >
+              {c !== 'Todas' && <ClassIcon clase={c} className="w-5 h-5 -my-1" />}
               {t(c)}
             </button>
           ))}
         </div>
         {subclaseOptions.length > 0 && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm text-zinc-400">{t("Subclase:")}</span>
             <button
               onClick={() => { setSubclaseFilter('Todas'); setSubcatFilter('Todas'); }}
@@ -192,13 +203,14 @@ export default function ArmasPage() {
               <button
                 key={sc}
                 onClick={() => { setSubclaseFilter(sc); setSubcatFilter('Todas'); }}
-                className={`px-3 py-1 rounded text-sm border transition-colors cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1 rounded text-sm border transition-colors cursor-pointer ${
                   subclaseFilter === sc
                     ? 'bg-cyan-900/30 border-cyan-700 text-cyan-400'
                     : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-zinc-200'
                 }`}
               >
-                <WeaponIcon subcategoria={sc} /> {t(sc)}
+                <SubclassIcon subclase={sc} className="w-5 h-5 -my-1" />
+                {t(sc)}
               </button>
             ))}
           </div>
@@ -362,6 +374,12 @@ export default function ArmasPage() {
               </button>
             )}
           </section>
+        )}
+
+        {weapons.length > 0 && allBaseResults.length === 0 && allCustomResults.length === 0 && (
+          <div className="text-center py-12 text-zinc-400">
+            <p>{t('Nada coincide con esa búsqueda.')}</p>
+          </div>
         )}
 
         {weapons.length === 0 && (

@@ -7,6 +7,7 @@ import type { CatalogArmorSet, ArmorBonus, ArmorBonusType } from '@/types/armor'
 import type { DamageTypeName } from '@/types/weapon';
 import { useT } from '@/i18n/I18nProvider';
 import { signedValue } from '@/lib/bonusDisplay';
+import { armorSetIcon } from '@/lib/armorIcons';
 
 /**
  * Totaliza bonuses de piezas + mejoras + conjunto, agrupando por tipo. Con subclase cuenta solo
@@ -119,10 +120,24 @@ export function ArmorSetTable({
                   </td>
                 )}
                 <td className="py-2 px-3">
-                  <span className="text-zinc-100 font-medium">{set.nombre}</span>
-                  {set.notas && (
-                    <span className="block text-sm text-zinc-400 mt-0.5">{set.notas}</span>
-                  )}
+                  <div className="flex items-center gap-2.5">
+                    {(() => {
+                      const icon = armorSetIcon(set.id);
+                      return icon ? (
+                        <img src={icon} alt="" className="shrink-0 w-9 h-9 rounded object-cover" loading="lazy" />
+                      ) : (
+                        <span className="inline-flex shrink-0 items-center justify-center w-9 h-9 rounded border border-zinc-700 bg-zinc-800 p-1">
+                          <img src={set.clase === 'Mago' ? '/icons/tunica.svg' : '/icons/pechera.svg'} alt="" className="w-full h-full object-contain" />
+                        </span>
+                      );
+                    })()}
+                    <div className="min-w-0">
+                      <span className="text-zinc-100 font-medium">{set.nombre}</span>
+                      {set.notas && (
+                        <span className="block text-sm text-zinc-400 mt-0.5">{set.notas}</span>
+                      )}
+                    </div>
+                  </div>
                 </td>
                 <td className="py-2 px-3 text-zinc-300 text-sm">
                   {t(set.clase)}
