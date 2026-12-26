@@ -1,0 +1,15 @@
+---
+paths:
+  - "src/app/**"
+  - "src/components/**"
+  - "src/i18n/**"
+---
+
+# Pantallas
+- Todo texto visible pasa por `t('texto en español')`, y su traducción va en `src/i18n/en.ts` en el mismo cambio. Para resaltar partes, `rich()`.
+- Los nombres de armas y sets precargados no se traducen.
+- Los íconos de equipo salen de `scripts/build-icons.mjs`: se edita el script, no el SVG. Se ven juntos en `/iconos`.
+- La CSP solo permite recursos propios: una imagen o un pedido externo falla. Lo de afuera pasa por una ruta de `src/app/api/`.
+- `/guerra` lee el HTML de la página oficial. Si `parseWarStatus` tira error, lo más probable es que la oficial haya cambiado.
+- Leer el navegador (`localStorage`, idioma) recién después de montar, para que coincida con lo que manda el servidor.
+- Next.js es una versión nueva: ante la duda, `node_modules/next/dist/docs/`.
