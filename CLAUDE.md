@@ -12,7 +12,7 @@ No están vinculados, así que el flujo es **manual**:
 
 1. **Deploy a Vercel**: `npx vercel --prod` (desde regnum-calc/)
 2. **Commit**: crear commits descriptivos con los cambios
-3. **Push a GitHub**: `git push origin master`
+3. **Push a GitHub**: `git push origin dev` (a `master` se pasa por PR)
 
 - **Vercel**: proyecto `wypforge` en cuenta `danu-projects` (https://wypforge.vercel.app)
 - **GitHub**: repo `CraforSilence/wyp-calculator`
@@ -35,3 +35,12 @@ git config user.email "CraforSilence@users.noreply.github.com"
 - `style:` cambios visuales/UI
 - `chore:` mantenimiento, assets, config
 - `rebrand:` cambios de nombre/identidad
+
+## Ramas
+- `dev`: se trabaja y se prueba acá.
+- `master`: producción. Recibe `dev` por PR, solo cuando el usuario lo pide.
+
+## Al terminar una tarea
+Toda tarea terminada y probada **se sube a GitHub, sin pedir permiso**, con la skill `terminar`. Solo se pide permiso si no se pudo probar. Los hooks de `.claude/` lo controlan: no saltearlos con `git push` directo.
+
+La skill hace los pasos 2 y 3 de "Deploy workflow". El deploy a Vercel (paso 1) es aparte y se hace cuando el usuario lo pide.

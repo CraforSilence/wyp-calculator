@@ -1,0 +1,33 @@
+{
+  "repo": "CraforSilence/wyp-calculator",
+  "cuenta": "CraforSilence",
+  "ramaPruebas": "dev",
+  "ramasProduccion": [
+    "master"
+  ],
+  "basicas": true,
+  "pasos": [
+    {
+      "nombre": "Tipos",
+      "cmd": "npx tsc --noEmit",
+      "requiere": [
+        "node_modules"
+      ]
+    },
+    {
+      "nombre": "Cálculo de armadura",
+      "cmd": "npm run check:armor",
+      "requiere": [
+        "node_modules"
+      ]
+    },
+    {
+      "nombre": "Build",
+      "cmd": "npm run build",
+      "requiere": [
+        "node_modules"
+      ],
+      "despues": true
+    }
+  ]
+}
