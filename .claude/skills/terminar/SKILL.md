@@ -1,11 +1,11 @@
 ---
 name: terminar
-description: Prueba, hace el commit y sube a GitHub una tarea terminada. Usar siempre al completar una función, arreglo o cambio de documentación, antes de decir que está listo, y cuando el usuario pida subir o commitear.
+description: Prueba, hace el commit y sube a `dev` de GitHub una tarea terminada. Usar siempre, enseguida, al completar una función, arreglo o cambio de documentación, antes de decir que está listo, y cuando el usuario pida subir o commitear.
 ---
 
 # Terminar una tarea
 
-Todo lo terminado y probado se sube, sin pedir permiso. Solo se pide permiso si no se pudo probar.
+Apenas una función está terminada y probada, se sube a `dev`, sin pedir permiso y antes de empezar otra cosa. Solo se pide permiso si no se pudo probar.
 
 1. **Revisar** `git status` y `git diff`: que esté solo lo de esta tarea, sin claves ni archivos de prueba.
 2. **Probar el cambio.** Si cambió el Build, el motor o los filtros, correr `npm run test:e2e` (primera vez: `npx playwright install chromium`). Mirar la pantalla en español y en inglés.
@@ -21,7 +21,7 @@ Todo lo terminado y probado se sube, sin pedir permiso. Solo se pide permiso si 
 **Mensaje.** `feat:`, `fix:`, `style:`, `chore:` o `docs:`, en español.
 
 ## Pruebas automáticas
-- Tipos: `npx tsc --noEmit`
+- Tipos: `npx next typegen && npx tsc --noEmit` (el primero genera los tipos de las rutas)
 - Cálculo de armadura: `npm run check:armor`
 - Build: `npm run build`
 
@@ -37,5 +37,6 @@ Son básicas: no alcanzan para decir que la función anda. Por eso `--probado` e
 
 ## Ramas
 `dev` es para trabajar y probar; `master`, producción. Se trabaja en `dev`, o en una rama que sale de ahí.
+- Todo termina en `dev`. Desde otra rama, el script le une lo nuevo de `dev`, vuelve a probar y sube las dos. Si chocan, no sube: resolver y repetir.
 - El script nunca sube a `master`: si se está ahí, pasa los cambios a `dev`.
 - Pasar `dev` a `master` es por PR (`gh pr create --base master --head dev`) y **solo cuando el usuario lo pide**.
