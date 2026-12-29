@@ -46,6 +46,8 @@ const SLUGS: Record<string, string> = {
   "Lingote de aleación de acero": "lingote-de-aleacion-de-acero",
   "Xymerald": "xymerald",
   "Mineral de xymerald": "mineral-de-xymerald",
+  // Ítems de crafteo (recorte del tooltip, 2026-12-29)
+  "Artefacto de Transmutación": "artefacto-de-transmutacion",
   // Botín de los superjefes (recortes de 19 px de las recetas de sus armaduras, 2026-12-22)
   "Esencia pútrida de Thorkul": "esencia-putrida-de-thorkul",
   "Punta de púa de Thorkul": "punta-de-pua-de-thorkul",

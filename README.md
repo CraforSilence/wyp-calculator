@@ -22,6 +22,7 @@ Todo corre en el navegador: no hay cuentas ni servidor. Lo que cargás queda gua
 | `/crafteo` | Tabla de daño: (+X) de armas, arcos y báculos crafteados por material, calidad y rareza ([docs/CRAFTEO.md](docs/CRAFTEO.md)) |
 | `/crafteo/armas-y-armaduras` | Armas de superjefes, dragones y jefes de reino, y sets de Magnanita, con stats y receta ([docs/GUIA-CRAFTEO.md](docs/GUIA-CRAFTEO.md)) |
 | `/crafteo/materiales` | Recetas de materiales con buscador, mapa de recolección, mejoras de material con desglose y simulador de mejora ([docs/GUIA-CRAFTEO.md](docs/GUIA-CRAFTEO.md)) |
+| `/crafteo/items` | Ítems de crafteo: Artefacto de Transmutación, con qué modificadores se cambian entre sí ([docs/GUIA-CRAFTEO.md](docs/GUIA-CRAFTEO.md)) |
 | `/guerra` | Estado de guerra de RA en vivo: fuertes, castillos, murallas, gemas y reliquias, con mapa propio |
 | `/battlezone` | Battlezones: si está abierta, cuenta regresiva y horarios de la semana en tu hora local |
 | `/importar` | Import general: pegás cualquier código o link y te lleva a su sección |
@@ -141,8 +142,9 @@ en báculos. Las celdas sin datos reales del juego se marcan como estimadas.
 Datos en `src/data/crafting.ts`. Cómo se armó, qué falta confirmar y cómo agregar tooltips nuevos:
 [docs/CRAFTEO.md](docs/CRAFTEO.md).
 
-El menú Crafteo suma dos páginas con pestañas: **Armas y armaduras** (armas de jefes y sets de Magnanita) y
-**Materiales y mejoras** (recetas de materiales, mapa de recolección, mejoras de material y simulador). El desglose de
+El menú Crafteo suma tres páginas con pestañas: **Armas y armaduras** (armas de jefes y sets de Magnanita),
+**Materiales y mejoras** (recetas de materiales, mapa de recolección, mejoras de material y simulador) e
+**Ítems de crafteo** (Artefacto de Transmutación). El desglose de
 cada mejora se calcula con las recetas reales; el simulador usa la misma fórmula de la Tabla de daño. Todo en
 [docs/GUIA-CRAFTEO.md](docs/GUIA-CRAFTEO.md).
 

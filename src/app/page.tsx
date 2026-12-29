@@ -77,6 +77,12 @@ const CRAFT_SECTIONS = [
     icon: '/icons/crafteo.svg',
     description: 'Qué pide cada material, cómo se mejora un ítem al material siguiente y dónde se recolecta todo.',
   },
+  {
+    href: '/crafteo/items',
+    title: 'Ítems de crafteo',
+    icon: '/icons/crafteo.svg',
+    description: 'Ítems especiales para modificar tu equipo: qué hacen y qué permiten.',
+  },
 ];
 
 const EQUIPMENT_SECTIONS = [

@@ -1,15 +1,16 @@
 # Guía de crafteo
 
-El menú **Crafteo** tiene tres páginas:
+El menú **Crafteo** tiene cuatro páginas:
 
 | Ruta | Pestañas | Qué muestra |
 |---|---|---|
 | `/crafteo` | Armas · Arcos · Báculos | Tabla de daño (+X) por material, calidad y rareza ([CRAFTEO.md](CRAFTEO.md)) |
 | `/crafteo/armas-y-armaduras` | Armas de jefes · Sets de Magnanita | Equipo que se craftea, con stats y receta |
 | `/crafteo/materiales` | Materiales · Mapa de materiales │ Mejoras · Simular mejora | Recetas de materiales, dónde se recolectan, mejoras de material y simulador |
+| `/crafteo/items` | Artefacto de Transmutación | Ítems especiales que modifican el equipo; una pestaña por ítem |
 
-Las dos últimas usan el mismo componente de página con pestañas, `src/components/crafting-guide/GuidePage.tsx`.
-Cada pestaña es una entrada de `GEAR_TOPICS` o `MATERIAL_TOPICS` en `src/components/crafting-guide/topics.tsx`.
+Las tres últimas usan el mismo componente de página con pestañas, `src/components/crafting-guide/GuidePage.tsx`.
+Cada pestaña es una entrada de `GEAR_TOPICS`, `MATERIAL_TOPICS` o `ITEM_TOPICS` en `src/components/crafting-guide/topics.tsx`.
 
 - El `id` de cada pestaña va en la URL (`/crafteo/materiales#mapa`) para compartirla.
 - `newGroup: true` dibuja una línea separadora antes de esa pestaña.
@@ -95,9 +96,21 @@ Cómo se pasó la imagen original (scripts fuera del repo):
 Son 58 zonas de 13 materiales. Las coordenadas están en píxeles del mapa base (1500×1503). "Se usa para" de cada
 material sale de `usagesOf()`.
 
+## Ítems de crafteo
+
+### Artefacto de Transmutación
+
+`TransmutationArtifact.tsx` + `src/data/transmutation.ts`. Se elige un modificador y muestra por cuáles se cambia.
+
+- **Confirmado** (tooltip del juego y usuario, 2026-12-29): los cinco atributos entre sí, daño por daño y resistencia
+  por resistencia del mismo tipo. No permite velocidad de invocación por velocidad de ataque, ni salud por maná.
+- **Sin confirmar**: las resistencias físicas entre sí (solo hay ejemplo de fuego por hielo) y si se puede pasar de un
+  tipo físico a uno mágico.
+- Faltan la receta y el costo.
+
 ## Íconos de ítems
 
-`public/crafteo/iconos/` (42) y `src/data/item-icons.ts`: recortes de las capturas de crafteo (ícono grande de "Ítem a
+`public/crafteo/iconos/` y `src/data/item-icons.ts`: recortes de las capturas de crafteo (ícono grande de "Ítem a
 obtener" para los materiales que se craftean; ícono chico de "Ítems necesarios" para los crudos). `ItemIcon` los busca
 por nombre sin importar tildes; si un ítem no tiene ícono, no muestra nada. Falta el botín propio de cada jefe.
 
