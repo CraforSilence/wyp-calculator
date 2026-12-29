@@ -16,6 +16,7 @@ const BY_LABEL: Record<string, StatIconId> = {
   'Daño mágico': 'fuego',
   'Resistencia física': 'resistFisico',
   'Resistencia mágica': 'resistMagico',
+  'Resistencias de las mejoras de armadura': 'armadura',
   'Velocidad de ataque': 'attackSpeed',
   'Velocidad de invocación': 'castSpeed',
   'Salud': 'vida',

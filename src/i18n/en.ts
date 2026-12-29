@@ -1587,6 +1587,7 @@ export const EN: Record<string, string> = {
   'Cualquiera por otro de su mismo grupo.': 'Any of them for another in the same group.',
   'No se puede cambiar': 'Cannot be changed',
   '(por ningún otro)': '(for any other)',
+  'Resistencias de las mejoras de armadura': 'Resistances from armor upgrades',
   'Resistencia física': 'Physical resistance',
   'Resistencia mágica': 'Magical resistance',
   'Resistencia a fuego': 'Fire resistance',

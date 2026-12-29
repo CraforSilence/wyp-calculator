@@ -105,7 +105,8 @@ material sale de `usagesOf()`.
 - **Se puede** (usuario, 2026-12-29): los cinco atributos entre sí, daño físico por físico, daño mágico por mágico,
   resistencia física por física y resistencia mágica por mágica (si el ítem ya la trae).
 - **No se puede**: pasar de físico a mágico (ni en daño ni en resistencia), velocidad de invocación por velocidad de
-  ataque, salud por maná, ni cambiar la chance de crítico.
+  ataque, salud por maná, ni cambiar la chance de crítico. Tampoco cuentan las resistencias que
+  dan las mejoras de armadura: solo las que el ítem trae como modificador.
 - Faltan la receta y el costo.
 
 ## Íconos de ítems

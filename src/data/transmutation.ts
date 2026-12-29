@@ -21,4 +21,4 @@ export const TRANSMUTATION_BLOCKED: [string, string][] = [
 ];
 
 /** Modificadores que no se cambian por ningún otro */
-export const TRANSMUTATION_FIXED = ['Chance de crítico'];
+export const TRANSMUTATION_FIXED = ['Chance de crítico', 'Resistencias de las mejoras de armadura'];
