@@ -14,6 +14,8 @@ const BY_LABEL: Record<string, StatIconId> = {
   'Daño crítico': 'critDmg',
   'Daño físico': 'cortante',
   'Daño mágico': 'fuego',
+  'Resistencia física': 'resistFisico',
+  'Resistencia mágica': 'resistMagico',
   'Velocidad de ataque': 'attackSpeed',
   'Velocidad de invocación': 'castSpeed',
   'Salud': 'vida',

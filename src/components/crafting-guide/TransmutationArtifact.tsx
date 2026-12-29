@@ -1,9 +1,8 @@
 import { Fragment } from 'react';
 import { Card } from '@/components/ui/Card';
 import { LabelWithIcon } from '@/components/ui/LabelWithIcon';
-import { StatIcon } from '@/components/icons/StatIcons';
 import type { TFunction } from '@/i18n/I18nProvider';
-import { TRANSMUTATION_BLOCKED, TRANSMUTATION_GROUPS, TRANSMUTATION_ITEM } from '@/data/transmutation';
+import { TRANSMUTATION_BLOCKED, TRANSMUTATION_FIXED, TRANSMUTATION_GROUPS, TRANSMUTATION_ITEM } from '@/data/transmutation';
 import { ItemIcon } from './ItemIcon';
 
 export function TransmutationArtifact({ t }: { t: TFunction }) {
@@ -53,10 +52,12 @@ export function TransmutationArtifact({ t }: { t: TFunction }) {
               <LabelWithIcon label={b} text={t(b)} />
             </li>
           ))}
-          <li className="flex items-center gap-1.5">
-            <StatIcon id="resistMagico" />
-            {t('Resistencias: ninguna, ni siquiera entre sí')}
-          </li>
+          {TRANSMUTATION_FIXED.map((m) => (
+            <li key={m} className="flex flex-wrap items-center gap-2">
+              <LabelWithIcon label={m} text={t(m)} />
+              <span className="text-sm text-zinc-400">{t('(por ningún otro)')}</span>
+            </li>
+          ))}
         </ul>
       </Card>
     </>

@@ -1586,7 +1586,11 @@ export const EN: Record<string, string> = {
   'Se puede cambiar': 'Can be changed',
   'Cualquiera por otro de su mismo grupo.': 'Any of them for another in the same group.',
   'No se puede cambiar': 'Cannot be changed',
-  'Resistencias: ninguna, ni siquiera entre sí': 'Resistances: none, not even between each other',
+  '(por ningún otro)': '(for any other)',
+  'Resistencia física': 'Physical resistance',
+  'Resistencia mágica': 'Magical resistance',
+  'Resistencia a fuego': 'Fire resistance',
+  'Resistencia a eléctrico': 'Lightning resistance',
   // Comparar: tarjeta resumida de arma
   'Chance de pegar crítico': 'Chance to land a critical hit',
   'Mínimo y máximo por golpe, antes de la armadura del enemigo': 'Minimum and maximum per hit, before the enemy armor',
