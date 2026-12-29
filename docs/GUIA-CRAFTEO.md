@@ -100,12 +100,12 @@ material sale de `usagesOf()`.
 
 ### Artefacto de Transmutación
 
-`TransmutationArtifact.tsx` + `src/data/transmutation.ts`. Se elige un modificador y muestra por cuáles se cambia.
+`TransmutationArtifact.tsx` + `src/data/transmutation.ts`. Muestra a la vista, sin selector, qué se puede cambiar y qué no.
 
-- **Confirmado** (tooltip del juego y usuario, 2026-12-29): los cinco atributos entre sí, daño por daño y resistencia
-  por resistencia del mismo tipo. No permite velocidad de invocación por velocidad de ataque, ni salud por maná.
-- **Sin confirmar**: las resistencias físicas entre sí (solo hay ejemplo de fuego por hielo) y si se puede pasar de un
-  tipo físico a uno mágico.
+- **Se puede** (usuario, 2026-12-29): los cinco atributos entre sí, daño físico por físico y daño mágico por mágico.
+- **No se puede**: daño físico por mágico, velocidad de invocación por velocidad de ataque, salud por maná, y
+  ninguna resistencia. El tooltip del juego da de ejemplo "Resistencia a Fuego por Resistencia a Hielo", pero el
+  usuario confirmó que no se cambian.
 - Faltan la receta y el costo.
 
 ## Íconos de ítems

@@ -1,22 +1,12 @@
-'use client';
-
-import { useState } from 'react';
+import { Fragment } from 'react';
 import { Card } from '@/components/ui/Card';
 import { LabelWithIcon } from '@/components/ui/LabelWithIcon';
+import { StatIcon } from '@/components/icons/StatIcons';
 import type { TFunction } from '@/i18n/I18nProvider';
 import { TRANSMUTATION_BLOCKED, TRANSMUTATION_GROUPS, TRANSMUTATION_ITEM } from '@/data/transmutation';
 import { ItemIcon } from './ItemIcon';
 
-const ROWS = [
-  ...TRANSMUTATION_GROUPS,
-  { label: 'No se pueden cambiar', mods: TRANSMUTATION_BLOCKED.flat(), unconfirmed: false },
-];
-
 export function TransmutationArtifact({ t }: { t: TFunction }) {
-  const [mod, setMod] = useState(TRANSMUTATION_GROUPS[0].mods[0]);
-  const group = TRANSMUTATION_GROUPS.find((g) => g.mods.includes(mod));
-  const blockedWith = TRANSMUTATION_BLOCKED.find((p) => p.includes(mod))?.find((m) => m !== mod);
-
   return (
     <>
       <Card>
@@ -35,59 +25,50 @@ export function TransmutationArtifact({ t }: { t: TFunction }) {
         </p>
       </Card>
 
-      <Card title={t('¿Qué modificador querés cambiar?')}>
+      <Card title={<span className="text-green-300">✓ {t('Se puede cambiar')}</span>}>
+        <p className="mb-3 text-sm text-zinc-300">{t('Cualquiera por otro de su mismo grupo.')}</p>
         <div className="space-y-3">
-          {ROWS.map((g) => (
-            <div key={g.label} role="group" aria-label={t(g.label)}>
-              <div className="mb-1 text-sm text-zinc-400">{t(g.label)}</div>
-              <div className="flex flex-wrap gap-1.5">
-                {g.mods.map((m) => (
-                  <button
-                    key={m}
-                    onClick={() => setMod(m)}
-                    aria-pressed={m === mod}
-                    className={`rounded border px-2.5 py-1 text-sm font-medium transition-colors cursor-pointer ${
-                      m === mod
-                        ? 'border-amber-600 bg-amber-900/30 text-amber-300'
-                        : 'border-zinc-700 bg-zinc-950/40 text-zinc-200 hover:border-zinc-500'
-                    }`}
-                  >
+          {TRANSMUTATION_GROUPS.map((g) => (
+            <section key={g.label} className="rounded-md border border-zinc-800 bg-zinc-950/40 px-3 py-2.5">
+              <h4 className="mb-2 text-sm font-semibold text-zinc-300">{t(g.label)}</h4>
+              <div className="flex flex-wrap items-center gap-2 text-base text-zinc-100">
+                {g.mods.map((m, i) => (
+                  <Fragment key={m}>
+                    {i > 0 && <Swap className="text-green-400" />}
                     <LabelWithIcon label={m} text={t(m)} />
-                  </button>
+                  </Fragment>
                 ))}
               </div>
-            </div>
+            </section>
           ))}
-        </div>
-
-        <div className="mt-4 border-t border-zinc-800 pt-3" aria-live="polite" data-testid="transmutation-result">
-          {group ? (
-            <>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-base text-zinc-100">
-                <LabelWithIcon label={mod} text={t(mod)} />
-                <span className="font-bold text-amber-400" aria-hidden>&gt;</span>
-                {group.mods.filter((m) => m !== mod).map((m, i) => (
-                  <span key={m} className="inline-flex items-center gap-x-3">
-                    {i > 0 && <span className="text-sm text-zinc-400">{t('o')}</span>}
-                    <span className="text-green-300"><LabelWithIcon label={m} text={t(m)} /></span>
-                  </span>
-                ))}
-              </div>
-              {group.unconfirmed && (
-                <p className="mt-2 text-sm text-zinc-400">{t('Sin confirmar: lo deducimos de la regla "de igual tipo".')}</p>
-              )}
-            </>
-          ) : (
-            <p className="text-base text-red-300">
-              {t('No se puede cambiar {a} por {b}, ni al revés.', { a: t(mod), b: t(blockedWith!) })}
-            </p>
-          )}
         </div>
       </Card>
 
-      <p className="text-sm text-zinc-400">
-        {t('Todavía no confirmamos si se puede pasar de un tipo físico a uno mágico.')}
-      </p>
+      <Card title={<span className="text-red-300">✕ {t('No se puede cambiar')}</span>}>
+        <ul className="space-y-2 text-base text-zinc-200">
+          {TRANSMUTATION_BLOCKED.map(([a, b]) => (
+            <li key={a} className="flex flex-wrap items-center gap-2">
+              <LabelWithIcon label={a} text={t(a)} />
+              <Swap className="text-red-400" blocked />
+              <LabelWithIcon label={b} text={t(b)} />
+            </li>
+          ))}
+          <li className="flex items-center gap-1.5">
+            <StatIcon id="resistMagico" />
+            {t('Resistencias: ninguna, ni siquiera entre sí')}
+          </li>
+        </ul>
+      </Card>
     </>
+  );
+}
+
+/** Flechas de ida y vuelta; tachadas si el cambio no se permite */
+function Swap({ className, blocked = false }: { className: string; blocked?: boolean }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className={`h-4 w-4 shrink-0 ${className}`} aria-hidden>
+      <path d="M3 7h13M13 4l3 3-3 3M17 13H4M7 10l-3 3 3 3" />
+      {blocked && <path d="M4 18L16 2" strokeWidth={2.4} />}
+    </svg>
   );
 }
