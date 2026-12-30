@@ -104,7 +104,8 @@ Para un número estable fuera de la simulación (fichas, umbrales) están `pureH
   ejemplo. Todo lo que calcule o muestre algo de un set con subclase tiene que filtrar igual:
   protección, simulación y suma de bonus.
 - **`/armadura` separa los sets por subclase** (`ArmorSetsBySubclass`). Un set sin subclase (Dragón, Mercenario) aparece
-  en las dos de su clase; `setForSubclass` lo adapta a cada una. Es solo para mostrar: al editar o duplicar va el original.
+  en las dos de su clase; `setForSubclass` lo adapta a cada una. Cada grupo usa su
+  clase de armadura, no la del personaje, también al comparar. Es solo para mostrar: al editar o duplicar va el original.
 - **Pieza vacía** (`isEmptyArmorPiece`): sin PBA ni BCMT, sin bonus ni mejoras. Cuenta como que el
   set **no la trae**.
   - El formulario de `/armadura` arma todos los slots de la clase y antes guardaba los que quedaban

@@ -3,8 +3,7 @@
 import { useState, useMemo } from 'react';
 import { useArmorSets } from '@/hooks/useArmorSets';
 import { useListView } from '@/hooks/useListView';
-import { useCharacter } from '@/hooks/useCharacter';
-import { ALL_SUBCLASES, ArmorSetsBySubclass, setFitsSubclass } from '@/components/armor/ArmorSetsBySubclass';
+import { ALL_SUBCLASES, ArmorSetsBySubclass, setFitsSubclass, setKey } from '@/components/armor/ArmorSetsBySubclass';
 import { setForSubclass } from '@/components/armor/ArmorSetTable';
 import { ArmorSetDetail } from '@/components/armor/ArmorSetDetail';
 import { ArmorComparison } from '@/components/armor/ArmorComparison';
@@ -35,11 +34,10 @@ export default function ArmaduraPage() {
     hideSet, showSet, resetSet, resetAll,
     duplicateAsCustom, isModified, hiddenIds, hiddenCount,
   } = useArmorSets();
-  const { character } = useCharacter();
   const { toast } = useToast();
   const { share } = useShare();
   const { importShare } = useShareImport();
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
   const [showHidden, setShowHidden] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -51,8 +49,6 @@ export default function ArmaduraPage() {
 
   // Vista de los sets: tarjetas (como Armas) o tabla
   const { view, changeView } = useListView('regnum-armor-view');
-
-  const armorClass = ARMOR_CLASSES[character.subclase as Subclase] ?? 1.30;
 
   // Un set sin subclase aparece en las dos de su clase, y se busca por la del grupo
   const groupsOf = (list: CatalogArmorSet[]) =>
@@ -68,14 +64,21 @@ export default function ArmaduraPage() {
 
   const baseGroups = groupsOf(sets.filter((s) => s.isDefault));
   const customGroups = groupsOf(sets.filter((s) => !s.isDefault));
-  const selectedSets = useMemo(() => sets.filter((s) => selectedIds.includes(s.id)), [sets, selectedIds]);
+  // Cada marcado, como lo usa la subclase del grupo donde se marcó
+  const selectedSets = useMemo(() => sets.flatMap((s) => ALL_SUBCLASES
+    .filter((sc) => setFitsSubclass(s, sc) && selectedKeys.includes(setKey(s.id, sc)))
+    .map((sc) => ({
+      ...setForSubclass(s, sc),
+      id: setKey(s.id, sc),
+      nombre: s.subclase ? s.nombre : `${s.nombre} · ${t(sc)}`,
+    }))), [sets, selectedKeys, t]);
 
   const baseCount = countSets(baseGroups);
   const customCount = countSets(customGroups);
 
-  const toggleSelect = (id: string) => {
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+  const toggleSelect = (key: string) => {
+    setSelectedKeys((prev) =>
+      prev.includes(key) ? prev.filter((x) => x !== key) : [...prev, key]
     );
   };
 
@@ -87,7 +90,7 @@ export default function ArmaduraPage() {
       deleteSet(set.id);
       toast(t("Set eliminado"), 'info');
     }
-    setSelectedIds((prev) => prev.filter((x) => x !== set.id));
+    setSelectedKeys((prev) => prev.filter((x) => !x.startsWith(`${set.id}|`)));
   };
 
   const handleShare = (set: CatalogArmorSet) => {
@@ -127,7 +130,7 @@ export default function ArmaduraPage() {
     <div>
       <PageHeader
         title={t("Armaduras")}
-        description={t('{base} base', { base: baseCount }) + (subclaseFilter !== 'Todas' ? ` (${t(subclaseFilter)})` : '') + t(', {propias} personalizadas', { propias: customCount }) + (hiddenCount > 0 ? t(', {n} ocultas', { n: hiddenCount }) : '') + ` — ${t('Clase de armadura')}: ${armorClass.toFixed(2)} (${t(character.subclase)})`}
+        description={t('{base} base', { base: baseCount }) + (subclaseFilter !== 'Todas' ? ` (${t(subclaseFilter)})` : '') + t(', {propias} personalizadas', { propias: customCount }) + (hiddenCount > 0 ? t(', {n} ocultas', { n: hiddenCount }) : '')}
         actions={
           <div className="flex gap-2">
             {hiddenCount > 0 && (
@@ -135,9 +138,9 @@ export default function ArmaduraPage() {
                 {showHidden ? t("Cerrar ocultas") : `Ocultas (${hiddenCount})`}
               </Button>
             )}
-            {selectedIds.length > 0 && (
-              <Button variant="secondary" size="sm" onClick={() => setSelectedIds([])}>
-                Deseleccionar ({selectedIds.length})
+            {selectedKeys.length > 0 && (
+              <Button variant="secondary" size="sm" onClick={() => setSelectedKeys([])}>
+                Deseleccionar ({selectedKeys.length})
               </Button>
             )}
             <Button variant="secondary" size="sm" onClick={resetAll}>{t("Reset todo")}</Button>
@@ -221,7 +224,7 @@ export default function ArmaduraPage() {
             <h2 className="text-lg font-bold text-cyan-400">{t('Comparación')}</h2>
             <Badge variant="info">{selectedSets.length} sets</Badge>
           </div>
-          <ArmorComparison sets={selectedSets} armorClass={armorClass} />
+          <ArmorComparison sets={selectedSets} armorClass={(set) => ARMOR_CLASSES[set.subclase as Subclase]} />
         </div>
       )}
 
@@ -242,13 +245,12 @@ export default function ArmaduraPage() {
             <ArmorSetsBySubclass
               view={view}
               groups={customGroups}
-              armorClass={armorClass}
               onView={(set, subclase) => setViewing({ set, subclase })}
               onEdit={handleEdit}
               onDelete={handleDelete}
               onDuplicate={handleDuplicate}
               onShare={handleShare}
-              selectedIds={selectedIds}
+              selectedKeys={selectedKeys}
               onToggleSelect={toggleSelect}
             />
           </section>
@@ -264,7 +266,6 @@ export default function ArmaduraPage() {
             <ArmorSetsBySubclass
               view={view}
               groups={baseGroups}
-              armorClass={armorClass}
               onView={(set, subclase) => setViewing({ set, subclase })}
               onEdit={handleEdit}
               onDelete={handleDelete}
@@ -272,7 +273,7 @@ export default function ArmaduraPage() {
               onShare={handleShare}
               onReset={(set) => { resetSet(set.id); toast(t("Set reseteado"), 'info'); }}
               isModified={isModified}
-              selectedIds={selectedIds}
+              selectedKeys={selectedKeys}
               onToggleSelect={toggleSelect}
             />
           </section>
@@ -296,7 +297,7 @@ export default function ArmaduraPage() {
         {viewing && (
           <ArmorSetDetail
             set={setForSubclass(viewing.set, viewing.subclase)}
-            armorClass={armorClass}
+            armorClass={ARMOR_CLASSES[viewing.subclase]}
             onEdit={() => { setViewing(null); handleEdit(viewing.set); }}
             onDuplicate={() => { setViewing(null); handleDuplicate(viewing.set); }}
           />

@@ -34,6 +34,20 @@ test.describe('Búsqueda y filtros de Armaduras y Armas', () => {
     await expect(card).not.toContainText('Chance de Crítico');
   });
 
+  test('Armaduras: cada subclase usa su clase de armadura, también al comparar', async ({ page }) => {
+    await page.goto('/armadura');
+    await expect(page.getByRole('heading', { level: 3, name: /^Cazador/ })).toContainText('1.30');
+    await expect(page.getByRole('heading', { level: 3, name: /^Tirador/ })).toContainText('1.35');
+
+    // El mismo set, marcado en las dos subclases: el Tirador protege más
+    const card = page.locator('div.rounded-lg').filter({ has: page.getByRole('heading', { name: /^Set Dragon de Arquero/ }) });
+    await card.nth(0).getByRole('checkbox').check();
+    await expect(card.nth(1).getByRole('checkbox')).not.toBeChecked();
+    await card.nth(1).getByRole('checkbox').check();
+    const total = async (sub: string) => Number(await page.getByRole('row').filter({ hasText: `· ${sub}` }).first().getByRole('cell').last().innerText());
+    expect(await total('Tirador')).toBeGreaterThan(await total('Cazador'));
+  });
+
   test('Armaduras: la vista de lista muestra la miniatura del set', async ({ page }) => {
     await page.goto('/armadura');
     await page.getByRole('button', { name: 'Lista' }).click();
