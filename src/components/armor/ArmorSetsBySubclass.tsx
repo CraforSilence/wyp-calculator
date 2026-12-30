@@ -1,6 +1,6 @@
 'use client';
 
-import { ARMOR_CLASSES, CLASE_SUBCLASES } from '@/lib/engine/constants';
+import { ALL_SUBCLASES, ARMOR_CLASSES, CLASE_SUBCLASES } from '@/lib/engine/constants';
 import { SubclassIcon } from '@/components/icons/CharacterIcons';
 import type { ListView } from '@/hooks/useListView';
 import type { CatalogArmorSet } from '@/types/armor';
@@ -8,8 +8,6 @@ import type { Clase, Subclase } from '@/types/character';
 import { useT } from '@/i18n/I18nProvider';
 import { ArmorSetCards } from './ArmorSetCards';
 import { ArmorSetTable, type ArmorSetTableProps } from './ArmorSetTable';
-
-export const ALL_SUBCLASES: Subclase[] = Object.values(CLASE_SUBCLASES).flat();
 
 /** Si el set va en esa subclase. Uno sin subclase (Dragón, Mercenario) sirve para todas las de su clase. */
 export function setFitsSubclass(set: CatalogArmorSet, subclase: Subclase): boolean {

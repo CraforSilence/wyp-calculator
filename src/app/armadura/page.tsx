@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react';
 import { useArmorSets } from '@/hooks/useArmorSets';
 import { useListView } from '@/hooks/useListView';
-import { ALL_SUBCLASES, ArmorSetsBySubclass, setFitsSubclass, setKey } from '@/components/armor/ArmorSetsBySubclass';
+import { ArmorSetsBySubclass, setFitsSubclass, setKey } from '@/components/armor/ArmorSetsBySubclass';
 import { setForSubclass } from '@/components/armor/ArmorSetTable';
 import { ArmorSetDetail } from '@/components/armor/ArmorSetDetail';
 import { ArmorComparison } from '@/components/armor/ArmorComparison';
@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { useToast } from '@/components/ui/Toast';
 import { CATALOG_ARMOR_SETS } from '@/data/catalog-armor';
-import { ARMOR_CLASSES } from '@/lib/engine/constants';
+import { ALL_SUBCLASES, ARMOR_CLASSES } from '@/lib/engine/constants';
 import { ImportModal } from '@/components/ui/ImportModal';
 import { Modal } from '@/components/ui/Modal';
 import { useShare } from '@/components/ui/ShareProvider';
@@ -24,7 +24,7 @@ import type { CatalogArmorSet } from '@/types/armor';
 import type { Subclase } from '@/types/character';
 import { useT } from '@/i18n/I18nProvider';
 import { useFormScroll } from '@/hooks/useFormScroll';
-import { SubclassIcon } from '@/components/icons/CharacterIcons';
+import { SubclassFilter } from '@/components/character/SubclassFilter';
 import { SearchInput, matchesSearch } from '@/components/ui/SearchInput';
 
 export default function ArmaduraPage() {
@@ -174,25 +174,7 @@ export default function ArmaduraPage() {
           />
           <div className="ml-auto"><ViewToggle view={view} onChange={changeView} /></div>
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" role="group" aria-label={t('Subclase')}>
-          {(['Todas', ...ALL_SUBCLASES] as const).map((sc) => (
-            <button
-              key={sc}
-              onClick={() => setSubclaseFilter(sc)}
-              aria-pressed={subclaseFilter === sc}
-              className={`flex min-h-12 items-center justify-center gap-2 rounded-lg border px-4 py-2 text-base font-medium transition-colors cursor-pointer ${
-                sc === 'Todas' ? 'col-span-2' : ''
-              } ${
-                subclaseFilter === sc
-                  ? 'bg-amber-900/30 border-amber-700 text-amber-300'
-                  : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-zinc-200'
-              }`}
-            >
-              {sc !== 'Todas' && <SubclassIcon subclase={sc} className="h-8 w-8" />}
-              {t(sc)}
-            </button>
-          ))}
-        </div>
+        <SubclassFilter all size="lg" value={subclaseFilter} onChange={setSubclaseFilter} />
       </div>
 
       {/* Hidden sets panel */}

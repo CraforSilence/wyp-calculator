@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Card } from '@/components/ui/Card';
 import type { TFunction } from '@/i18n/I18nProvider';
-import type { Clase } from '@/types/character';
+import type { Clase, Subclase } from '@/types/character';
 import type { ArmorBonus, ArmorPiece } from '@/types/armor';
 import {
   ARMOR_BONUS_LABELS, ARMOR_SLOT_ICONS, ARMOR_SLOT_LABELS, ARMOR_SLOT_LABEL_OVERRIDES, DAMAGE_TYPE_LABELS, MAGICAL_DAMAGE_TYPES, PHYSICAL_DAMAGE_TYPES, maxArmorUpgrades,
@@ -21,6 +21,8 @@ import { BonusIcon, DamageIcon } from '@/components/icons/StatIcons';
 import { LabelWithIcon, DAMAGE_TEXT_COLOR } from '@/components/ui/LabelWithIcon';
 import { signedValue } from '@/lib/bonusDisplay';
 import { armorPieceIcon } from '@/lib/armorIcons';
+import { SubclassFilter } from '@/components/character/SubclassFilter';
+import { claseDe } from '@/lib/trainer';
 import { ItemIcon } from './ItemIcon';
 import { Fact, REALM, type Tone } from './BossWeapons';
 
@@ -28,18 +30,10 @@ const num = (n: number) => n.toLocaleString('es-AR');
 const weight = (g: number) => (g >= 1000 ? `${num(g / 1000)} kg` : `${num(g)} g`);
 const row = 'flex justify-between gap-3 text-sm';
 
-const CLASES: Clase[] = ['Guerrero', 'Arquero', 'Mago'];
-
-/** Set precargado del que salen los stats: el de Caballero trae el escudo; las dos subclases comparten piezas. */
-const SUBCLASES: Record<Clase, [string, string]> = {
-  Guerrero: ['Caballero', 'Bárbaro'],
-  Arquero: ['Cazador', 'Tirador'],
-  Mago: ['Conjurador', 'Brujo'],
-};
-const SUB_ID: Record<string, string> = {
+const SUB_ID: Record<Subclase, string> = {
   Caballero: 'caballero', Bárbaro: 'barbaro', Cazador: 'cazador', Tirador: 'tirador', Conjurador: 'conjurador', Brujo: 'brujo',
 };
-function armorSet(bossId: string, sub: string) {
+function armorSet(bossId: string, sub: Subclase) {
   const set = DEFAULT_ARMOR_SETS.find((s) => s.id === `${bossId}-${SUB_ID[sub]}`);
   if (!set) throw new Error(`Falta el set precargado ${bossId}-${sub}`);
   return set;
@@ -60,9 +54,14 @@ function pieceBonus(b: ArmorBonus): [string, string] {
   }
 }
 
+/** Las piezas que usa la subclase: las de su clase, y el escudo solo para el Caballero. */
+const piecesFor = (boss: BossArmorBoss, sub: Subclase) =>
+  bossArmorPieces(boss, claseDe(sub)).filter((p) => p.slot !== 'escudo' || sub === 'Caballero');
+
 export function BossArmorSets({ t }: { t: TFunction }) {
   const [bossId, setBossId] = useState(BOSS_ARMOR[0].id);
-  const [clase, setClase] = useState<Clase>('Guerrero');
+  const [sub, setSub] = useState<Subclase>('Caballero');
+  const clase = claseDe(sub);
   const boss = BOSS_ARMOR.find((b) => b.id === bossId)!;
 
   return (
@@ -81,7 +80,7 @@ export function BossArmorSets({ t }: { t: TFunction }) {
         </p>
       </Card>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="space-y-2">
         <nav className="inline-flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5" aria-label={t('Jefe')}>
           {BOSS_ARMOR.map((b) => {
             const active = b.id === bossId;
@@ -101,27 +100,14 @@ export function BossArmorSets({ t }: { t: TFunction }) {
             );
           })}
         </nav>
-        <nav className="inline-flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5" aria-label={t('Clase')}>
-          {CLASES.map((c) => (
-            <button
-              key={c}
-              onClick={() => setClase(c)}
-              aria-pressed={c === clase}
-              className={`px-3 py-1 rounded text-sm font-medium transition-colors cursor-pointer ${
-                c === clase ? 'bg-amber-900/30 text-amber-300' : 'text-zinc-300 hover:text-zinc-100'
-              }`}
-            >
-              {t(c)}
-            </button>
-          ))}
-        </nav>
+        <SubclassFilter value={sub} onChange={setSub} />
       </div>
 
-      <SetSummary key={`${boss.id}-${clase}`} boss={boss} clase={clase} t={t} />
+      <SetSummary key={`${boss.id}-${sub}`} boss={boss} sub={sub} t={t} />
 
       <div className="grid gap-3 sm:grid-cols-2">
-        {bossArmorPieces(boss, clase).map((p) => (
-          <PieceCard key={p.slot} boss={boss} clase={clase} piece={p} t={t} />
+        {piecesFor(boss, sub).map((p) => (
+          <PieceCard key={p.slot} boss={boss} sub={sub} piece={p} t={t} />
         ))}
         {clase === 'Arquero' && boss.arrow && <ArrowCard boss={boss} arrow={boss.arrow} t={t} />}
       </div>
@@ -132,13 +118,13 @@ export function BossArmorSets({ t }: { t: TFunction }) {
 }
 
 /** Protecciones, bonus de conjunto y lo que cuesta el set entero. */
-function SetSummary({ boss, clase, t }: { boss: BossArmorBoss; clase: Clase; t: TFunction }) {
-  const subs = SUBCLASES[clase];
-  const main = armorSet(boss.id, subs[0]);
+function SetSummary({ boss, sub, t }: { boss: BossArmorBoss; sub: Subclase; t: TFunction }) {
+  const clase = claseDe(sub);
+  const main = armorSet(boss.id, sub);
   const first = Object.values(main.pieces)[0] as ArmorPiece;
   // Piezas con otra armadura que la del resumen (ej. el sombrero de Daen-Rha, 235): se aclaran debajo
   const odd = (Object.values(main.pieces) as ArmorPiece[]).filter((p) => p.pba !== first.pba);
-  // El set completo son las piezas de las dos subclases; el escudo del Caballero va aparte
+  // El set completo son las piezas que comparten las dos subclases; el escudo del Caballero va aparte
   const pieces = bossArmorPieces(boss, clase).filter((p) => p.slot !== 'escudo');
   const recipes = pieces.map((p) => bossArmorRecipe(clase, p.slot));
   const totals = new Map<string, RecipeItem>();
@@ -155,7 +141,7 @@ function SetSummary({ boss, clase, t }: { boss: BossArmorBoss; clase: Clase; t: 
     <Card className={toneOf(boss.id).card}>
       <div className={boss.render ? 'flex gap-3 sm:gap-4' : ''}>
       <div className="min-w-0 flex-1">
-      <h3 className="text-base font-semibold text-purple-200">{t('Set {jefe} de {clase}', { jefe: nameOf(boss.id), clase: t(clase) })}</h3>
+      <h3 className="text-base font-semibold text-purple-200">{t('Set {jefe} de {clase}', { jefe: nameOf(boss.id), clase: t(sub) })}</h3>
       <div className="mt-3 grid gap-4 sm:grid-cols-2">
         <div>
           {/* Como en los sets de Magnanita: físicos en la primera fila, mágicos en la segunda */}
@@ -187,19 +173,17 @@ function SetSummary({ boss, clase, t }: { boss: BossArmorBoss; clase: Clase; t: 
         </div>
 
         <div className="space-y-2">
-          {subs.map((sub) => (
-            <div key={sub} className="rounded border border-sky-900/50 bg-sky-950/20 px-3 py-2">
-              <div className="text-sm text-zinc-300">{t('{sub}, con el set completo:', { sub: t(sub) })}</div>
-              <ul className="mt-1 space-y-0.5">
-                {armorSet(boss.id, sub).bonusConjunto.map((b) => (
-                  <li key={b.type} className={row}>
-                    <span className="text-sky-200"><BonusIcon bonus={b.type} /> {t(ARMOR_BONUS_LABELS[b.type])}</span>
-                    <span className="font-semibold text-sky-200 tabular-nums">{signedValue(b.value)}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <div className="rounded border border-sky-900/50 bg-sky-950/20 px-3 py-2">
+            <div className="text-sm text-zinc-300">{t('Con el set completo:')}</div>
+            <ul className="mt-1 space-y-0.5">
+              {main.bonusConjunto.map((b) => (
+                <li key={b.type} className={row}>
+                  <span className="text-sky-200"><BonusIcon bonus={b.type} /> {t(ARMOR_BONUS_LABELS[b.type])}</span>
+                  <span className="font-semibold text-sky-200 tabular-nums">{signedValue(b.value)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
           <p className="text-xs text-zinc-400">{t('Bonus de conjunto de la versión de prueba con los cambios confirmados; el Resistir -5% de Daen-Rha y Evendim falta confirmar.')}</p>
         </div>
       </div>
@@ -219,7 +203,7 @@ function SetSummary({ boss, clase, t }: { boss: BossArmorBoss; clase: Clase; t: 
         <div className="border-t border-zinc-800 px-2.5 py-2">
           <RecipeList items={[...totals.values()]} t={t} />
           <CraftFacts seconds={seconds} cost={cost} t={t} />
-          {clase === 'Guerrero' && (
+          {sub === 'Caballero' && (
             <p className="mt-1.5 text-sm text-zinc-400">{t('Sin el escudo, que solo usa el Caballero.')}</p>
           )}
         </div>
@@ -228,9 +212,10 @@ function SetSummary({ boss, clase, t }: { boss: BossArmorBoss; clase: Clase; t: 
   );
 }
 
-function PieceCard({ boss, clase, piece: p, t }: { boss: BossArmorBoss; clase: Clase; piece: BossArmorPiece; t: TFunction }) {
+function PieceCard({ boss, sub, piece: p, t }: { boss: BossArmorBoss; sub: Subclase; piece: BossArmorPiece; t: TFunction }) {
   const tn = toneOf(boss.id);
-  const set = armorSet(boss.id, SUBCLASES[clase][0]);
+  const clase = claseDe(sub);
+  const set = armorSet(boss.id, sub);
   const stats = set.pieces[p.slot]!;
   const recipe = bossArmorRecipe(clase, p.slot);
   const material = clase === 'Mago' ? 'Tela fina' : 'Acero fino';

@@ -7,6 +7,8 @@ import {
   ARMOR_BONUS_LABELS, ARMOR_SLOT_ICONS, ARMOR_SLOT_LABELS, ARMOR_SLOT_LABEL_OVERRIDES, DAMAGE_TYPE_LABELS,
   MAGICAL_DAMAGE_TYPES, PHYSICAL_DAMAGE_TYPES,
 } from '@/lib/engine/constants';
+import { SubclassFilter } from '@/components/character/SubclassFilter';
+import type { Subclase } from '@/types/character';
 import { DEFAULT_ARMOR_SETS } from '@/data/default-armor';
 import { QUALITY_STYLES } from '@/components/armor/ArmorPieceSummary';
 import { BonusIcon, DamageIcon } from '@/components/icons/StatIcons';
@@ -26,7 +28,7 @@ const twinsOf = (set: MagnaniteSet) =>
   ).map((s) => s.subclase);
 
 export function MagnaniteSets({ t }: { t: TFunction }) {
-  const [sub, setSub] = useState(MAGNANITE_SETS[0].subclase);
+  const [sub, setSub] = useState<Subclase>('Caballero');
   const set = MAGNANITE_SETS.find((s) => s.subclase === sub)!;
   return (
     <>
@@ -41,25 +43,7 @@ export function MagnaniteSets({ t }: { t: TFunction }) {
         </dl>
       </Card>
 
-      <nav className="max-w-full overflow-x-auto" aria-label={t('Subclase')}>
-        <div className="inline-flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5">
-          {MAGNANITE_SETS.map((s) => {
-            const active = s.subclase === sub;
-            return (
-              <button
-                key={s.subclase}
-                onClick={() => setSub(s.subclase)}
-                aria-pressed={active}
-                className={`whitespace-nowrap px-3 py-1 rounded text-sm font-medium transition-colors cursor-pointer ${
-                  active ? 'bg-amber-900/30 text-amber-300' : 'text-zinc-300 hover:text-zinc-100'
-                }`}
-              >
-                {t(s.subclase)}
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+      <SubclassFilter value={sub} onChange={setSub} />
 
       <SetCard key={set.subclase} set={set} t={t} />
 

@@ -30,7 +30,7 @@ las mismas props. Se usa igual en "Mis joyas" y en "Joyas base". Un grupo vacío
 ## Armaduras
 
 `ArmorSetsBySubclass` separa por subclase y dibuja cada grupo con `ArmorSetCards` o `ArmorSetTable`. Los filtros son las
-seis subclases, sin pasar por la clase.
+seis subclases, sin pasar por la clase (`SubclassFilter`, el mismo de Comparar armaduras y de los sets de Crafteo).
 
 - **Un set sin subclase** (Dragón, Mercenario) aparece en las dos de su clase (`setFitsSubclass`). Por eso cada grupo
   dice 7 y el total es 36: el total cuenta cada set una vez.

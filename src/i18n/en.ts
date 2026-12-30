@@ -1568,7 +1568,6 @@ export const EN: Record<string, string> = {
   'Set {jefe} de {clase}': '{jefe} {clase} set',
   'Set {jefe}': '{jefe} set',
   '{pieza}: {n} de armadura.': '{pieza}: {n} armor.',
-  '{sub}, con el set completo:': '{sub}, with the full set:',
   'Bonus de conjunto de la versión de prueba con los cambios confirmados; el Resistir -5% de Daen-Rha y Evendim falta confirmar.': "Set bonuses from the test version with the confirmed changes; Daen-Rha's and Evendim's Resist -5% is not confirmed yet.",
   'Materiales del set completo': 'Full set materials',
   'Sin el escudo, que solo usa el Caballero.': 'Shield not included (Knight only).',

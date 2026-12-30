@@ -56,6 +56,31 @@ test.describe('Búsqueda y filtros de Armaduras y Armas', () => {
     await expect(row.locator('td').nth(1).locator('img').first()).toBeVisible();
   });
 
+  test('Comparar armaduras: filtra directo por subclase y los sets compartidos salen en las dos', async ({ page }) => {
+    await page.goto('/comparar-armaduras');
+    const filter = page.getByRole('group', { name: 'Subclase' });
+    await expect(filter.getByRole('button')).toHaveText(['Todas', 'Caballero', 'Bárbaro', 'Cazador', 'Tirador', 'Conjurador', 'Brujo']);
+    await expect(filter.locator('svg')).toHaveCount(6);
+    for (const sub of ['Caballero', 'Bárbaro']) {
+      await filter.getByRole('button', { name: sub, exact: true }).click();
+      await expect(page.getByRole('button', { name: new RegExp(`Set Dragon de Guerrero.* · ${sub}`) })).toHaveCount(1);
+      await expect(page.getByRole('button', { name: /Set Dragon de Guerrero/ })).toHaveCount(1);
+      await expect(page.getByRole('button', { name: /Set Dragon de Arquero/ })).toHaveCount(0);
+    }
+  });
+
+  test('Crafteo: los sets de superjefes se eligen por subclase y el escudo es solo del Caballero', async ({ page }) => {
+    await page.goto('/crafteo/armas-y-armaduras');
+    await page.getByRole('button', { name: 'Sets de superjefes' }).click();
+    const filter = page.getByRole('group', { name: 'Subclase' });
+    const shield = page.getByRole('heading', { name: /^Escudo de/ });
+    await expect(page.getByRole('heading', { name: /^Set .* de Caballero$/ })).toBeVisible();
+    await expect(shield).toHaveCount(1);
+    await filter.getByRole('button', { name: 'Bárbaro', exact: true }).click();
+    await expect(page.getByRole('heading', { name: /^Set .* de Bárbaro$/ })).toBeVisible();
+    await expect(shield).toHaveCount(0);
+  });
+
   test('Armas: la búsqueda filtra por nombre', async ({ page }) => {
     await page.goto('/armas');
     await page.getByRole('searchbox', { name: 'Buscar arma por nombre, tipo, rareza...' }).fill('evendim cristal');

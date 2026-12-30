@@ -51,6 +51,9 @@ export const CLASE_SUBCLASES: Record<Clase, Subclase[]> = {
   'Mago': ['Conjurador', 'Brujo'],
 };
 
+/** Todas las subclases, en el orden en que se muestran en filtros y grupos. */
+export const ALL_SUBCLASES: Subclase[] = ['Caballero', 'Bárbaro', 'Cazador', 'Tirador', 'Conjurador', 'Brujo'];
+
 // Velocidades de ataque (segundos por golpe)
 export const VELOCIDADES: Record<string, number> = {
   lenta: 2.20,
