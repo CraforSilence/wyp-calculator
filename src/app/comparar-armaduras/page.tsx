@@ -1,11 +1,12 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useArmorSets } from '@/hooks/useArmorSets';
 import { useBuildDamage } from '@/hooks/useBuildDamage';
 import { useWeapons } from '@/hooks/useWeapons';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
-import { calcWeaponDamage } from '@/lib/engine/damage';
+import { calcWeaponDamage, isBow } from '@/lib/engine/damage';
 import { setBonusesFor, isEmptyArmorPiece } from '@/lib/engine/armor';
 import { simulateHits, seededRng } from '@/lib/engine/simulation';
 import { ARMOR_CLASSES, ARMOR_SLOTS_POR_SUBCLASE, CLASE_SUBCLASES, PHYSICAL_DAMAGE_TYPES, MAGICAL_DAMAGE_TYPES } from '@/lib/engine/constants';
@@ -111,7 +112,7 @@ export default function CompararArmadurasPage() {
     return { sets, extrasOf };
   }, [catalog, shield, bracer]);
   const { weapons } = useWeapons();
-  const { character, jewelry, weapon: buildWeapon, hasWeapon, mainCalc } = useBuildDamage();
+  const { character, jewelry, weapon: buildWeapon, hasWeapon, mainCalc, arrows, hasArrows, isArquero } = useBuildDamage();
   // Un lugar por color: al quitar un set queda el hueco y los demás no cambian de color
   const [slots, setSlots] = useLocalStorage<(string | null)[]>('regnum-compare-armor-slots', []);
   const [attackerId, setAttackerId] = useLocalStorage<string>('regnum-compare-armor-attacker', BUILD_WEAPON);
@@ -146,12 +147,15 @@ export default function CompararArmadurasPage() {
     });
   };
 
-  // --- Con qué se golpea: el arma del Build (con flechas/duales) o cualquiera de la lista, con el personaje del Build ---
-  const attacker = useMemo((): { weapon: Weapon; calc: WeaponCalcResult } | null => {
-    if (attackerId === BUILD_WEAPON) return hasWeapon && mainCalc ? { weapon: buildWeapon, calc: mainCalc } : null;
+  // --- Con qué se golpea: el arma del Build (con flechas/duales) o cualquiera de la lista, con el personaje del Build.
+  // Los arcos de la lista también suman las flechas del Build ---
+  const attacker = useMemo((): { weapon: Weapon; calc: WeaponCalcResult; withArrows: boolean } | null => {
+    if (attackerId === BUILD_WEAPON) return hasWeapon && mainCalc ? { weapon: buildWeapon, calc: mainCalc, withArrows: isArquero && hasArrows } : null;
     const w = weapons.find((x) => x.id === attackerId);
-    return w ? { weapon: w, calc: calcWeaponDamage(w, character, jewelry) } : null;
-  }, [attackerId, hasWeapon, mainCalc, buildWeapon, weapons, character, jewelry]);
+    if (!w) return null;
+    const withArrows = hasArrows && isBow(w);
+    return { weapon: w, calc: calcWeaponDamage(w, character, jewelry, withArrows ? arrows : null), withArrows };
+  }, [attackerId, hasWeapon, mainCalc, buildWeapon, weapons, character, jewelry, arrows, hasArrows, isArquero]);
 
   const attackerOptions = useMemo(() => [
     { value: BUILD_WEAPON, label: hasWeapon ? `${t('Mi arma del Build')} (${buildWeapon.nombre})` : t('Mi arma del Build (no cargada)') },
@@ -231,6 +235,10 @@ export default function CompararArmadurasPage() {
         {attacker
           ? t('{n} golpes de {arma} (promedio {prom} por golpe) con los stats y la joyería de tu Build. Cada set recibe exactamente los mismos golpes, así que la diferencia es solo la armadura.', { n: NUM_HITS, arma: attacker.weapon.nombre, prom: attacker.calc.danoPromedio })
           : t('Cargá un arma en el Build o elegí una de la lista para ver los golpes contra cada set.')}
+        {attacker?.withArrows && <> {t('Incluye tus flechas del Build ({flechas}).', { flechas: arrows.nombre })}</>}
+        {attacker && !attacker.withArrows && isBow(attacker.weapon) && (
+          <> {t('Este arco pega sin flechas.')} <Link href="/build" className="text-amber-400 underline hover:text-amber-300">{t('Cargalas en el Build con un Arquero')}</Link></>
+        )}
       </p>
     </div>
   );

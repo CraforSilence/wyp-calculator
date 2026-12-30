@@ -49,7 +49,7 @@ export function useBuildDamage() {
   }, [hasWeapon, isDualMode, hasSecondaryWeapon, weapon, secondaryWeapon, character, jewelry, isArquero, hasArrows, arrows]);
 
   return {
-    weapon, secondaryWeapon, hasWeapon, hasArrows, jewelry, character, armorAttrs,
+    weapon, secondaryWeapon, hasWeapon, arrows, hasArrows, jewelry, character, armorAttrs,
     isArquero, isDualMode, calc, dualCalc, secondaryCalc, mainCalc, calcWith,
   };
 }

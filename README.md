@@ -16,8 +16,8 @@ Todo corre en el navegador: no hay cuentas ni servidor. Lo que cargás queda gua
 | `/joyeria` | Mis joyas (anillos y amuleto, hasta 4 bonus) para precargar en el Build, con la joyería Warmaster precargada. Separadas en amuletos y anillos, en tarjetas o lista ([docs/LISTAS.md](docs/LISTAS.md)) |
 | `/armadura` | Sets de armadura separados por subclase, en tarjetas o lista, con comparación. Cada subclase usa su clase de armadura ([docs/LISTAS.md](docs/LISTAS.md), [docs/ARMADURA.md](docs/ARMADURA.md)) |
 | `/rankings` | Armas ordenadas por DPS, promedio, crítico o velocidad con tu personaje, con ficha de detalle |
-| `/comparar` | Hasta 5 armas lado a lado, con veredicto y cuadro comparativo (incluye el golpe crítico promedio) |
-| `/comparar-armaduras` | Hasta 5 sets de armadura lado a lado contra los mismos golpes, con editor de escudo y brazalete ([docs/ARMADURA.md](docs/ARMADURA.md)) |
+| `/comparar` | Hasta 5 armas lado a lado, con veredicto y cuadro comparativo (incluye el golpe crítico promedio). Con o sin la joyería y las flechas del Build |
+| `/comparar-armaduras` | Hasta 5 sets de armadura lado a lado contra los mismos golpes, con editor de escudo y brazalete. Los arcos pegan con las flechas del Build ([docs/ARMADURA.md](docs/ARMADURA.md)) |
 | `/entrenador` | Entrenador de poderes de las 6 subclases: puntos de disciplina y de poder como en el juego, setups guardados y compartibles (`WYP-T:`) |
 | `/crafteo` | Tabla de daño: (+X) de armas, arcos y báculos crafteados por material, calidad y rareza ([docs/CRAFTEO.md](docs/CRAFTEO.md)) |
 | `/crafteo/armas-y-armaduras` | Armas de superjefes, dragones y jefes de reino, y sets de Magnanita, con stats y receta ([docs/GUIA-CRAFTEO.md](docs/GUIA-CRAFTEO.md)) |
