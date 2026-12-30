@@ -150,7 +150,7 @@ export default function BuildPage() {
       {activeTab === 'build' && (
         <>
           <StepIntro step={1} title={t("Elegí tu personaje")}>
-            <p>{t('Seleccioná la clase y la subclase, y cargá tus atributos. De esto dependen el multiplicador de daño y las armas que podés usar.')}</p>
+            <p>{t('Elegí tu subclase y cargá tus atributos. De esto dependen el multiplicador de daño y las armas que podés usar.')}</p>
           </StepIntro>
           <BuildPersonaje />
         </>

@@ -14,3 +14,4 @@ paths:
 - Leer el navegador (`localStorage`, idioma) recién después de montar, para que coincida con lo que manda el servidor.
 - Next.js es una versión nueva: ante la duda, `node_modules/next/dist/docs/`.
 - Una página con tarjetas y lista usa `useListView` y `ViewToggle`. Antes de tocar `/joyeria` o `/armadura`, leer `docs/LISTAS.md`.
+- Para elegir o filtrar por subclase, `SubclassFilter` (o `SubclassCards` en Personaje): las seis directo, sin pasar por la clase. La clase sale de `claseDe()`. Las armas sí se filtran por clase.

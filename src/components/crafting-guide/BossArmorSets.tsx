@@ -22,7 +22,7 @@ import { LabelWithIcon, DAMAGE_TEXT_COLOR } from '@/components/ui/LabelWithIcon'
 import { signedValue } from '@/lib/bonusDisplay';
 import { armorPieceIcon } from '@/lib/armorIcons';
 import { SubclassFilter } from '@/components/character/SubclassFilter';
-import { claseDe } from '@/lib/trainer';
+import { claseDe } from '@/lib/engine/constants';
 import { ItemIcon } from './ItemIcon';
 import { Fact, REALM, type Tone } from './BossWeapons';
 

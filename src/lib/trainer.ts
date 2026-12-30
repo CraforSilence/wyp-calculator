@@ -1,5 +1,5 @@
-import type { Clase, Subclase } from '@/types/character';
-import { CLASE_SUBCLASES } from '@/lib/engine/constants';
+import type { Subclase } from '@/types/character';
+import { claseDe } from '@/lib/engine/constants';
 import { TRAINERS, type SubclassTrainer, type Discipline, type PerLevel } from '@/data/trainer';
 import {
   DISCIPLINE_STEPS, NIVEL_MAX, NIVEL_MIN, PODER_MAX, PODERES_POR_DISCIPLINA,
@@ -23,10 +23,6 @@ export interface SavedTrainerSetup {
   nombre: string;
   createdAt: string;
   setup: TrainerSetup;
-}
-
-export function claseDe(subclase: Subclase): Clase {
-  return (Object.keys(CLASE_SUBCLASES) as Clase[]).find((c) => CLASE_SUBCLASES[c].includes(subclase)) ?? 'Guerrero';
 }
 
 export function getTrainer(subclase: Subclase): SubclassTrainer | undefined {

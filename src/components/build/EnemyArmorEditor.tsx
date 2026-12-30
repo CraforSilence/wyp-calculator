@@ -5,9 +5,10 @@ import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Card } from '@/components/ui/Card';
 import { HelpTip } from '@/components/ui/HelpTip';
+import { SubclassFilter } from '@/components/character/SubclassFilter';
 import {
   ALL_DAMAGE_TYPES, DAMAGE_TYPE_LABELS, ARMOR_SLOT_LABELS,
-  armorSlotsFor, ARMOR_SLOT_ICONS, CLASE_SUBCLASES,
+  armorSlotsFor, ARMOR_SLOT_ICONS, claseDe,
   PHYSICAL_DAMAGE_TYPES, MAGICAL_DAMAGE_TYPES, ARMOR_SLOT_LABEL_OVERRIDES,
   PROTECTION_QUALITY_OPTIONS,
 } from '@/lib/engine/constants';
@@ -16,7 +17,7 @@ import { DEFAULT_ARMOR_SETS } from '@/data/default-armor';
 import { ArmorPieceSummary, QUALITY_STYLES } from '@/components/armor/ArmorPieceSummary';
 import { ArmorModifiersSection } from '@/components/armor/ArmorModifiersSection';
 import type { ArmorSet, ArmorSlot, ArmorPiece, ProtectionQuality } from '@/types/armor';
-import type { Clase, Subclase } from '@/types/character';
+import type { Subclase } from '@/types/character';
 import { useT } from '@/i18n/I18nProvider';
 import { DamageIcon } from '@/components/icons/StatIcons';
 
@@ -26,21 +27,13 @@ const QUALITY_OPTIONS = [{ value: '', label: 'N/A' }, ...PROTECTION_QUALITY_OPTI
 // Orden intercalado: físicos a la izquierda, mágicos a la derecha en grid-cols-2
 const DAMAGE_TYPES_PAIRED = PHYSICAL_DAMAGE_TYPES.flatMap((p, i) => [p, MAGICAL_DAMAGE_TYPES[i]]);
 
-const CLASE_OPTIONS: { value: Clase; label: string }[] = [
-  { value: 'Guerrero', label: 'Guerrero' },
-  { value: 'Arquero', label: 'Arquero' },
-  { value: 'Mago', label: 'Mago' },
-];
-
 interface EnemyArmorEditorProps {
   armorSet: ArmorSet;
-  enemyClase: Clase;
   enemySubclase: Subclase;
-  onChangeClase: (clase: Clase) => void;
   onChangeSubclase: (subclase: Subclase) => void;
   onUpdateSlot: (slot: ArmorSlot, updates: Partial<ArmorPiece>) => void;
   onUpdateSet: (updates: Partial<Omit<ArmorSet, 'pieces'>>) => void;
-  onLoadPreset?: (armorSet: ArmorSet, clase: Clase, subclase: Subclase) => void;
+  onLoadPreset?: (armorSet: ArmorSet, subclase: Subclase) => void;
 }
 
 function makeEmptyPiece(slot: ArmorSlot): ArmorPiece {
@@ -49,10 +42,10 @@ function makeEmptyPiece(slot: ArmorSlot): ArmorPiece {
   return { slot, pba: 0, bcmt: 0, protectionFactors, bonusProteccionPct: {}, bonuses: [], upgrades: [] };
 }
 
-export function EnemyArmorEditor({ armorSet, enemyClase, enemySubclase, onChangeClase, onChangeSubclase, onUpdateSlot, onUpdateSet, onLoadPreset }: EnemyArmorEditorProps) {
+export function EnemyArmorEditor({ armorSet, enemySubclase, onChangeSubclase, onUpdateSlot, onUpdateSet, onLoadPreset }: EnemyArmorEditorProps) {
   const t = useT();
+  const enemyClase = claseDe(enemySubclase);
   const slots = armorSlotsFor(enemyClase, enemySubclase);
-  const subclaseOptions = CLASE_SUBCLASES[enemyClase].map((sc) => ({ value: sc, label: sc }));
   // Piezas con el formulario abierto; el resto se ve como resumen
   const [editing, setEditing] = useState<Set<ArmorSlot>>(new Set());
   const setSlotEditing = (slot: ArmorSlot, on: boolean) => setEditing((prev) => {
@@ -63,32 +56,20 @@ export function EnemyArmorEditor({ armorSet, enemyClase, enemySubclase, onChange
 
   return (
     <div className="space-y-3">
-      {/* Clase + Subclase + Preset */}
-      <div className="flex gap-3 flex-wrap items-end">
-        <div className="w-36">
-          <Select
-            label={t("Clase")}
-            tooltip={t("Clase del enemigo. Determina las piezas de armadura disponibles.")}
-            value={enemyClase}
-            onChange={(e) => onChangeClase(e.target.value as Clase)}
-            options={CLASE_OPTIONS}
-          />
-        </div>
-        <div className="w-36">
-          <Select
-            label={t("Subclase")}
-            tooltip={t("Subclase del enemigo. Determina el multiplicador de Clase de Armadura (CA).")}
-            value={enemySubclase}
-            onChange={(e) => onChangeSubclase(e.target.value as Subclase)}
-            options={subclaseOptions}
-          />
+      {/* Subclase + Preset */}
+      <div className="space-y-3">
+        <div>
+          <span className="mb-1 block text-sm text-zinc-300 font-medium">
+            {t('Subclase')}<HelpTip text={t('Subclase del enemigo. Define qué piezas lleva y su Clase de Armadura (CA).')} />
+          </span>
+          <SubclassFilter value={enemySubclase} onChange={onChangeSubclase} />
         </div>
         {onLoadPreset && (() => {
           const filteredSets = DEFAULT_ARMOR_SETS.filter((s) =>
             s.clase === enemyClase && (!s.subclase || s.subclase === enemySubclase)
           );
           return filteredSets.length > 0 ? (
-            <div className="flex-1 min-w-[180px]">
+            <div className="sm:max-w-md">
               <Select
                 label={t("Cargar set")}
                 tooltip={t("Carga un set de armadura predefinido para esta subclase.")}
@@ -107,7 +88,7 @@ export function EnemyArmorEditor({ armorSet, enemyClase, enemySubclase, onChange
                     rangedDmgReductionPct: 0,
                     bonusConjunto: setBonusesFor(set, subclase),
                   }, subclase);
-                  onLoadPreset(armorSet, set.clase as Clase, subclase);
+                  onLoadPreset(armorSet, subclase);
                 }}
                 options={[
                   { value: '', label: 'Seleccionar set...' },

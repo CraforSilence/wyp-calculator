@@ -9,7 +9,7 @@ import { applyDefenderMods, hasMods } from '@/lib/powers';
 import { SimEscenario, useScenario } from './SimEscenario';
 import type { DamageTypeName } from '@/types/weapon';
 import { useWeapons } from '@/hooks/useWeapons';
-import { ARMOR_CLASSES, CLASE_SUBCLASES, SUBCLASE_MAIN_STAT, CRIT_BASE, ALL_DAMAGE_TYPES } from '@/lib/engine/constants';
+import { ARMOR_CLASSES, claseDe, SUBCLASE_MAIN_STAT, CRIT_BASE, ALL_DAMAGE_TYPES } from '@/lib/engine/constants';
 import { calcWeaponDamage } from '@/lib/engine/damage';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -17,13 +17,14 @@ import { Collapsible } from '@/components/ui/Collapsible';
 import { HelpPopover } from '@/components/ui/HelpPopover';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
+import { SubclassFilter } from '@/components/character/SubclassFilter';
 import { EnemyArmorEditor } from './EnemyArmorEditor';
 import { EnemyJewelryEditor } from './EnemyJewelryEditor';
 import { SimResultados } from './SimResultados';
 import type { ArmorSet, ArmorSlot, ArmorPiece } from '@/types/armor';
 import type { JewelrySet } from '@/types/jewelry';
 import type { Weapon, WeaponCalcResult } from '@/types/weapon';
-import type { Clase, Subclase, CharacterProfile } from '@/types/character';
+import type { Subclase, CharacterProfile } from '@/types/character';
 import type { SimulationResult } from '@/types/simulation';
 import { useT } from '@/i18n/I18nProvider';
 
@@ -140,7 +141,6 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
 
   // --- Offensive state: enemy armor ---
   const [enemyArmor, setEnemyArmor] = useLocalStorage<ArmorSet>('regnum-sim-enemy-armor', EMPTY_ARMOR);
-  const [enemyClase, setEnemyClase] = useLocalStorage<Clase>('regnum-sim-enemy-clase', 'Guerrero');
   const [enemySubclase, setEnemySubclase] = useLocalStorage<Subclase>('regnum-sim-enemy-subclase', 'Bárbaro');
   const [offResult, setOffResult] = useLocalStorage<SimulationResult | null>('regnum-sim-off-result', null);
   // Los mismos golpes sin ningún poder, para comparar (solo si el Escenario tenía algo prendido)
@@ -160,11 +160,6 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
     [scenarioActive, calcWith, scenario.mods.attacker, mainCalc],
   );
 
-  const handleChangeEnemyClase = useCallback((clase: Clase) => {
-    setEnemyClase(clase);
-    setEnemySubclase(CLASE_SUBCLASES[clase][0]);
-  }, [setEnemyClase, setEnemySubclase]);
-
   const handleUpdateEnemySlot = useCallback((slot: ArmorSlot, updates: Partial<ArmorPiece>) => {
     setEnemyArmor((prev) => {
       const existing = prev.pieces[slot] || makeEmptyPiece(slot);
@@ -176,11 +171,10 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
     setEnemyArmor((prev) => ({ ...prev, ...updates }));
   }, [setEnemyArmor]);
 
-  const handleLoadArmorPreset = useCallback((armorSet: ArmorSet, clase: Clase, subclase: Subclase) => {
+  const handleLoadArmorPreset = useCallback((armorSet: ArmorSet, subclase: Subclase) => {
     setEnemyArmor(armorSet);
-    setEnemyClase(clase);
     setEnemySubclase(subclase);
-  }, [setEnemyArmor, setEnemyClase, setEnemySubclase]);
+  }, [setEnemyArmor, setEnemySubclase]);
 
   // --- Enemy jewelry (shared between tabs) ---
   const [enemyJewelry, setEnemyJewelry] = useLocalStorage<JewelrySet>('regnum-sim-enemy-jewelry', EMPTY_JEWELRY);
@@ -188,8 +182,8 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
 
   // --- Defensive state: enemy weapon + attacker profile ---
   const [enemyWeaponId, setEnemyWeaponId] = useLocalStorage<string>('regnum-sim-enemy-weapon', '');
-  const [defEnemyClase, setDefEnemyClase] = useLocalStorage<Clase>('regnum-sim-def-clase', 'Guerrero');
   const [defEnemySubclase, setDefEnemySubclase] = useLocalStorage<Subclase>('regnum-sim-def-subclase', 'Bárbaro');
+  const defEnemyClase = claseDe(defEnemySubclase);
   const [defEnemyMainStat, setDefEnemyMainStat] = useLocalStorage<number>('regnum-sim-def-mainstat', 100);
   const [defResult, setDefResult] = useLocalStorage<SimulationResult | null>('regnum-sim-def-result', null);
   const [defBase, setDefBase] = useLocalStorage<SimulationResult | null>('regnum-sim-def-base', null);
@@ -202,11 +196,6 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
   const scenarioDef = useScenario({ side: 'defensiva', mySub: character.subclase, enemySub: defEnemySubclase, attackerWeaponTypes: enemyWeaponTypes });
   const scenarioDefActive = hasMods(scenarioDef.mods);
 
-  const handleChangeDefEnemyClase = useCallback((clase: Clase) => {
-    setDefEnemyClase(clase);
-    setDefEnemySubclase(CLASE_SUBCLASES[clase][0]);
-  }, [setDefEnemyClase, setDefEnemySubclase]);
-
   // --- Limpiar ---
   const clearEnemyArmor = () => {
     setEnemyArmor(EMPTY_ARMOR);
@@ -217,7 +206,6 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
   const clearEnemyJewelry = () => setEnemyJewelry(EMPTY_JEWELRY);
   const clearEnemyAttacker = () => {
     setEnemyWeaponId('');
-    setDefEnemyClase('Guerrero');
     setDefEnemySubclase('Bárbaro');
     setDefEnemyMainStat(100);
     setDefResult(null);
@@ -409,16 +397,14 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
                 n={2}
                 title={t("Armadura del enemigo")}
                 hint={enemyArmorPieceCount > 0
-                  ? t('Elegí la clase del enemigo y un set precargado, o editá las piezas a mano.')
-                  : t('Elegí la clase del enemigo y un set precargado, o editá las piezas a mano. Si no cargás nada, le pegás a un objetivo sin armadura.')}
+                  ? t('Elegí la subclase del enemigo y un set precargado, o editá las piezas a mano.')
+                  : t('Elegí la subclase del enemigo y un set precargado, o editá las piezas a mano. Si no cargás nada, le pegás a un objetivo sin armadura.')}
                 action={<ClearButton onClick={clearEnemyArmor} label={t("Limpiar")} />}
               />
               <Collapsible title={t('Armadura Enemiga ({n} piezas)', { n: enemyArmorPieceCount })} defaultOpen={enemyArmorPieceCount === 0}>
                 <EnemyArmorEditor
                   armorSet={enemyArmor}
-                  enemyClase={enemyClase}
                   enemySubclase={enemySubclase}
-                  onChangeClase={handleChangeEnemyClase}
                   onChangeSubclase={setEnemySubclase}
                   onUpdateSlot={handleUpdateEnemySlot}
                   onUpdateSet={handleUpdateEnemySet}
@@ -501,27 +487,12 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps = {}) {
               <SimStep
                 n={2}
                 title={t("Quién te ataca")}
-                hint={t("La clase y el atributo principal del enemigo cambian el daño de su arma.")}
+                hint={t("La subclase y el atributo principal del enemigo cambian el daño de su arma.")}
                 action={<ClearButton onClick={clearEnemyAttacker} label={t("Limpiar")} />}
               />
-              <Card title={<span className="flex items-center gap-1">{t("Perfil Atacante Enemigo")} <HelpPopover text={t('Define la clase, subclase y stat principal del enemigo que te ataca. Afecta el daño que genera su arma.')} /></span>}>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <Select
-                    label={t("Clase")}
-                    value={defEnemyClase}
-                    onChange={(e) => handleChangeDefEnemyClase(e.target.value as Clase)}
-                    options={[
-                      { value: 'Guerrero', label: 'Guerrero' },
-                      { value: 'Arquero', label: 'Arquero' },
-                      { value: 'Mago', label: 'Mago' },
-                    ]}
-                  />
-                  <Select
-                    label={t("Subclase")}
-                    value={defEnemySubclase}
-                    onChange={(e) => setDefEnemySubclase(e.target.value as Subclase)}
-                    options={CLASE_SUBCLASES[defEnemyClase].map((sc) => ({ value: sc, label: sc }))}
-                  />
+              <Card title={<span className="flex items-center gap-1">{t("Perfil Atacante Enemigo")} <HelpPopover text={t('Define la subclase y el stat principal del enemigo que te ataca. Afecta el daño que genera su arma.')} /></span>}>
+                <SubclassFilter value={defEnemySubclase} onChange={setDefEnemySubclase} />
+                <div className="mt-3 grid grid-cols-2 gap-3 sm:max-w-md">
                   <Input
                     label={SUBCLASE_MAIN_STAT[defEnemySubclase]}
                     tooltip={t('Stat principal del enemigo. Afecta directamente el daño de su arma.')}

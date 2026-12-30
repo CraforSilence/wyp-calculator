@@ -10,8 +10,7 @@ const ARMOR_SET = 'Set de Magnanitas de Caballero';
 
 async function chooseCaballero(page: Page) {
   await page.goto('/build');
-  await page.getByRole('button', { name: /Guerrero/ }).click();
-  await page.getByRole('button', { name: 'Caballero', exact: true }).click();
+  await page.getByRole('button', { name: /^Caballero/ }).click();
 }
 
 async function loadWeapon(page: Page) {
@@ -28,7 +27,7 @@ test.describe('Build', () => {
   test('flujo completo: personaje → arma y joyería → armadura → simulación', async ({ page }) => {
     // 1. Personaje
     await chooseCaballero(page);
-    await expect(page.getByRole('button', { name: 'Caballero', exact: true })).toHaveClass(/border-amber-500/);
+    await expect(page.getByRole('button', { name: /^Caballero/ })).toHaveClass(/border-amber-500/);
 
     // 2. Arma: el panel arranca vacío y muestra el daño al precargar
     await continueTo(page, STEPS.arma);
@@ -105,8 +104,7 @@ test.describe('Build', () => {
 
   test('Bárbaro en modo Duales edita dos armas', async ({ page }) => {
     await page.goto('/build');
-    await page.getByRole('button', { name: /Guerrero/ }).click();
-    await page.getByRole('button', { name: 'Bárbaro', exact: true }).click();
+    await page.getByRole('button', { name: /^Bárbaro/ }).click();
     await continueTo(page, STEPS.arma);
     await page.getByRole('button', { name: 'Duales', exact: true }).click();
     await expect(page.getByRole('button', { name: /Arma Principal/ })).toBeVisible();

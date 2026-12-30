@@ -51,6 +51,11 @@ export const CLASE_SUBCLASES: Record<Clase, Subclase[]> = {
   'Mago': ['Conjurador', 'Brujo'],
 };
 
+/** La clase de una subclase. */
+export function claseDe(subclase: Subclase): Clase {
+  return (Object.keys(CLASE_SUBCLASES) as Clase[]).find((c) => CLASE_SUBCLASES[c].includes(subclase)) ?? 'Guerrero';
+}
+
 /** Todas las subclases, en el orden en que se muestran en filtros y grupos. */
 export const ALL_SUBCLASES: Subclase[] = ['Caballero', 'Bárbaro', 'Cazador', 'Tirador', 'Conjurador', 'Brujo'];
 

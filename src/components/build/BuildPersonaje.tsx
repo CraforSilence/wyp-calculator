@@ -1,30 +1,24 @@
 'use client';
 
 import { useCharacter } from '@/hooks/useCharacter';
-import { ClassSelector } from '@/components/character/ClassSelector';
+import { SubclassCards } from '@/components/character/SubclassCards';
 import { StatsPanel } from '@/components/character/StatsPanel';
-import { CLASE_SUBCLASES } from '@/lib/engine/constants';
+import { claseDe } from '@/lib/engine/constants';
 import { onClassChange } from '@/lib/character';
-import type { Clase } from '@/types/character';
-import { useT } from '@/i18n/I18nProvider';
+import type { Subclase } from '@/types/character';
 
 export function BuildPersonaje() {
-  const t = useT();
   const { character, updateCharacter } = useCharacter();
 
-  const handleClaseChange = (clase: Clase) => {
-    const defaultSubclase = CLASE_SUBCLASES[clase][0];
-    updateCharacter({ clase, subclase: defaultSubclase, ...onClassChange(character, clase) });
+  const handleChange = (subclase: Subclase) => {
+    const clase = claseDe(subclase);
+    // Entre las dos subclases de una clase no cambian ni la raza ni los atributos
+    updateCharacter(clase === character.clase ? { subclase } : { clase, subclase, ...onClassChange(character, clase) });
   };
 
   return (
     <div className="space-y-6">
-      <ClassSelector
-        selectedClase={character.clase}
-        selectedSubclase={character.subclase}
-        onSelectClase={handleClaseChange}
-        onSelectSubclase={(sub) => updateCharacter({ subclase: sub })}
-      />
+      <SubclassCards value={character.subclase} onChange={handleChange} />
       <StatsPanel character={character} onUpdate={updateCharacter} />
     </div>
   );
