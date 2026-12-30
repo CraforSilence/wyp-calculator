@@ -10,7 +10,7 @@ viejo (`wyp-calculator`); el proyecto de Vercel ya se llama `wypforge`.
 El proyecto tiene el hosting en Vercel y el código en GitHub en cuentas distintas.
 No están vinculados, así que el flujo es **manual**:
 
-1. **Deploy a Vercel**: `npx vercel --prod` (desde regnum-calc/)
+1. **Deploy a Vercel**: `npx vercel --prod`, con la carpeta ya vinculada a `wypforge` (ver `docs/DEPLOY.md`)
 2. **Commit**: crear commits descriptivos con los cambios
 3. **Push a GitHub**: con la skill `terminar`, siempre a `dev` (a `master` se pasa por PR)
 

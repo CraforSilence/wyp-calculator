@@ -13,3 +13,4 @@ paths:
 - `/guerra` lee el HTML de la página oficial. Si `parseWarStatus` tira error, lo más probable es que la oficial haya cambiado.
 - Leer el navegador (`localStorage`, idioma) recién después de montar, para que coincida con lo que manda el servidor.
 - Next.js es una versión nueva: ante la duda, `node_modules/next/dist/docs/`.
+- Una página con tarjetas y lista usa `useListView` y `ViewToggle`. Antes de tocar `/joyeria` o `/armadura`, leer `docs/LISTAS.md`.

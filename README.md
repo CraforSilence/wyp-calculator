@@ -13,8 +13,8 @@ Todo corre en el navegador: no hay cuentas ni servidor. Lo que cargás queda gua
 | `/` | Home: qué es la herramienta y acceso a cada sección |
 | `/build` | Build guiado en 4 pasos: personaje, arma y joyería, armadura y simulación contra un enemigo, con Escenario de poderes ([docs/ESCENARIO-PODERES.md](docs/ESCENARIO-PODERES.md)). Paneles fijos de "Daño por golpe" y "Estado de armadura". Acepta cualquier arma de la clase (ver abajo) |
 | `/armas` | Mis armas: precargadas y personalizadas, con bonus, gemas y muescas según la rareza. Filtro por clase, subclase y tipo ([docs/PRECARGADOS.md](docs/PRECARGADOS.md)) |
-| `/joyeria` | Mis joyas (anillos y amuleto, hasta 4 bonus) para precargar en el Build, con la joyería Warmaster precargada. Separadas en amuletos y anillos, en tarjetas o lista |
-| `/armadura` | Sets de armadura, protección por pieza y comparación ([docs/ARMADURA.md](docs/ARMADURA.md)) |
+| `/joyeria` | Mis joyas (anillos y amuleto, hasta 4 bonus) para precargar en el Build, con la joyería Warmaster precargada. Separadas en amuletos y anillos, en tarjetas o lista ([docs/LISTAS.md](docs/LISTAS.md)) |
+| `/armadura` | Sets de armadura separados por subclase, en tarjetas o lista, con comparación. Cada subclase usa su clase de armadura ([docs/LISTAS.md](docs/LISTAS.md), [docs/ARMADURA.md](docs/ARMADURA.md)) |
 | `/rankings` | Armas ordenadas por DPS, promedio, crítico o velocidad con tu personaje, con ficha de detalle |
 | `/comparar` | Hasta 5 armas lado a lado, con veredicto y cuadro comparativo (incluye el golpe crítico promedio) |
 | `/comparar-armaduras` | Hasta 5 sets de armadura lado a lado contra los mismos golpes, con editor de escudo y brazalete ([docs/ARMADURA.md](docs/ARMADURA.md)) |
@@ -107,6 +107,8 @@ npm run test:e2e:report           # abre el reporte HTML de la última corrida
 - `e2e/build-flow.spec.ts` recorre el Build: personaje → arma y joyería → armadura → simulación
   (ofensiva y defensiva). También prueba que el build se conserve al recargar, los avisos cuando
   falta arma o armadura, y el modo Duales del Bárbaro.
+- `e2e/joyeria.spec.ts` prueba las vistas y los grupos de Joyería; `e2e/search-filters.spec.ts`, la búsqueda, los
+  filtros y los grupos por subclase de Armaduras, y la búsqueda de Armas.
 - Cada prueba arranca con el navegador limpio. Los números esperados (por ejemplo, 301 – 336 del
   Martillo ancestral de Magnanita (Nv 55) con el Caballero por defecto) salen del motor: si se cambian las fórmulas a
   propósito, hay que actualizarlos.

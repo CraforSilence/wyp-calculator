@@ -16,6 +16,7 @@ La fórmula base está en `Formulas.md`. Esto es cómo la implementamos.
 | Factores de protección, distribución por pieza, clase de armadura, slots por subclase | `src/lib/engine/constants.ts` |
 | Sets precargados (Dragón, Champion, Magnanita, Mercenario) | `src/data/default-armor.ts` |
 | Suma de bonus para mostrar (tarjetas, lista, cuadro comparativo) | `getTotalBonuses` en `src/components/armor/ArmorSetTable.tsx` |
+| Adaptar un set a una subclase para mostrarlo | `setForSubclass` en `src/components/armor/ArmorSetTable.tsx` |
 | Chequeo con el caso de referencia | `scripts/armor-check.mjs` |
 
 ## 1. Protección (puntos fijos)
@@ -106,6 +107,7 @@ Para un número estable fuera de la simulación (fichas, umbrales) están `pureH
 - **`/armadura` separa los sets por subclase** (`ArmorSetsBySubclass`). Un set sin subclase (Dragón, Mercenario) aparece
   en las dos de su clase; `setForSubclass` lo adapta a cada una. Cada grupo usa su
   clase de armadura, no la del personaje, también al comparar. Es solo para mostrar: al editar o duplicar va el original.
+  Cómo está armada la página: [LISTAS.md](LISTAS.md).
 - **Pieza vacía** (`isEmptyArmorPiece`): sin PBA ni BCMT, sin bonus ni mejoras. Cuenta como que el
   set **no la trae**.
   - El formulario de `/armadura` arma todos los slots de la clase y antes guardaba los que quedaban
