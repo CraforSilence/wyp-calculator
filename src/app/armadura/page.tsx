@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { useArmorSets } from '@/hooks/useArmorSets';
+import { useListView } from '@/hooks/useListView';
 import { useShowMore } from '@/hooks/useShowMore';
 import { useCharacter } from '@/hooks/useCharacter';
 import { ArmorSetTable } from '@/components/armor/ArmorSetTable';
@@ -10,6 +11,7 @@ import { ArmorSetDetail } from '@/components/armor/ArmorSetDetail';
 import { ArmorComparison } from '@/components/armor/ArmorComparison';
 import { ArmorSetForm } from '@/components/armor/ArmorSetForm';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { ViewToggle } from '@/components/ui/ViewToggle';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { useToast } from '@/components/ui/Toast';
@@ -49,15 +51,8 @@ export default function ArmaduraPage() {
   const [subclaseFilter, setSubclaseFilter] = useState<string>('Todas');
   const [query, setQuery] = useState('');
 
-  // Vista de los sets: tarjetas (como Armas) o tabla. Se recuerda en el navegador.
-  const [view, setView] = useState<'cards' | 'list'>('cards');
-  useEffect(() => {
-    try { if (localStorage.getItem('regnum-armor-view') === 'list') setView('list'); } catch {}
-  }, []);
-  const changeView = (v: 'cards' | 'list') => {
-    setView(v);
-    try { localStorage.setItem('regnum-armor-view', v); } catch {}
-  };
+  // Vista de los sets: tarjetas (como Armas) o tabla
+  const { view, changeView } = useListView('regnum-armor-view');
   const SetList = view === 'cards' ? ArmorSetCards : ArmorSetTable;
   // La tabla va dentro de un recuadro; las tarjetas ya tienen el suyo.
   const listWrap = view === 'cards' ? '' : 'bg-zinc-900 border border-zinc-800 rounded-lg';
@@ -241,25 +236,7 @@ export default function ArmaduraPage() {
             ))}
           </div>
         )}
-        <div className="ml-auto flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5" role="group" aria-label={t('Vista')}>
-          {(['cards', 'list'] as const).map((v) => (
-            <button
-              key={v}
-              onClick={() => changeView(v)}
-              aria-pressed={view === v}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-sm transition-colors cursor-pointer ${
-                view === v ? 'bg-amber-900/30 text-amber-300' : 'text-zinc-300 hover:text-zinc-100'
-              }`}
-            >
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
-                {v === 'cards'
-                  ? <path strokeLinecap="round" strokeLinejoin="round" d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z" />
-                  : <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />}
-              </svg>
-              {v === 'cards' ? t('Tarjetas') : t('Lista')}
-            </button>
-          ))}
-        </div>
+        <div className="ml-auto"><ViewToggle view={view} onChange={changeView} /></div>
       </div>
 
       {/* Hidden sets panel */}

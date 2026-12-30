@@ -4,13 +4,14 @@ import { JEWELRY_BONUS_LABELS } from '@/lib/engine/constants';
 import { BonusIcon } from '@/components/icons/StatIcons';
 import type { JewelryItem } from '@/types/jewelry';
 import { useT } from '@/i18n/I18nProvider';
+import { JewelryIcon } from './JewelryIcon';
 
 const SLOT_LABELS: Record<string, string> = {
   anillo: 'Anillo',
   amuleto: 'Amuleto',
 };
 
-interface JewelryTableProps {
+export interface JewelryTableProps {
   items: JewelryItem[];
   onEdit: (item: JewelryItem) => void;
   onDelete: (item: JewelryItem) => void;
@@ -47,14 +48,7 @@ export function JewelryTable({ items, onEdit, onDelete, onDuplicate, onShare, on
               >
                 <td className="py-2 px-3">
                   <div className="flex items-center gap-2.5">
-                    {/* Las miniaturas del juego ya traen su marco; el ícono genérico va en el nuestro */}
-                    {item.icon?.startsWith('/joyeria/') ? (
-                      <img src={item.icon} alt="" className="h-9 w-9 shrink-0 object-contain" loading="lazy" />
-                    ) : (
-                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-zinc-700 bg-zinc-800">
-                        <img src={`/icons/${item.slot}.svg`} alt="" className="h-6 w-6 object-contain" loading="lazy" />
-                      </span>
-                    )}
+                    <JewelryIcon item={item} />
                     <div className="min-w-0">
                       <span className="text-base text-zinc-100 font-semibold">{item.nombre}</span>
                       {item.notas && (

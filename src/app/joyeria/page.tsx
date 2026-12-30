@@ -2,10 +2,11 @@
 
 import { useState, useMemo } from 'react';
 import { useJewelryItems } from '@/hooks/useJewelryItems';
-import { useShowMore } from '@/hooks/useShowMore';
+import { useListView } from '@/hooks/useListView';
 import { JewelryForm } from '@/components/jewelry/JewelryForm';
-import { JewelryTable } from '@/components/jewelry/JewelryTable';
+import { JewelryBySlot } from '@/components/jewelry/JewelryBySlot';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { ViewToggle } from '@/components/ui/ViewToggle';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { useToast } from '@/components/ui/Toast';
@@ -39,11 +40,7 @@ export default function JoyeriaPage() {
   const allBaseItems = useMemo(() => items.filter((j) => j.isDefault), [items]);
   const allCustomItems = useMemo(() => items.filter((j) => !j.isDefault), [items]);
 
-  const baseShowMore = useShowMore(allBaseItems);
-  const customShowMore = useShowMore(allCustomItems);
-
-  const baseItems = baseShowMore.visible;
-  const customItems = customShowMore.visible;
+  const { view, changeView } = useListView('regnum-jewelry-view');
 
   const baseCount = allBaseItems.length;
   const customCount = allCustomItems.length;
@@ -142,6 +139,12 @@ export default function JoyeriaPage() {
         </div>
       )}
 
+      {items.length > 0 && (
+        <div className="mb-4 flex justify-end">
+          <ViewToggle view={view} onChange={changeView} />
+        </div>
+      )}
+
       <div className="space-y-8">
         {/* Mis joyas (user-created) */}
         {allCustomItems.length > 0 && (
@@ -150,23 +153,14 @@ export default function JoyeriaPage() {
               <h2 className="text-lg font-bold text-amber-300">{t("Mis joyas")}</h2>
               <Badge variant="damage">{customCount}</Badge>
             </div>
-            <div className="bg-zinc-900 border border-zinc-800 rounded-lg">
-              <JewelryTable
-                items={customItems}
-                onEdit={handleEdit}
-                onDelete={handleDelete}
-                onDuplicate={(item) => { duplicateAsCustom(item.id); toast(t("Joya duplicada"), 'success'); }}
-                onShare={handleShare}
-              />
-            </div>
-            {customShowMore.hasMore && (
-              <button
-                onClick={customShowMore.showMore}
-                className="mt-4 w-full py-2 text-base text-amber-300 hover:text-amber-300 bg-zinc-900 border border-zinc-800 rounded-lg hover:border-amber-800/60 transition-colors cursor-pointer"
-              >
-                Mostrar mas ({customShowMore.totalCount - customShowMore.visibleCount} restantes)
-              </button>
-            )}
+            <JewelryBySlot
+              view={view}
+              items={allCustomItems}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+              onDuplicate={(item) => { duplicateAsCustom(item.id); toast(t("Joya duplicada"), 'success'); }}
+              onShare={handleShare}
+            />
           </section>
         )}
 
@@ -177,25 +171,16 @@ export default function JoyeriaPage() {
               <h2 className="text-lg font-bold text-zinc-300">{t("Joyas base")}</h2>
               <Badge variant="info">{baseCount}</Badge>
             </div>
-            <div className="bg-zinc-900 border border-zinc-800 rounded-lg">
-              <JewelryTable
-                items={baseItems}
-                onEdit={handleEdit}
-                onDelete={handleDelete}
-                onDuplicate={(item) => { duplicateAsCustom(item.id); toast(t("Joya duplicada"), 'success'); }}
-                onShare={handleShare}
-                onReset={(item) => { resetItem(item.id); toast(t("Joya reseteada"), 'info'); }}
-                isModified={isModified}
-              />
-            </div>
-            {baseShowMore.hasMore && (
-              <button
-                onClick={baseShowMore.showMore}
-                className="mt-4 w-full py-2 text-base text-zinc-300 hover:text-zinc-200 bg-zinc-900 border border-zinc-800 rounded-lg hover:border-zinc-700 transition-colors cursor-pointer"
-              >
-                Mostrar mas ({baseShowMore.totalCount - baseShowMore.visibleCount} restantes)
-              </button>
-            )}
+            <JewelryBySlot
+              view={view}
+              items={allBaseItems}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+              onDuplicate={(item) => { duplicateAsCustom(item.id); toast(t("Joya duplicada"), 'success'); }}
+              onShare={handleShare}
+              onReset={(item) => { resetItem(item.id); toast(t("Joya reseteada"), 'info'); }}
+              isModified={isModified}
+            />
           </section>
         )}
 
