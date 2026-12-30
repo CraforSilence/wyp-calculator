@@ -37,6 +37,12 @@ export function getTotalBonuses(set: CatalogArmorSet, subclase?: string): ArmorB
   return Array.from(totals.entries()).map(([type, value]) => ({ type, value }));
 }
 
+/** El set como lo usa la subclase: la suya si tiene, si no la indicada. Solo para mostrar, no para guardar. */
+export function setForSubclass(set: CatalogArmorSet, subclase?: string): CatalogArmorSet {
+  const sub = set.subclase || subclase;
+  return sub ? { ...filterArmorForSubclase(set, sub as Subclase), subclase: sub } : set;
+}
+
 /** Protección por tipo del set (con las piezas de su subclase) y la suma de todos los tipos. */
 export function setProtection(set: CatalogArmorSet, armorClass: number) {
   const prot = calcTotalProtection({
@@ -56,6 +62,7 @@ export function setProtection(set: CatalogArmorSet, armorClass: number) {
 export interface ArmorSetTableProps {
   sets: CatalogArmorSet[];
   armorClass: number;
+  /** Para los sets sin subclase propia (Dragón, Mercenario): con cuál se calculan */
   subclase?: string;
   /** Abre la ficha de solo lectura del set */
   onView?: (set: CatalogArmorSet) => void;
@@ -99,8 +106,8 @@ export function ArmorSetTable({
           {sets.map((set) => {
             const modified = isModified?.(set.id) ?? false;
             const isSelected = selectedIds?.includes(set.id) ?? false;
-            const { prot, totalProt } = setProtection(set, armorClass);
-            const pieceCount = Object.keys(set.pieces).length;
+            const { prot, totalProt } = setProtection(setForSubclass(set, subclase), armorClass);
+            const pieceCount = Object.keys(setForSubclass(set, subclase).pieces).length;
 
             return (
               <tr

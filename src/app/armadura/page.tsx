@@ -3,10 +3,9 @@
 import { useState, useMemo } from 'react';
 import { useArmorSets } from '@/hooks/useArmorSets';
 import { useListView } from '@/hooks/useListView';
-import { useShowMore } from '@/hooks/useShowMore';
 import { useCharacter } from '@/hooks/useCharacter';
-import { ArmorSetTable } from '@/components/armor/ArmorSetTable';
-import { ArmorSetCards } from '@/components/armor/ArmorSetCards';
+import { ALL_SUBCLASES, ArmorSetsBySubclass, setFitsSubclass } from '@/components/armor/ArmorSetsBySubclass';
+import { setForSubclass } from '@/components/armor/ArmorSetTable';
 import { ArmorSetDetail } from '@/components/armor/ArmorSetDetail';
 import { ArmorComparison } from '@/components/armor/ArmorComparison';
 import { ArmorSetForm } from '@/components/armor/ArmorSetForm';
@@ -26,7 +25,7 @@ import type { CatalogArmorSet } from '@/types/armor';
 import type { Subclase } from '@/types/character';
 import { useT } from '@/i18n/I18nProvider';
 import { useFormScroll } from '@/hooks/useFormScroll';
-import { ClassIcon, SubclassIcon } from '@/components/icons/CharacterIcons';
+import { SubclassIcon } from '@/components/icons/CharacterIcons';
 import { SearchInput, matchesSearch } from '@/components/ui/SearchInput';
 
 export default function ArmaduraPage() {
@@ -46,54 +45,33 @@ export default function ArmaduraPage() {
   const [showForm, setShowForm] = useState(false);
   const { formRef, toForm, back } = useFormScroll();
   const [editingSet, setEditingSet] = useState<CatalogArmorSet | null>(null);
-  const [viewingSet, setViewingSet] = useState<CatalogArmorSet | null>(null);
-  const [claseFilter, setClaseFilter] = useState<'Todas' | 'Guerrero' | 'Arquero' | 'Mago'>('Todas');
-  const [subclaseFilter, setSubclaseFilter] = useState<string>('Todas');
+  const [viewing, setViewing] = useState<{ set: CatalogArmorSet; subclase: Subclase } | null>(null);
+  const [subclaseFilter, setSubclaseFilter] = useState<'Todas' | Subclase>('Todas');
   const [query, setQuery] = useState('');
 
   // Vista de los sets: tarjetas (como Armas) o tabla
   const { view, changeView } = useListView('regnum-armor-view');
-  const SetList = view === 'cards' ? ArmorSetCards : ArmorSetTable;
-  // La tabla va dentro de un recuadro; las tarjetas ya tienen el suyo.
-  const listWrap = view === 'cards' ? '' : 'bg-zinc-900 border border-zinc-800 rounded-lg';
 
   const armorClass = ARMOR_CLASSES[character.subclase as Subclase] ?? 1.30;
 
-  const SUBCLASES_POR_CLASE: Record<string, string[]> = {
-    Guerrero: ['Caballero', 'Bárbaro'],
-    Arquero: ['Cazador', 'Tirador'],
-    Mago: ['Conjurador', 'Brujo'],
-  };
+  // Un set sin subclase aparece en las dos de su clase, y se busca por la del grupo
+  const groupsOf = (list: CatalogArmorSet[]) =>
+    ALL_SUBCLASES
+      .filter((sc) => subclaseFilter === 'Todas' || sc === subclaseFilter)
+      .map((sc) => ({
+        subclase: sc,
+        sets: list.filter((s) => setFitsSubclass(s, sc)
+          && matchesSearch(query, `${s.nombre} ${t(s.clase)} ${t(sc)} ${s.notas ?? ''}`)),
+      }))
+      .filter((g) => g.sets.length > 0);
+  const countSets = (groups: { sets: CatalogArmorSet[] }[]) => new Set(groups.flatMap((g) => g.sets.map((s) => s.id))).size;
 
-  const subclaseOptions = claseFilter === 'Todas' ? [] : SUBCLASES_POR_CLASE[claseFilter] ?? [];
-
-  const allBaseSetsUnfiltered = useMemo(() => sets.filter((s) => s.isDefault), [sets]);
-  const allCustomSetsUnfiltered = useMemo(() => sets.filter((s) => !s.isDefault), [sets]);
-
-  const filterByClaseAndSubclase = (s: CatalogArmorSet) => {
-    if (claseFilter !== 'Todas' && s.clase !== claseFilter) return false;
-    if (subclaseFilter !== 'Todas' && s.subclase && s.subclase !== subclaseFilter) return false;
-    return matchesSearch(query, `${s.nombre} ${t(s.clase)} ${s.subclase ? t(s.subclase) : ''} ${s.notas ?? ''}`);
-  };
-
-  const allBaseSets = useMemo(() =>
-    allBaseSetsUnfiltered.filter(filterByClaseAndSubclase),
-    [allBaseSetsUnfiltered, claseFilter, subclaseFilter, query, t]
-  );
-  const allCustomSets = useMemo(() =>
-    allCustomSetsUnfiltered.filter(filterByClaseAndSubclase),
-    [allCustomSetsUnfiltered, claseFilter, subclaseFilter, query, t]
-  );
+  const baseGroups = groupsOf(sets.filter((s) => s.isDefault));
+  const customGroups = groupsOf(sets.filter((s) => !s.isDefault));
   const selectedSets = useMemo(() => sets.filter((s) => selectedIds.includes(s.id)), [sets, selectedIds]);
 
-  const baseShowMore = useShowMore(allBaseSets);
-  const customShowMore = useShowMore(allCustomSets);
-
-  const baseSets = baseShowMore.visible;
-  const customSets = customShowMore.visible;
-
-  const baseCount = allBaseSets.length;
-  const customCount = allCustomSets.length;
+  const baseCount = countSets(baseGroups);
+  const customCount = countSets(customGroups);
 
   const toggleSelect = (id: string) => {
     setSelectedIds((prev) =>
@@ -149,7 +127,7 @@ export default function ArmaduraPage() {
     <div>
       <PageHeader
         title={t("Armaduras")}
-        description={t('{base} base', { base: baseCount }) + (claseFilter !== 'Todas' ? ` (${t(claseFilter)})` : '') + t(', {propias} personalizadas', { propias: customCount }) + (hiddenCount > 0 ? t(', {n} ocultas', { n: hiddenCount }) : '') + ` — ${t('Clase de armadura')}: ${armorClass.toFixed(2)} (${t(character.subclase)})`}
+        description={t('{base} base', { base: baseCount }) + (subclaseFilter !== 'Todas' ? ` (${t(subclaseFilter)})` : '') + t(', {propias} personalizadas', { propias: customCount }) + (hiddenCount > 0 ? t(', {n} ocultas', { n: hiddenCount }) : '') + ` — ${t('Clase de armadura')}: ${armorClass.toFixed(2)} (${t(character.subclase)})`}
         actions={
           <div className="flex gap-2">
             {hiddenCount > 0 && (
@@ -183,60 +161,35 @@ export default function ArmaduraPage() {
       )}
 
       {/* Filters */}
-      <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <SearchInput
-          value={query}
-          onChange={setQuery}
-          placeholder={t('Buscar set por nombre o subclase...')}
-          className="w-full sm:max-w-md"
-        />
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm text-zinc-400">{t("Clase:")}</span>
-          {(['Todas', 'Guerrero', 'Arquero', 'Mago'] as const).map((c) => (
+      <div className="mb-6 space-y-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <SearchInput
+            value={query}
+            onChange={setQuery}
+            placeholder={t('Buscar set por nombre o subclase...')}
+            className="w-full sm:max-w-md"
+          />
+          <div className="ml-auto"><ViewToggle view={view} onChange={changeView} /></div>
+        </div>
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" role="group" aria-label={t('Subclase')}>
+          {(['Todas', ...ALL_SUBCLASES] as const).map((sc) => (
             <button
-              key={c}
-              onClick={() => { setClaseFilter(c); setSubclaseFilter('Todas'); }}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded text-sm border transition-colors cursor-pointer ${
-                claseFilter === c
+              key={sc}
+              onClick={() => setSubclaseFilter(sc)}
+              aria-pressed={subclaseFilter === sc}
+              className={`flex min-h-12 items-center justify-center gap-2 rounded-lg border px-4 py-2 text-base font-medium transition-colors cursor-pointer ${
+                sc === 'Todas' ? 'col-span-2' : ''
+              } ${
+                subclaseFilter === sc
                   ? 'bg-amber-900/30 border-amber-700 text-amber-300'
                   : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-zinc-200'
               }`}
             >
-              {c !== 'Todas' && <ClassIcon clase={c} className="w-5 h-5 -my-1" />}
-              {t(c)}
+              {sc !== 'Todas' && <SubclassIcon subclase={sc} className="h-8 w-8" />}
+              {t(sc)}
             </button>
           ))}
         </div>
-        {subclaseOptions.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm text-zinc-400">{t("Subclase:")}</span>
-            <button
-              onClick={() => setSubclaseFilter('Todas')}
-              className={`px-3 py-1 rounded text-sm border transition-colors cursor-pointer ${
-                subclaseFilter === 'Todas'
-                  ? 'bg-cyan-900/30 border-cyan-700 text-cyan-400'
-                  : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-zinc-200'
-              }`}
-            >
-              {t("Todas")}
-            </button>
-            {subclaseOptions.map((sc) => (
-              <button
-                key={sc}
-                onClick={() => setSubclaseFilter(sc)}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded text-sm border transition-colors cursor-pointer ${
-                  subclaseFilter === sc
-                    ? 'bg-cyan-900/30 border-cyan-700 text-cyan-400'
-                    : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-zinc-200'
-                }`}
-              >
-                <SubclassIcon subclase={sc as Subclase} className="w-5 h-5 -my-1" />
-                {t(sc)}
-              </button>
-            ))}
-          </div>
-        )}
-        <div className="ml-auto"><ViewToggle view={view} onChange={changeView} /></div>
       </div>
 
       {/* Hidden sets panel */}
@@ -280,72 +233,52 @@ export default function ArmaduraPage() {
 
       <div className="space-y-8">
         {/* Mis sets (user-created) */}
-        {allCustomSets.length > 0 && (
+        {customGroups.length > 0 && (
           <section>
             <div className="flex items-center gap-3 mb-4 border-b border-amber-800/40 pb-2">
               <h2 className="text-lg font-bold text-amber-300">{t("Mis sets")}</h2>
               <Badge variant="damage">{customCount}</Badge>
             </div>
-            <div className={listWrap}>
-              <SetList
-                sets={customSets}
-                armorClass={armorClass}
-                subclase={character.subclase}
-                onView={setViewingSet}
-                onEdit={handleEdit}
-                onDelete={handleDelete}
-                onDuplicate={handleDuplicate}
-                onShare={handleShare}
-                selectedIds={selectedIds}
-                onToggleSelect={toggleSelect}
-              />
-            </div>
-            {customShowMore.hasMore && (
-              <button
-                onClick={customShowMore.showMore}
-                className="mt-4 w-full py-2 text-base text-amber-300 hover:text-amber-300 bg-zinc-900 border border-zinc-800 rounded-lg hover:border-amber-800/60 transition-colors cursor-pointer"
-              >
-                Mostrar mas ({customShowMore.totalCount - customShowMore.visibleCount} restantes)
-              </button>
-            )}
+            <ArmorSetsBySubclass
+              view={view}
+              groups={customGroups}
+              armorClass={armorClass}
+              onView={(set, subclase) => setViewing({ set, subclase })}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+              onDuplicate={handleDuplicate}
+              onShare={handleShare}
+              selectedIds={selectedIds}
+              onToggleSelect={toggleSelect}
+            />
           </section>
         )}
 
         {/* Sets base (preloaded) */}
-        {allBaseSets.length > 0 && (
+        {baseGroups.length > 0 && (
           <section>
             <div className="flex items-center gap-3 mb-4 border-b border-zinc-700/60 pb-2">
               <h2 className="text-lg font-bold text-zinc-300">{t("Sets base")}</h2>
               <Badge variant="info">{baseCount}</Badge>
             </div>
-            <div className={listWrap}>
-              <SetList
-                sets={baseSets}
-                armorClass={armorClass}
-                subclase={character.subclase}
-                onView={setViewingSet}
-                onEdit={handleEdit}
-                onDelete={handleDelete}
-                onDuplicate={handleDuplicate}
-                onShare={handleShare}
-                onReset={(set) => { resetSet(set.id); toast(t("Set reseteado"), 'info'); }}
-                isModified={isModified}
-                selectedIds={selectedIds}
-                onToggleSelect={toggleSelect}
-              />
-            </div>
-            {baseShowMore.hasMore && (
-              <button
-                onClick={baseShowMore.showMore}
-                className="mt-4 w-full py-2 text-base text-zinc-300 hover:text-zinc-200 bg-zinc-900 border border-zinc-800 rounded-lg hover:border-zinc-700 transition-colors cursor-pointer"
-              >
-                Mostrar mas ({baseShowMore.totalCount - baseShowMore.visibleCount} restantes)
-              </button>
-            )}
+            <ArmorSetsBySubclass
+              view={view}
+              groups={baseGroups}
+              armorClass={armorClass}
+              onView={(set, subclase) => setViewing({ set, subclase })}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+              onDuplicate={handleDuplicate}
+              onShare={handleShare}
+              onReset={(set) => { resetSet(set.id); toast(t("Set reseteado"), 'info'); }}
+              isModified={isModified}
+              selectedIds={selectedIds}
+              onToggleSelect={toggleSelect}
+            />
           </section>
         )}
 
-        {sets.length > 0 && allBaseSets.length === 0 && allCustomSets.length === 0 && (
+        {sets.length > 0 && baseGroups.length === 0 && customGroups.length === 0 && (
           <div className="text-center py-12 text-zinc-400">
             <p>{t('Nada coincide con esa búsqueda.')}</p>
           </div>
@@ -359,14 +292,13 @@ export default function ArmaduraPage() {
         )}
       </div>
 
-      <Modal open={!!viewingSet} onClose={() => setViewingSet(null)} title={t('Detalle del set')}>
-        {viewingSet && (
+      <Modal open={!!viewing} onClose={() => setViewing(null)} title={t('Detalle del set')}>
+        {viewing && (
           <ArmorSetDetail
-            set={viewingSet}
+            set={setForSubclass(viewing.set, viewing.subclase)}
             armorClass={armorClass}
-            subclase={character.subclase}
-            onEdit={(s) => { setViewingSet(null); handleEdit(s); }}
-            onDuplicate={(s) => { setViewingSet(null); handleDuplicate(s); }}
+            onEdit={() => { setViewing(null); handleEdit(viewing.set); }}
+            onDuplicate={() => { setViewing(null); handleDuplicate(viewing.set); }}
           />
         )}
       </Modal>
