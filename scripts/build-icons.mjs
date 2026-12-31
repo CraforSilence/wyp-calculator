@@ -308,6 +308,37 @@ const ICONS = {
     sparkle(54, 40, 3.5),
     sparkle(9, 38, 3),
   ],
+  // Tres lingotes apilados
+  materiales: [
+    lit('M21 12H43L49 30H15Z', 'M21 12H43L45 18H19Z'),
+    lit('M8 34H28L34 54H2Z', 'M8 34H28L30 40H6Z'),
+    lit('M36 34H56L62 54H30Z', 'M36 34H56L58 40H34Z', G),
+    sparkle(54, 14, 5),
+  ],
+  // Mapa plegado con un marcador
+  mapa: [
+    shape('M5 20L23 13V52L5 59Z', H),
+    shape('M23 13L41 20V59L23 52Z', B),
+    shape('M41 20L59 13V52L41 59Z', H),
+    stroke('M10 46C16 38 24 48 33 41', GL, 2).replace('/>', ' stroke-dasharray="3 3"/>'),
+    shape('M41 41C34 31 30 26 30 18A11 11 0 0 1 52 18C52 26 48 31 41 41Z', G),
+    circle(41, 18, 4, O),
+  ],
+  // Escudo con flecha hacia arriba: sube de material
+  mejoras: [
+    lit('M32 4L54 11V31C54 45 45 55 32 61C19 55 10 45 10 31V11Z', 'M32 4L10 11V31C10 45 19 55 32 61Z'),
+    shape('M32 14L46 29H38V46H26V29H18Z', G),
+    sparkle(54, 52, 5),
+  ],
+  // Antes y después: una gema común que pasa a cristal
+  simular: [
+    lit('M13 20L23 32L13 44L3 32Z', 'M13 20L3 32L13 44Z'),
+    shape('M25 29H33V24L41 32L33 40V35H25Z', G),
+    shape('M50 12L62 32L50 52L38 32Z', CRYSTAL),
+    shape('M50 12L38 32L50 52Z', CRYSTAL_L, noStroke),
+    stroke('M50 12L62 32L50 52L38 32Z', O, 2),
+    sparkle(17, 11, 4.5),
+  ],
   // Balanza
   comparar: [
     stroke('M9 18L3 38M9 18L15 38', GL, 1.5),

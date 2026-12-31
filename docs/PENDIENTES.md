@@ -2,15 +2,12 @@
 
 Lo que falta, para retomar. Al terminar algo se borra de acá. Última actualización: 2026-12-31.
 
-**Publicado en Vercel:** `02e34fb` (2026-12-31), igual que `master` (PR #2). Falta publicar lo de celular, anchos y
-tipografía, que está en `dev`.
+**Publicado en Vercel:** `02e34fb` (2026-12-31), igual que `master` (PR #2). Falta publicar lo de celular, anchos,
+tipografía y la navegación nueva de Materiales y mejoras, que está en `dev`.
 
 ## Diseño
 
-- Celular: `/crafteo/materiales` es la página más larga que queda sin revisar (unas 12 pantallas) y una de sus tablas
-  se desliza al costado.
 - Tipografía: unificada en Armas, Armaduras y Joyería. Falta pasar la misma escala por Build, Crafteo y Entrenador.
-- `/crafteo/materiales`: pasarla a la navegación de `GearGuide`. Ofrecido, falta que el usuario lo confirme.
 - Crafteo ya nombra las joyas por categoría (Halloween, Fuerte…), pero el desplegable del Build sigue con "Vare Eidahan"
   y "Mercader". Ofrecido, falta que el usuario lo confirme.
 

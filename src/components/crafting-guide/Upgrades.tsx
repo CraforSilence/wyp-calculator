@@ -1,9 +1,9 @@
 'use client';
 
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 import { Card } from '@/components/ui/Card';
 import type { TFunction } from '@/i18n/I18nProvider';
-import { UPGRADE_LINES, tierIconItem, formatHms, type Price, type UpgradeBreakdown, type UpgradeStep } from '@/data/upgrades';
+import { tierIconItem, formatHms, type Price, type UpgradeBreakdown, type UpgradeLine, type UpgradeStep } from '@/data/upgrades';
 import { ItemIcon } from './ItemIcon';
 import { computeBreakdown } from '@/data/breakdown';
 
@@ -33,17 +33,12 @@ const Arrow = ({ className = 'h-5 w-5 text-amber-400' }: { className?: string })
   </svg>
 );
 
-export function Upgrades({ t }: { t: TFunction }) {
-  const [lineId, setLineId] = useState(UPGRADE_LINES[0].id);
-  const line = UPGRADE_LINES.find((l) => l.id === lineId)!;
-  // Material elegido = destino de la mejora que se muestra; por defecto, la primera mejora
-  const [target, setTarget] = useState(line.steps[0]?.to);
-  const step = line.steps.find((s) => s.to === target) ?? line.steps[0];
-  const changeLine = (id: string) => {
-    setLineId(id);
-    setTarget(UPGRADE_LINES.find((l) => l.id === id)!.steps[0]?.to);
-  };
-
+export function Upgrades({ line, step, onStep, t }: {
+  line: UpgradeLine;
+  step: UpgradeStep;
+  onStep: (step: UpgradeStep) => void;
+  t: TFunction;
+}) {
   return (
     <>
       <Card>
@@ -51,23 +46,6 @@ export function Upgrades({ t }: { t: TFunction }) {
           {t('Una mejora pasa un arma o una armadura al material siguiente sin perder el ítem. Cada salto es una receta aparte, y cuanto más alto el material, más nivel de crafting pide y menos probabilidad de éxito tiene.')}
         </p>
       </Card>
-
-      {UPGRADE_LINES.length > 1 && (
-        <nav className="inline-flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5" aria-label={t('Material')}>
-          {UPGRADE_LINES.map((l) => (
-            <button
-              key={l.id}
-              onClick={() => changeLine(l.id)}
-              aria-pressed={l.id === lineId}
-              className={`px-3.5 py-1.5 rounded text-base font-medium transition-colors cursor-pointer ${
-                l.id === lineId ? 'bg-amber-900/30 text-amber-300' : 'text-zinc-300 hover:text-zinc-100'
-              }`}
-            >
-              {t(l.label)}
-            </button>
-          ))}
-        </nav>
-      )}
 
       <Card title={t(line.label)}>
         <p className="mb-4 text-sm text-zinc-400">{t('Tocá un material para ver la mejora que lleva a él.')}</p>
@@ -96,7 +74,7 @@ export function Upgrades({ t }: { t: TFunction }) {
                 ) : into ? (
                   <button
                     type="button"
-                    onClick={() => setTarget(tier)}
+                    onClick={() => onStep(into)}
                     aria-pressed={selected}
                     className={`${base} cursor-pointer transition-colors ${
                       selected
@@ -118,8 +96,7 @@ export function Upgrades({ t }: { t: TFunction }) {
         )}
       </Card>
 
-      {step && <StepCard key={step.to} step={step} t={t} />}
-
+      <StepCard key={step.to} step={step} t={t} />
     </>
   );
 }
@@ -128,9 +105,9 @@ function StepCard({ step, t }: { step: UpgradeStep; t: TFunction }) {
   const row = 'flex items-center justify-between gap-3 text-base';
   return (
     <Card className={step.shared ? 'border-cyan-900/60' : ''}>
-      <h3 className="flex flex-wrap items-center gap-2 text-xl font-bold text-zinc-300">
+      <h2 className="flex flex-wrap items-center gap-2 text-xl font-bold text-zinc-300">
         {t(step.from)} <Arrow className={`h-6 w-6 ${step.shared ? 'text-cyan-400' : 'text-amber-400'}`} /> <span className={step.shared ? 'text-cyan-200' : 'text-amber-200'}>{t(step.to)}</span>
-      </h3>
+      </h2>
       {step.shared && (
         <p className="mt-1.5 text-sm text-cyan-300/80">{t('El salto final a Xymerald es igual para metales, maderas y telas.')}</p>
       )}
