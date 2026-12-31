@@ -3,24 +3,14 @@
 import { Button } from '@/components/ui/Button';
 import { useT } from '@/i18n/I18nProvider';
 
-export interface ChecklistItem {
-  label: string;
-  done: boolean;
-  /** Para que sirve o cuando hace falta; se muestra mientras no este cargado. */
-  note?: string;
-  /** Lo necesita la simulacion: se resalta mientras falte. */
-  required?: boolean;
-}
-
 interface StepIntroProps {
   step: number;
   title: string;
   children: React.ReactNode;
-  checklist?: ChecklistItem[];
 }
 
 /** Recuadro guia al inicio de cada paso del Build. */
-export function StepIntro({ step, title, children, checklist }: StepIntroProps) {
+export function StepIntro({ step, title, children }: StepIntroProps) {
   return (
     <div className="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-3">
       <div className="flex items-start gap-3">
@@ -28,24 +18,8 @@ export function StepIntro({ step, title, children, checklist }: StepIntroProps) 
           {step}
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-base font-semibold text-amber-300">{title}</h2>
+          <h2 className="text-lg font-semibold text-amber-300">{title}</h2>
           <div className="mt-1 text-base text-zinc-200 space-y-1">{children}</div>
-          {checklist && checklist.length > 0 && (
-            <ul className="mt-2 space-y-1 text-sm">
-              {checklist.map((item) => (
-                <li
-                  key={item.label}
-                  className={`flex items-baseline gap-1.5 ${
-                    item.done ? 'text-emerald-400' : item.required ? 'text-amber-300' : 'text-zinc-400'
-                  }`}
-                >
-                  <span aria-hidden>{item.done ? '✓' : item.required ? '!' : '○'}</span>
-                  <span className="font-medium">{item.label}</span>
-                  {!item.done && item.note && <span className="text-zinc-400">· {item.note}</span>}
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
       </div>
     </div>

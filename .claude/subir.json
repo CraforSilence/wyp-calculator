@@ -9,7 +9,7 @@
   "pasos": [
     {
       "nombre": "Tipos",
-      "cmd": "npx tsc --noEmit",
+      "cmd": "npx next typegen && npx tsc --noEmit",
       "requiere": [
         "node_modules"
       ]

@@ -88,7 +88,7 @@ export function useScenario({ side, mySub, enemySub, attackerWeaponTypes }: {
   return { side, rows, active, mods, onCount, anyOn, toggle, setLevel, reset };
 }
 
-type Scenario = ReturnType<typeof useScenario>;
+export type Scenario = ReturnType<typeof useScenario>;
 
 const GROUP_INFO: Record<ScenarioSide, Record<ScenarioGroup, { title: string; hint: string; rest: string }>> = {
   ofensiva: {

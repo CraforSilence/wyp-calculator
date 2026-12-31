@@ -260,7 +260,7 @@ export function ArmorSetForm({ onSave, editingSet, onCancel, inModal }: ArmorSet
 
                   {/* Bonuses: los slots dependen de la rareza del set */}
                   <div>
-                    <span className="text-sm text-zinc-400 mb-1 block">Bonuses · {armorBonusLimitLabel(rareza, t)}</span>
+                    <span className="text-sm text-zinc-400 mb-1 block">{t('Bonus')} · {armorBonusLimitLabel(rareza, t)}</span>
                     <ArmorBonusSlots
                       bonuses={piece.bonuses}
                       slot={slot}

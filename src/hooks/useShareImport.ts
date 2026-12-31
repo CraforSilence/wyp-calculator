@@ -8,6 +8,8 @@ import { useCharacter } from '@/hooks/useCharacter';
 import { useBuildWeapon } from '@/hooks/useBuildWeapon';
 import { useArmor } from '@/hooks/useArmor';
 import { useJewelry } from '@/hooks/useJewelry';
+import { ARMOR_PRESET_KEY } from '@/hooks/useActiveArmorPreset';
+import { findArmorPreset } from '@/lib/armorPreset';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { useTrainer } from '@/hooks/useTrainer';
 import { fromSharePayload, type TrainerSharePayload } from '@/lib/trainer';
@@ -55,6 +57,7 @@ export function useShareImport() {
   const { loadPieces, updateSet } = useArmor();
   const { updatePiece } = useJewelry();
   const [, setCompareIds] = useLocalStorage<string[]>(COMPARE_SELECTED_KEY, []);
+  const [, setArmorPresetId] = useLocalStorage<string>(ARMOR_PRESET_KEY, '');
   const { importSetup } = useTrainer();
 
   const importShare = useCallback((result: ShareResult, options: ImportOptions = {}): ImportOutcome => {
@@ -87,7 +90,9 @@ export function useShareImport() {
         if (data.armor) {
           const { pieces, ...armorRest } = data.armor;
           loadPieces(pieces || {});
-          updateSet(armorRest);
+          updateSet({ ...armorRest, bonusConjunto: armorRest.bonusConjunto ?? [] });
+          // El set que estaba elegido ya no es el que se usa: sin esto se le ponían sus bonus de conjunto al importado
+          setArmorPresetId(findArmorPreset(data.armor, data.character.subclase)?.id ?? '');
         }
         if (data.jewelry) {
           const j = data.jewelry;
@@ -127,7 +132,7 @@ export function useShareImport() {
         return { href, message: 'Setup importado' };
       }
     }
-  }, [weapons, addWeapon, addItem, addSet, updateCharacter, setWeapon, setWeaponMode, setSecondaryWeapon, setArrows, loadPieces, updateSet, updatePiece, setCompareIds, importSetup]);
+  }, [weapons, addWeapon, addItem, addSet, updateCharacter, setWeapon, setWeaponMode, setSecondaryWeapon, setArrows, loadPieces, updateSet, updatePiece, setCompareIds, setArmorPresetId, importSetup]);
 
   return { importShare };
 }

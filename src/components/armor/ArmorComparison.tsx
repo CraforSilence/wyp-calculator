@@ -82,7 +82,7 @@ export function ArmorComparison({ sets, armorClass }: ArmorComparisonProps) {
                 const isBest = totalProt === maxTotal && results.length > 1;
                 return (
                   <tr key={set.id} className="border-b border-zinc-800/50">
-                    <td className="py-2 px-2 text-zinc-100 max-w-48 truncate">{set.nombre}</td>
+                    <td className="py-2 px-2 text-zinc-100 min-w-48">{set.nombre}</td>
                     {ALL_DAMAGE_TYPES.map((dt) => {
                       const val = Math.round(prot.perType[dt] || 0);
                       const isTypeBest = val === Math.round(maxPerType[dt]) && results.length > 1;
@@ -112,7 +112,7 @@ export function ArmorComparison({ sets, armorClass }: ArmorComparisonProps) {
               .map(({ set, totalProt }) => (
                 <div key={set.id}>
                   <div className="flex justify-between text-sm mb-1">
-                    <span className="text-zinc-300 truncate mr-2">{set.nombre}</span>
+                    <span className="text-zinc-300 mr-2">{set.nombre}</span>
                     <span className="text-amber-300 font-semibold">{Math.round(totalProt)}</span>
                   </div>
                   <div className="h-3 bg-zinc-800 rounded-full overflow-hidden">
@@ -134,7 +134,7 @@ export function ArmorComparison({ sets, armorClass }: ArmorComparisonProps) {
                   <tr className="border-b border-zinc-800 text-sm text-zinc-400 text-left">
                     <th className="py-1 px-2">{t("Set")}</th>
                     {allBonusTypes.map((dt) => (
-                      <th key={dt} className="py-1 px-2 text-right">{ARMOR_BONUS_LABELS[dt as keyof typeof ARMOR_BONUS_LABELS] ?? dt}</th>
+                      <th key={dt} className="py-1 px-2 text-right">{t(ARMOR_BONUS_LABELS[dt as keyof typeof ARMOR_BONUS_LABELS] ?? dt)}</th>
                     ))}
                   </tr>
                 </thead>
@@ -143,7 +143,7 @@ export function ArmorComparison({ sets, armorClass }: ArmorComparisonProps) {
                     const bonuses = totalBonusesPerSet.get(set.id) || [];
                     return (
                       <tr key={set.id} className="border-b border-zinc-800/50">
-                        <td className="py-1 px-2 text-zinc-100 truncate max-w-32">{set.nombre}</td>
+                        <td className="py-1 px-2 text-zinc-100 min-w-40">{set.nombre}</td>
                         {allBonusTypes.map((dt) => {
                           const val = getBonusValue(bonuses, dt);
                           return (
@@ -176,7 +176,7 @@ export function ArmorComparison({ sets, armorClass }: ArmorComparisonProps) {
                     return (
                       <div key={set.id}>
                         <div className="flex justify-between text-sm mb-0.5">
-                          <span className="text-zinc-300 truncate mr-2">{set.nombre}</span>
+                          <span className="text-zinc-300 mr-2">{set.nombre}</span>
                           <span className="text-zinc-200 font-medium">{val}</span>
                         </div>
                         <div className="h-2 bg-zinc-800 rounded-full overflow-hidden">

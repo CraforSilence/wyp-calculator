@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/Badge';
 import { useToast } from '@/components/ui/Toast';
 import { DEFAULT_WEAPONS } from '@/data/default-weapons';
 import { CLASE_SUBCLASES, SUBCATEGORIAS_POR_CLASE } from '@/lib/engine/constants';
+import { FactoryReset } from '@/components/ui/FactoryReset';
 import { ImportModal } from '@/components/ui/ImportModal';
 import { Modal } from '@/components/ui/Modal';
 import { WeaponDetail } from '@/components/weapons/WeaponDetail';
@@ -33,7 +34,7 @@ export default function ArmasPage() {
   const { character } = useCharacter();
   const {
     weapons, addWeapon, updateWeapon, deleteWeapon,
-    hideWeapon, showWeapon, resetWeapon, resetAll,
+    hideWeapon, showWeapon, resetWeapon, resetAll, showAll, changes,
     duplicateAsTemp, isModified, hiddenIds, hiddenCount,
   } = useWeapons();
   const { toast } = useToast();
@@ -149,10 +150,9 @@ export default function ArmasPage() {
           <div className="flex gap-2">
             {hiddenCount > 0 && (
               <Button variant="ghost" size="sm" onClick={() => setShowHidden(!showHidden)}>
-                {showHidden ? t("Cerrar ocultas") : `Ocultas (${hiddenCount})`}
+                {showHidden ? t("Cerrar ocultas") : t('Ocultas ({n})', { n: hiddenCount })}
               </Button>
             )}
-            <Button variant="secondary" size="sm" onClick={resetAll}>{t("Reset todo")}</Button>
             <Button variant="secondary" size="sm" onClick={() => setShowImport(true)}>{t("Importar")}</Button>
             <Button size="sm" onClick={() => { setEditingWeapon(null); if (showForm) back(); else toForm(); setShowForm(!showForm); }}>
               {showForm ? t("Cerrar") : t("+ Nueva arma")}
@@ -259,7 +259,7 @@ export default function ArmasPage() {
                   onClick={() => showWeapon(id)}
                   className="px-3 py-1 rounded text-sm bg-zinc-800 text-zinc-300 border border-zinc-700 hover:border-amber-600 hover:text-amber-300 transition-colors cursor-pointer"
                 >
-                  {w.nombre} (mostrar)
+                  {w.nombre} ({t('mostrar')})
                 </button>
               );
             })}
@@ -305,7 +305,7 @@ export default function ArmasPage() {
                               calcResult={result}
                               onView={() => setViewing({ weapon, result })}
                               onEdit={() => handleEdit(weapon)}
-                              onDelete={() => { deleteWeapon(weapon.id); toast(t("Arma eliminada"), 'info'); }}
+                              onDelete={() => { const undo = deleteWeapon(weapon.id); toast(t("Arma eliminada"), 'info', { label: t('Deshacer'), onClick: undo }); }}
                               onDuplicate={() => { duplicateAsTemp(weapon.id); toast(t("Arma duplicada"), 'success'); }}
                               onShare={() => handleShare(weapon)}
                               isModified={false}
@@ -322,7 +322,7 @@ export default function ArmasPage() {
                 onClick={customShowMore.showMore}
                 className="mt-4 w-full py-2 text-base text-amber-300 hover:text-amber-300 bg-zinc-900 border border-zinc-800 rounded-lg hover:border-amber-800/60 transition-colors cursor-pointer"
               >
-                Mostrar mas ({customShowMore.totalCount - customShowMore.visibleCount} restantes)
+                {t('Mostrar más ({n} restantes)', { n: customShowMore.totalCount - customShowMore.visibleCount })}
               </button>
             )}
           </section>
@@ -352,10 +352,10 @@ export default function ArmasPage() {
                               calcResult={result}
                               onView={() => setViewing({ weapon, result })}
                               onEdit={() => handleEdit(weapon)}
-                              onDelete={() => { hideWeapon(weapon.id); toast(t("Arma oculta"), 'info'); }}
+                              onDelete={() => { hideWeapon(weapon.id); toast(t("Arma oculta"), 'info', { label: t('Deshacer'), onClick: () => showWeapon(weapon.id) }); }}
                               onDuplicate={() => { duplicateAsTemp(weapon.id); toast(t("Arma duplicada"), 'success'); }}
                               onShare={() => handleShare(weapon)}
-                              onReset={isModified(weapon.id) ? () => { resetWeapon(weapon.id); toast(t("Arma reseteada"), 'info'); } : undefined}
+                              onReset={isModified(weapon.id) ? () => { const undo = resetWeapon(weapon.id); toast(t("El arma volvió a su versión original"), 'info', { label: t('Deshacer'), onClick: undo }); } : undefined}
                               isModified={isModified(weapon.id)}
                             />
                           ))}
@@ -370,7 +370,7 @@ export default function ArmasPage() {
                 onClick={baseShowMore.showMore}
                 className="mt-4 w-full py-2 text-base text-zinc-300 hover:text-zinc-200 bg-zinc-900 border border-zinc-800 rounded-lg hover:border-zinc-700 transition-colors cursor-pointer"
               >
-                Mostrar mas ({baseShowMore.totalCount - baseShowMore.visibleCount} restantes)
+                {t('Mostrar más ({n} restantes)', { n: baseShowMore.totalCount - baseShowMore.visibleCount })}
               </button>
             )}
           </section>
@@ -385,7 +385,7 @@ export default function ArmasPage() {
         {weapons.length === 0 && (
           <div className="text-center py-12 text-zinc-400">
             <p>{t('Todas las armas están ocultas.')}</p>
-            <Button className="mt-4" onClick={resetAll}>{t("Mostrar todo")}</Button>
+            <Button className="mt-4" onClick={showAll}>{t("Mostrar todo")}</Button>
           </div>
         )}
       </div>
@@ -405,6 +405,8 @@ export default function ArmasPage() {
           />
         )}
       </Modal>
+
+      <FactoryReset changes={changes} onReset={resetAll} />
 
       <ImportModal
         open={showImport}

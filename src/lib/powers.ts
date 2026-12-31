@@ -4,7 +4,7 @@ import type { ArmorSet } from '@/types/armor';
 import { emptyAttackerMods, emptyDefenderMods, type AttackerMods, type DefenderMods, type PowerAttr } from '@/types/powers';
 import { TRAINERS, type Discipline, type Localized, type Power, type PowerEffect } from '@/data/trainer';
 import { EF } from '@/data/trainer/effects';
-import { claseDe } from '@/lib/trainer';
+import { claseDe } from '@/lib/engine/constants';
 
 /**
  * Poderes del Entrenador traducidos a números para la simulación.

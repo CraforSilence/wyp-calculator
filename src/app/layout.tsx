@@ -27,7 +27,7 @@ const cinzel = Cinzel({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://wypforge.vercel.app"),
-  title: "WypForge",
+  title: { default: "WypForge - Calculadora de Regnum Online", template: "%s · WypForge" },
   description: "Calculadora de armas, armadura y simulador de daño para Regnum Online",
   openGraph: {
     title: "WypForge - Regnum Online",

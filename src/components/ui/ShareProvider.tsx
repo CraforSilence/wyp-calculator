@@ -95,7 +95,7 @@ export function ShareProvider({ children }: { children: React.ReactNode }) {
               mono
             />
             <p className="text-sm text-zinc-400">
-              {t('La data viaja dentro del link o el código: no se guarda en ningún servidor. Quien lo reciba lo importa y le queda guardado en su navegador.')}
+              {t('Los datos viajan dentro del link o el código: no se guardan en ningún servidor. Quien lo reciba lo importa y le queda guardado en su navegador.')}
             </p>
           </div>
         )}

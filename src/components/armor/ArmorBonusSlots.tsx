@@ -1,6 +1,6 @@
 'use client';
 
-import { bonusSelectOptions, signedValue } from '@/lib/bonusDisplay';
+import { bonusSelectOptions, bonusName, bonusValue } from '@/lib/bonusDisplay';
 import { SlotEditor } from '@/components/weapons/SlotEditor';
 import {
   ARMOR_BONUS_TYPES, ARMOR_BONUS_LABELS, SHIELD_ONLY_BONUS_TYPES,
@@ -65,8 +65,8 @@ export function ArmorBonusSlots({ bonuses, slot, rareza, onChange, lockArtesano 
         ) : (
           bonuses.map((b, i) => (
             <div key={i} className="flex items-center justify-between text-sm bg-zinc-800/60 rounded px-2 py-1">
-              <span className="text-zinc-200"><BonusIcon bonus={b.type} /> {t(ARMOR_BONUS_LABELS[b.type])}</span>
-              <span className="text-amber-300 font-semibold">{signedValue(b.value)}</span>
+              <span className="text-zinc-200"><BonusIcon bonus={b.type} /> {bonusName(t(ARMOR_BONUS_LABELS[b.type]))}</span>
+              <span className="text-amber-300 font-semibold">{bonusValue(ARMOR_BONUS_LABELS[b.type], b.value)}</span>
             </div>
           ))
         )}

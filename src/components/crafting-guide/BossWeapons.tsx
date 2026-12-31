@@ -1,11 +1,11 @@
 'use client';
 
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 import { Card } from '@/components/ui/Card';
 import type { TFunction } from '@/i18n/I18nProvider';
 import { DAMAGE_TYPE_LABELS } from '@/lib/engine/constants';
 import type { DamageTypeName } from '@/types/weapon';
-import { BOSSES, RECIPE_FACTS, recipeFor, type Boss, type BossWeapon, type Realm } from '@/data/boss-weapons';
+import { BOSSES, RECIPE_FACTS, recipeFor, type Boss, type BossWeapon, type Realm, type RecipeItem } from '@/data/boss-weapons';
 import { DRAGON_BOSSES } from '@/data/dragon-weapons';
 import { REALM_BOSSES } from '@/data/realm-boss-weapons';
 import { formatHms } from '@/data/upgrades';
@@ -37,9 +37,10 @@ export const REALM: Record<Realm, Tone> = {
 export const NEUTRAL_TONE: Tone = { pill: 'bg-amber-900/30 text-amber-300', dot: 'bg-zinc-500', card: '', bar: 'bg-zinc-600/80', icon: 'border-zinc-700 bg-zinc-800' };
 const tone = (b: Boss) => (b.realm ? REALM[b.realm] : NEUTRAL_TONE);
 
-type Category = { id: string; label: string; bosses: Boss[]; intro: (t: TFunction) => React.ReactNode };
+export type WeaponCategory = { id: string; label: string; bosses: Boss[]; intro: (t: TFunction) => React.ReactNode };
 
-const CATEGORIES: Category[] = [
+/** Jefes con armas, por tipo. El índice de la página (GearGuide) se arma con esta lista. */
+export const WEAPON_CATEGORIES: WeaponCategory[] = [
   {
     id: 'superjefes',
     label: 'Superjefes',
@@ -81,37 +82,9 @@ const CATEGORIES: Category[] = [
   },
 ];
 
-export function BossWeapons({ t }: { t: TFunction }) {
-  const [catId, setCatId] = useState(CATEGORIES[0].id);
-  const cat = CATEGORIES.find((c) => c.id === catId)!;
-
-  return (
-    <>
-      <nav className="inline-flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5" aria-label={t('Tipo de jefe')}>
-        {CATEGORIES.map((c) => (
-          <button
-            key={c.id}
-            onClick={() => setCatId(c.id)}
-            aria-pressed={c.id === catId}
-            className={`px-3 py-1 rounded text-sm font-medium transition-colors cursor-pointer ${
-              c.id === catId ? 'bg-amber-900/30 text-amber-300' : 'text-zinc-300 hover:text-zinc-100'
-            }`}
-          >
-            {t(c.label)}
-          </button>
-        ))}
-      </nav>
-
-      {/* key: al cambiar de categoría vuelve al primer jefe */}
-      <BossGroup key={cat.id} cat={cat} t={t} />
-    </>
-  );
-}
-
-function BossGroup({ cat, t }: { cat: Category; t: TFunction }) {
-  const [bossId, setBossId] = useState(cat.bosses[0].id);
+export function BossWeapons({ bossId, t }: { bossId: string; t: TFunction }) {
+  const cat = WEAPON_CATEGORIES.find((c) => c.bosses.some((b) => b.id === bossId))!;
   const boss = cat.bosses.find((b) => b.id === bossId)!;
-  const groups = [...new Set(cat.bosses.map((b) => b.group))];
 
   return (
     <>
@@ -122,33 +95,7 @@ function BossGroup({ cat, t }: { cat: Category; t: TFunction }) {
         </p>
       </Card>
 
-      <nav className="flex flex-wrap items-center gap-2" aria-label={t('Jefe')}>
-        {groups.map((g) => (
-          <div key={g ?? '-'} className="flex items-center gap-1.5">
-            {g && <span className="text-xs text-zinc-400">{t(g)}</span>}
-            <div className="inline-flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5">
-              {cat.bosses.filter((b) => b.group === g).map((b) => {
-                const active = b.id === bossId;
-                return (
-                  <button
-                    key={b.id}
-                    onClick={() => setBossId(b.id)}
-                    aria-pressed={active}
-                    className={`flex items-center gap-1.5 px-3 py-1 rounded text-sm font-medium transition-colors cursor-pointer ${
-                      active ? tone(b).pill : 'text-zinc-300 hover:text-zinc-100'
-                    }`}
-                  >
-                    {b.realm && <span className={`h-2 w-2 rounded-full ${tone(b).dot}`} aria-hidden />}
-                    {b.name}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ))}
-      </nav>
-
-      <div key={boss.id} className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         {boss.weapons.map((w) => (
           <WeaponCard key={w.name} boss={boss} weapon={w} t={t} />
         ))}
@@ -251,31 +198,38 @@ function WeaponCard({ boss, weapon: w, t }: { boss: Boss; weapon: BossWeapon; t:
       )}
       </div>
 
-      <details className="group mt-3 rounded border border-zinc-800 bg-zinc-950/40">
-        <summary className="flex cursor-pointer select-none items-center justify-between px-2.5 py-1.5 text-sm font-medium text-amber-300 hover:text-amber-300 [&::-webkit-details-marker]:hidden">
-          {t('Ver crafteo')}
-          <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5 transition-transform group-open:rotate-180" aria-hidden>
-            <path d="M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z" />
-          </svg>
-        </summary>
-        <div className="border-t border-zinc-800 px-2.5 py-2">
-          <ul className="space-y-0.5">
-            {recipeFor(boss, w).map((it) => (
-              <li key={it.name} className={row}>
-                <span className={`inline-flex items-center gap-1.5 ${it.loot ? 'text-purple-200' : 'text-zinc-200'}`}><ItemIcon name={it.name} />{t(it.name)}</span>
-                <span className="text-zinc-100 tabular-nums">×{it.qty}</span>
-              </li>
-            ))}
-          </ul>
-          {craftFacts.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-0.5 border-t border-zinc-800 pt-1.5 text-xs text-zinc-400">
-              {craftFacts.map(([k, v]) => (
-                <span key={k}>{k}: <span className="text-zinc-200 tabular-nums">{v}</span></span>
-              ))}
-            </div>
-          )}
-        </div>
-      </details>
+      <RecipeBox items={recipeFor(boss, w)} facts={craftFacts} t={t} />
     </Card>
+  );
+}
+
+/** "Ver crafteo": materiales y datos de la receta, plegados al pie de la tarjeta. */
+export function RecipeBox({ items, facts, t }: { items: RecipeItem[]; facts: [string, React.ReactNode][]; t: TFunction }) {
+  return (
+    <details className="group mt-3 rounded border border-zinc-800 bg-zinc-950/40">
+      <summary className="flex cursor-pointer select-none items-center justify-between px-2.5 py-1.5 text-sm font-medium text-amber-300 hover:text-amber-300 [&::-webkit-details-marker]:hidden">
+        {t('Ver crafteo')}
+        <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5 transition-transform group-open:rotate-180" aria-hidden>
+          <path d="M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z" />
+        </svg>
+      </summary>
+      <div className="border-t border-zinc-800 px-2.5 py-2">
+        <ul className="space-y-0.5">
+          {items.map((it) => (
+            <li key={it.name} className="flex justify-between gap-3 text-sm">
+              <span className={`inline-flex items-center gap-1.5 ${it.loot ? 'text-purple-200' : 'text-zinc-200'}`}><ItemIcon name={it.name} />{t(it.name)}</span>
+              <span className="text-zinc-100 tabular-nums">×{it.qty}</span>
+            </li>
+          ))}
+        </ul>
+        {facts.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-0.5 border-t border-zinc-800 pt-1.5 text-xs text-zinc-400">
+            {facts.map(([k, v]) => (
+              <span key={k}>{k}: <span className="text-zinc-200 tabular-nums">{v}</span></span>
+            ))}
+          </div>
+        )}
+      </div>
+    </details>
   );
 }

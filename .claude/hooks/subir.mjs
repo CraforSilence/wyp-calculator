@@ -1,8 +1,9 @@
-// Toda tarea terminada y probada se sube a GitHub. Este archivo es igual en todos los repos;
+// Toda tarea terminada y probada se sube enseguida a la rama de pruebas (dev) de GitHub. Este archivo es igual en todos los repos;
 // lo propio de cada uno (cuenta, pruebas, ramas de producción) está en .claude/subir.json.
 //
 //   node .claude/hooks/subir.mjs probar                     corre las pruebas y anota el resultado
-//   node .claude/hooks/subir.mjs terminar -m "mensaje"      prueba, hace el commit y sube
+//   node .claude/hooks/subir.mjs terminar -m "mensaje"      prueba, hace el commit y sube a dev
+//        (desde otra rama, la une con dev y sube las dos; si chocan, no sube)
 //        --probado "qué se probó a mano"   obligatorio donde las pruebas automáticas son básicas
 //        --sin-probar                      sube sin pruebas: el hook le pide permiso al usuario
 //        --confirmado                      sube un cambio delicado: también pide permiso
@@ -57,8 +58,17 @@ export class Repo {
     return archivos;
   }
 
-  /** Commits que todavía no están en GitHub. */
-  sinSubir() { return Number(this.git('rev-list', '--count', 'HEAD', '--not', '--remotes=origin')); }
+  existeRef(ref) { return this.correrGit(['rev-parse', '-q', '--verify', ref]).status === 0; }
+
+  /** Lo que ya llegó: está en dev o en producción de GitHub. Otra rama subida no cuenta. */
+  yaSubido() {
+    const pruebas = `refs/remotes/origin/${this.config.ramaPruebas}`;
+    if (!this.existeRef(pruebas)) return ['--not', '--remotes=origin'];
+    const produccion = (this.config.ramasProduccion ?? []).map(r => `refs/remotes/origin/${r}`).filter(r => this.existeRef(r));
+    return ['--not', pruebas, ...produccion];
+  }
+  /** Commits que todavía no están en dev de GitHub. */
+  sinSubir() { return Number(this.git('rev-list', '--count', 'HEAD', ...this.yaSubido())); }
 
   /** Huella del contenido actual, con lo que no tiene commit. No toca el índice real. */
   huella() {
@@ -81,9 +91,27 @@ export class Repo {
     const token = r.status === 0 ? r.stdout.trim() : '';
     return { GIT_TERMINAL_PROMPT: '0', ...(token && { GH_TOKEN: token }) };
   }
+  /** Sube a dev. Desde otra rama, sube esa rama y dev juntas: o entran las dos, o ninguna. */
   push() {
-    const r = this.correrGit(['push', '-u', 'origin', 'HEAD'], this.entornoPush());
+    const pruebas = this.config.ramaPruebas;
+    const otra = this.rama() !== pruebas;
+    const r = this.correrGit(['push', '-u', ...(otra ? ['--atomic'] : []), 'origin', 'HEAD', ...(otra ? [`HEAD:refs/heads/${pruebas}`] : [])], this.entornoPush());
+    // Pone al día la dev local, si no tiene nada propio
+    if (r.status === 0 && otra) this.correrGit(['fetch', '-q', 'origin', `${pruebas}:${pruebas}`], this.entornoPush());
     return { ok: r.status === 0, salida: (r.stderr || r.stdout || '').trim() };
+  }
+
+  /** Trae a esta rama lo nuevo de dev, para que lo que se prueba sea lo que queda en dev. */
+  unirConPruebas() {
+    const pruebas = this.config.ramaPruebas, remota = `refs/remotes/origin/${pruebas}`;
+    const traer = this.correrGit(['fetch', '-q', 'origin'], this.entornoPush());
+    if (traer.status !== 0) return { problema: `No se pudo consultar GitHub:\n${traer.stderr}` };
+    if (!this.existeRef(remota) || this.correrGit(['merge-base', '--is-ancestor', remota, 'HEAD']).status === 0) return { unida: false };
+    const union = this.correrGit(['merge', '--no-edit', '-m', `Une ${pruebas} en ${this.rama()}`, remota]);
+    if (union.status === 0) return { unida: true };
+    const choques = this.correrGit(['diff', '--name-only', '--diff-filter=U']).stdout.trim();
+    this.correrGit(['merge', '--abort']);
+    return { problema: `${this.rama()} choca con ${pruebas}. El commit quedó hecho, sin subir. Unir con git merge origin/${pruebas}, resolver y repetir:\n${choques || union.stderr}` };
   }
 
   /** Corre los pasos de subir.json. resultado: 'bien' | 'mal' | 'no-se-pudo' */
@@ -119,8 +147,7 @@ export class Repo {
   /** De producción a la rama de pruebas, con los cambios a cuestas. Devuelve el problema, o ''. */
   pasarAPruebas() {
     const prod = this.rama(), pruebas = this.config.ramaPruebas;
-    const existe = this.correrGit(['rev-parse', '-q', '--verify', pruebas]).status === 0
-      || this.correrGit(['rev-parse', '-q', '--verify', `origin/${pruebas}`]).status === 0;
+    const existe = this.existeRef(pruebas) || this.existeRef(`origin/${pruebas}`);
     const cambio = this.correrGit(existe ? ['switch', pruebas] : ['switch', '-c', pruebas]);
     if (cambio.status !== 0) return `No se sube directo a ${prod}, que es producción, y no se pudo pasar a ${pruebas}:\n${cambio.stderr}`;
     if (Number(this.git('rev-list', '--count', prod, '--not', '--remotes=origin'))) {
@@ -156,7 +183,7 @@ export class Repo {
     if (secretos.length)
       return salir(1, `No se sube: parecen claves o datos privados. Sacarlos o agregarlos a .gitignore:\n- ${secretos.join('\n- ')}`);
 
-    const tocados = new Set([...sucios, ...(this.sinSubir() ? this.git('log', '--name-only', '--format=', 'HEAD', '--not', '--remotes=origin').split('\n') : [])]);
+    const tocados = new Set([...sucios, ...(this.sinSubir() ? this.git('log', '--name-only', '--format=', 'HEAD', ...this.yaSubido()).split('\n') : [])]);
     const delicados = [...tocados].filter(a => a && (this.config.pedirSiCambia ?? []).some(p => a.startsWith(p)));
     if (delicados.length && !opciones.has('--confirmado'))
       return salir(1, `Cambio delicado (${this.config.motivoPedir ?? 'necesita permiso'}). Explicárselo al usuario y repetir con --confirmado:\n- ${delicados.join('\n- ')}`);
@@ -185,9 +212,19 @@ export class Repo {
       if (r.status !== 0) return salir(1, `Falló el commit:\n${r.stderr || r.stdout}`);
       console.log(this.git('show', '--stat', '--format=%h %s', 'HEAD'));
     }
+    const rama = this.rama(), pruebas = this.config.ramaPruebas;
+    if (rama !== pruebas) {
+      const { problema, unida } = this.unirConPruebas();
+      if (problema) return salir(1, problema);
+      if (unida) {
+        console.log(`${pruebas} tenía cambios nuevos: se unieron a ${rama}.`);
+        if (!opciones.has('--sin-probar') && await this.probar() !== 'bien')
+          return salir(1, `No se subió: unida con ${pruebas}, las pruebas no pasan. Arreglar y repetir.`);
+      }
+    }
     const { ok, salida } = this.push();
     if (!ok) return salir(1, `El commit quedó hecho, pero falló el push:\n${salida}\nSi GitHub tiene commits nuevos: git pull --rebase, y repetir. Nunca forzar.`);
-    return salir(0, `SUBIDO a ${this.config.repo}, rama ${this.rama()}.`);
+    return salir(0, `SUBIDO a ${this.config.repo}, rama ${pruebas}${rama === pruebas ? '' : ` (y ${rama})`}.`);
   }
 
   /** Al empezar: qué cambios ya estaban, para no mezclarlos con la tarea. */
@@ -202,16 +239,16 @@ export class Repo {
     const { inicio, avisado } = this.estado;
     if (inicio?.huella === huella && !commits) return null; // no se tocó nada en esta sesión
 
-    if (!sucios.length && this.probado(huella) && !this.esProduccion()) {
+    if (!sucios.length && this.probado(huella) && this.rama() === this.config.ramaPruebas) {
       const { ok, salida } = this.push();
       if (ok) return { aviso: `${this.config.repo}: ${commits} commit(s) probados, subidos a GitHub.` };
       return { aviso: `${this.config.repo}: falló el push. ${salida.slice(0, 300)}` };
     }
-    const resumen = [sucios.length && `${sucios.length} archivo(s) sin commit`, commits && `${commits} commit(s) sin subir`].filter(Boolean).join(' y ');
+    const resumen = [sucios.length && `${sucios.length} archivo(s) sin commit`, commits && `${commits} commit(s) que no están en ${this.config.ramaPruebas} de GitHub`].filter(Boolean).join(' y ');
     if (insistir || avisado === huella) return { aviso: `${this.config.repo}: quedan ${resumen}.` };
     this.anotar({ avisado: huella });
     return { bloquear: `${this.config.repo} (${this.raiz}): ${resumen}. ` +
-      `Si la tarea está terminada, probarla y subirla ahora, sin pedir permiso: node .claude/hooks/subir.mjs terminar -m "..." (skill terminar). ` +
+      `Si la tarea está terminada, probarla y subirla ahora a ${this.config.ramaPruebas}, sin pedir permiso: node .claude/hooks/subir.mjs terminar -m "..." (skill terminar). ` +
       `Si no se pudo probar, repetir con --sin-probar, que le pide permiso al usuario. ` +
       `Si la tarea sigue a medias o espera una respuesta del usuario, no subir nada: decir en una línea qué falta y terminar el turno.` };
   }

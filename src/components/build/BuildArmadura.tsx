@@ -28,19 +28,11 @@ import type { DamageTypeName } from '@/types/weapon';
 import type { Clase } from '@/types/character';
 import { useT } from '@/i18n/I18nProvider';
 import { DamageIcon } from '@/components/icons/StatIcons';
-import { ArmorSetIcon, armorFamily, type ArmorFamily } from '@/components/icons/ArmorSetIcon';
+import { ArmorSetIcon } from '@/components/icons/ArmorSetIcon';
+import { armorSetOptions } from '@/components/armor/armorSetOptions';
 import { IconSelect } from '@/components/ui/IconSelect';
-import { signedValue } from '@/lib/bonusDisplay';
+import { bonusName, bonusValue } from '@/lib/bonusDisplay';
 import { armorPieceIcon } from '@/lib/armorIcons';
-import { ARMOR_FAMILIES, ARMOR_FAMILY_IDS } from '@/data/armor-families';
-
-/** Grupo de cada familia de sets base en el precargador. */
-const FAMILY_GROUP: Record<ArmorFamily, string> = {
-  propio: 'Mis sets',
-  ...Object.fromEntries(ARMOR_FAMILY_IDS.map((f) => [f, ARMOR_FAMILIES[f].group])),
-  otro: 'Otros sets base',
-} as Record<ArmorFamily, string>;
-const FAMILY_ORDER: ArmorFamily[] = ['propio', ...ARMOR_FAMILY_IDS, 'otro'];
 
 // Orden intercalado: físicos a la izquierda, mágicos a la derecha en grid-cols-2
 const DAMAGE_TYPES_PAIRED = PHYSICAL_DAMAGE_TYPES.flatMap((p, i) => [p, MAGICAL_DAMAGE_TYPES[i]]);
@@ -127,23 +119,12 @@ export function BuildArmadura() {
         </button>
       </div>
 
-      {/* Referencia de siglas */}
-      <Card className="mb-4">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
-          <div><span className="text-amber-300 font-semibold">{t("PBA")}</span> <span className="text-zinc-400">{t('— Puntos Base de Armadura. Valor base mostrado en el tooltip del ítem.')}</span></div>
-          <div><span className="text-amber-300 font-semibold">{t("BCMT")}</span> <span className="text-zinc-400">{t("— Bonus Calidad-Material-Tipo. Valor \"(+X)\" junto al PBA.")}</span></div>
-        </div>
-      </Card>
-
       {/* Precargar set */}
       {(() => {
         const defaultOptions = DEFAULT_ARMOR_SETS.filter((s) => s.clase === clase && (!s.subclase || s.subclase === character.subclase));
         const customOptions = savedSets.filter((s) => !s.isDefault && s.clase === clase && (!s.subclase || s.subclase === character.subclase));
         if (defaultOptions.length === 0 && customOptions.length === 0) return null;
-        const presetOptions = [...customOptions, ...defaultOptions.map((d) => ({ ...d, isDefault: true }))]
-          .map((o, i) => ({ o, i }))
-          .sort((x, y) => FAMILY_ORDER.indexOf(armorFamily(x.o)) - FAMILY_ORDER.indexOf(armorFamily(y.o)) || x.i - y.i)
-          .map(({ o }) => o);
+        const presetOptions = [...customOptions, ...defaultOptions.map((d) => ({ ...d, isDefault: true }))];
         return (
           <Card className="mb-4">
             <label className="text-sm text-zinc-300 font-medium mb-1 block">{t("Precargar set de armadura")}</label>
@@ -180,7 +161,7 @@ export function BuildArmadura() {
               }}
               options={[
                 { value: '', label: t('Elegir set para cargar...') },
-                ...presetOptions.map((o) => ({ value: o.id, label: o.nombre, group: FAMILY_GROUP[armorFamily(o)] })),
+                ...armorSetOptions(presetOptions),
               ]}
               className="w-full"
             />
@@ -193,6 +174,14 @@ export function BuildArmadura() {
           </Card>
         );
       })()}
+
+      {/* Referencia de siglas */}
+      <Card className="mb-4">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
+          <div><span className="text-amber-300 font-semibold">{t("PBA")}</span> <span className="text-zinc-400">{t('— Puntos Base de Armadura. Valor base mostrado en el tooltip del ítem.')}</span></div>
+          <div><span className="text-amber-300 font-semibold">{t("BCMT")}</span> <span className="text-zinc-400">{t("— Bonus Calidad-Material-Tipo. Valor \"(+X)\" junto al PBA.")}</span></div>
+        </div>
+      </Card>
 
       {/* Calidad para todas las piezas a la vez */}
       {pieceCount > 0 && (
@@ -506,8 +495,8 @@ export function BuildArmadura() {
           <div className="flex flex-wrap gap-x-5 gap-y-1 text-base">
             {ARMOR_BONUS_TYPES.filter((dt) => bonusTotals[dt]).map((dt) => (
               <div key={dt}>
-                <span className="text-zinc-300">{t(ARMOR_BONUS_LABELS[dt])}:</span>{' '}
-                <span className="text-amber-300 font-semibold">{signedValue(bonusTotals[dt] ?? 0)}</span>
+                <span className="text-zinc-300">{bonusName(t(ARMOR_BONUS_LABELS[dt]))}</span>{' '}
+                <span className="text-amber-300 font-semibold">{bonusValue(ARMOR_BONUS_LABELS[dt], bonusTotals[dt] ?? 0)}</span>
               </div>
             ))}
           </div>

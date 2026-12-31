@@ -1,7 +1,7 @@
-import type { CharacterProfile } from '@/types/character';
+import type { CharacterProfile, Subclase } from '@/types/character';
 import type { Weapon, WeaponCalcResult, ArrowSet } from '@/types/weapon';
 import type { JewelrySet } from '@/types/jewelry';
-import { ATTRIBUTE_MULTIPLIERS, SUBCLASE_MAIN_STAT, VELOCIDADES, SUBCATEGORIA_TO_CATEGORIA, CRIT_BASE, isMuescaSpeedType } from './constants';
+import { ATTRIBUTE_MULTIPLIERS, claseDe, SUBCATEGORIAS_POR_CLASE, SUBCLASE_MAIN_STAT, VELOCIDADES, SUBCATEGORIA_TO_CATEGORIA, CRIT_BASE, isMuescaSpeedType } from './constants';
 import { aggregateJewelryBonuses } from '@/hooks/useJewelry';
 import { roundTo } from '../utils';
 import { getWeaponAttributes, sumWeaponAttributes } from '../weaponAttributes';
@@ -56,6 +56,16 @@ function splitMuescaSpeeds(muescas: Weapon['muescas']): { attackSpeed: number; c
     else if (tipo === 'castSpeed') castSpeed += valor;
   }
   return { attackSpeed, castSpeed };
+}
+
+/** ¿Esa subclase puede usar el arma? Por el tipo de arma de su clase y, si el arma pide subclase, que sea la suya. */
+export function canUseWeapon(weapon: Pick<Weapon, 'subcategoria' | 'subclase'>, subclase: Subclase): boolean {
+  return SUBCATEGORIAS_POR_CLASE[claseDe(subclase)].includes(weapon.subcategoria) && (!weapon.subclase || weapon.subclase === subclase);
+}
+
+/** Los arcos son las únicas armas que usan flechas. */
+export function isBow(weapon: Weapon): boolean {
+  return SUBCATEGORIAS_POR_CLASE['Arquero'].includes(weapon.subcategoria);
 }
 
 // Merge arrow damage types into weapon damage types

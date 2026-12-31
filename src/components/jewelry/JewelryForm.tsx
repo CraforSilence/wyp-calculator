@@ -89,7 +89,7 @@ export function JewelryForm({ onSave, editingItem, onCancel }: JewelryFormProps)
         </div>
 
         <div>
-          <p className="text-sm text-zinc-300 font-medium mb-2">Bonuses ({bonuses.length}/{MAX_BONUSES})</p>
+          <p className="text-sm text-zinc-300 font-medium mb-2">{t('Bonus')} ({bonuses.length}/{MAX_BONUSES})</p>
           <div className="flex flex-col gap-2">
             {bonuses.map((bonus, idx) => {
               const availableTypes = JEWELRY_BONUS_TYPES.filter(

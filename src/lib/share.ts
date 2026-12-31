@@ -1,3 +1,4 @@
+import { ARMOR_BONUS_LABELS, JEWELRY_BONUS_LABELS } from '@/lib/engine/constants';
 import { compressToBase64, decompressFromBase64 } from 'lz-string';
 import type { Weapon, ArrowSet, WeaponMode } from '@/types/weapon';
 import type { JewelryItem, JewelrySet } from '@/types/jewelry';
@@ -126,9 +127,37 @@ export function decodeShareCode(code: string): ShareResult | null {
     if (!json) return null;
     const data = JSON.parse(json);
     if (!validatePayload(matchedType, data)) return null;
+    dropUnknownBonuses(matchedType, data);
     return { type: matchedType, data };
   } catch {
     return null;
+  }
+}
+
+/** Saca los bonus de un tipo que esta versión no conoce (código de otra versión o armado a mano). */
+function dropUnknownBonuses(type: ShareType, data: Record<string, unknown>) {
+  const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object';
+  const clean = (owner: unknown, key: string, known: object) => {
+    if (!isObj(owner) || owner[key] === undefined) return;
+    const list = owner[key];
+    owner[key] = Array.isArray(list)
+      ? list.filter((b) => isObj(b) && typeof b.type === 'string' && Object.hasOwn(known, b.type) && Number.isFinite(b.value))
+      : [];
+  };
+  const cleanArmor = (armor: unknown) => {
+    if (!isObj(armor)) return;
+    clean(armor, 'bonusConjunto', ARMOR_BONUS_LABELS);
+    if (isObj(armor.bonusConjuntoPorSubclase)) {
+      for (const sub of Object.keys(armor.bonusConjuntoPorSubclase)) clean(armor.bonusConjuntoPorSubclase, sub, ARMOR_BONUS_LABELS);
+    }
+    if (isObj(armor.pieces)) for (const p of Object.values(armor.pieces)) clean(p, 'bonuses', ARMOR_BONUS_LABELS);
+  };
+
+  if (type === 'jewelry') clean(data, 'bonuses', JEWELRY_BONUS_LABELS);
+  if (type === 'armor') cleanArmor(data);
+  if (type === 'build') {
+    cleanArmor(data.armor);
+    if (isObj(data.jewelry)) for (const p of Object.values(data.jewelry)) clean(p, 'bonuses', JEWELRY_BONUS_LABELS);
   }
 }
 

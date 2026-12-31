@@ -17,7 +17,9 @@ el caso que validó el paso 1b (Martillo de Cthulu) están en [PODERES-EN-EL-DAN
 | Armadura % negativa (los debuffs de protección) | `src/lib/engine/armor.ts` |
 | Daño del arma con modificadores (duales y flechas incluidas) | `calcWith(mods)` en `src/hooks/useBuildDamage.ts` |
 | Panel del Escenario: grupos, buscador, niveles, guardado | `src/components/build/SimEscenario.tsx` |
-| Las dos pestañas, la comparación con y sin poderes | `src/components/build/BuildSimulacion.tsx` |
+| Las dos simulaciones, con y sin poderes | `src/components/build/SimOfensiva.tsx` y `SimDefensiva.tsx` |
+| Lo común a las dos: panel "Tu combate", puntos opcionales, comparación | `src/components/build/SimShared.tsx` |
+| Guardar y comparar simulaciones | `SimComparar.tsx`, `src/lib/simCompare.ts` y `src/hooks/useSavedSims.ts` |
 | Datos de los poderes (efectos por nivel, tipo, alcance, área) | `src/data/trainer/` (los mismos del Entrenador) |
 
 ## 1. De poder a modificador
@@ -129,6 +131,7 @@ En la defensiva, que el enemigo pegue **menos** se muestra como mejora.
 ## 7. Estado guardado
 
 - `regnum-sim-escenario-v2`: Escenario de la ofensiva. `regnum-sim-escenario-def`: el de la defensiva.
+- `regnum-sim-guardadas`: simulaciones guardadas, hasta 6 por pregunta, con el Build completo para poder volver (`RESTORE_KEYS`: si el cálculo usa una clave nueva, sumarla ahí). Lo que se guarda por id (set propio, arma enemiga) lo resuelve `src/lib/simRestore.ts`. `regnum-sim-referencia`: contra cuál se comparan.
 - Todo arranca **apagado y en nivel 5**, independiente del Entrenador (pedido del usuario).
 - El contador de cada grupo y el resumen solo cuentan los poderes que **cambian algo** con el arma que
   ataca (tipos de daño y atributo principal). Los demás se marcan "(no se aplica)".

@@ -10,6 +10,38 @@ interface UseLocalStorageOptions<T> {
 // Custom event name for intra-tab sync between multiple useLocalStorage instances
 const SYNC_EVENT = 'regnum-localstorage-sync';
 
+/** Lo guardado en esas claves, para poder volver a ese estado después. */
+export function readStored(keys: readonly string[]): Record<string, unknown> {
+  return Object.fromEntries(keys.flatMap((key) => {
+    try {
+      const item = window.localStorage.getItem(key);
+      return item === null ? [] : [[key, JSON.parse(item)]];
+    } catch {
+      return [];
+    }
+  }));
+}
+
+/** Deja esas claves como estaban en `data` (las que no están vuelven a su valor inicial) y avisa a los que las usan. Si no entra, no cambia nada y da false. */
+export function writeStored(keys: readonly string[], data: Record<string, unknown>): boolean {
+  const before = keys.map((key) => [key, window.localStorage.getItem(key)] as const);
+  for (const key of keys) {
+    try {
+      if (data[key] === undefined) window.localStorage.removeItem(key);
+      else window.localStorage.setItem(key, JSON.stringify(data[key]));
+    } catch (error) {
+      console.warn(`Error writing localStorage key "${key}":`, error);
+      // Primero se libera todo: lo de antes entraba, pero no junto con lo nuevo
+      for (const [k] of before) window.localStorage.removeItem(k);
+      for (const [k, item] of before) if (item !== null) window.localStorage.setItem(k, item);
+      return false;
+    }
+  }
+  // Recién con todo escrito: si se avisa de a una, algo puede recalcular con la mitad de los datos
+  for (const key of keys) window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: { key, value: data[key], restored: true } }));
+  return true;
+}
+
 export function useLocalStorage<T>(
   key: string,
   initialValue: T,
@@ -38,12 +70,18 @@ export function useLocalStorage<T>(
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
+  const initialRef = useRef(initialValue);
+  const migrateRef = useRef(options?.migrate);
+  migrateRef.current = options?.migrate;
+
   // Listen for sync events from other instances of the same key
   useEffect(() => {
     const handler = (e: Event) => {
       const detail = (e as CustomEvent).detail;
       if (detail?.key === key) {
-        setStoredValue(detail.value);
+        if (detail.value === undefined) setStoredValue(initialRef.current);
+        // Lo restaurado puede ser de una versión vieja: se actualiza igual que al abrir la página
+        else setStoredValue((detail.restored ? migrateRef.current?.(detail.value) : undefined) ?? detail.value);
       }
     };
     window.addEventListener(SYNC_EVENT, handler);

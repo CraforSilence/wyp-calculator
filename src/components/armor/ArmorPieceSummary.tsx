@@ -6,7 +6,7 @@ import {
 import type { ArmorPiece, ProtectionQuality } from '@/types/armor';
 import { useT } from '@/i18n/I18nProvider';
 import { BonusIcon, DamageIcon } from '@/components/icons/StatIcons';
-import { signedValue } from '@/lib/bonusDisplay';
+import { bonusName, bonusValue } from '@/lib/bonusDisplay';
 
 // En grid-cols-3: los físicos en la primera fila, los mágicos en la segunda
 const SUMMARY_DAMAGE_TYPES = [...PHYSICAL_DAMAGE_TYPES, ...MAGICAL_DAMAGE_TYPES];
@@ -57,8 +57,8 @@ export function ArmorPieceSummary({ piece }: { piece: ArmorPiece }) {
           <div className="flex flex-wrap gap-x-3 gap-y-0.5">
             {bonuses.map((b, i) => (
               <span key={i}>
-                <span className="text-zinc-300"><BonusIcon bonus={b.type} /> {t(ARMOR_BONUS_LABELS[b.type])}</span>{' '}
-                <span className="text-amber-300 font-semibold">{signedValue(b.value)}</span>
+                <span className="text-zinc-300"><BonusIcon bonus={b.type} /> {bonusName(t(ARMOR_BONUS_LABELS[b.type]))}</span>{' '}
+                <span className="text-amber-300 font-semibold">{bonusValue(ARMOR_BONUS_LABELS[b.type], b.value)}</span>
               </span>
             ))}
           </div>

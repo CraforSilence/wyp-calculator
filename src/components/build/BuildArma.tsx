@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Collapsible } from '@/components/ui/Collapsible';
 import { ALL_DAMAGE_TYPES, DAMAGE_TYPE_LABELS, MUESCA_TYPES, MUESCA_TYPE_LABELS, SUBCATEGORIAS_POR_CLASE, RAREZA_SLOTS, bonusOptionsForRareza } from '@/lib/engine/constants';
+import { canUseWeapon } from '@/lib/engine/damage';
 import { HelpPopover } from '@/components/ui/HelpPopover';
 import { SlotEditor, muescaValueInput } from '@/components/weapons/SlotEditor';
 import { useBuildWeapon, DEFAULT_WEAPON, DEFAULT_ARROWS } from '@/hooks/useBuildWeapon';
@@ -265,7 +266,7 @@ function WeaponForm({ weapon, onWeaponChange, showPreload = true, fixedClase, al
           <IconSelect label={t('Subcategoría')} tooltip={t("Tipo de arma. Determina el multiplicador de atributo y animaciones.")} value={subcategoria} onChange={setSubcategoria} options={subcatOptions} renderIcon={(v) => <WeaponIcon subcategoria={v} />} />
           <Select label={t("Velocidad")} tooltip={t("Velocidad de ataque del arma. Afecta el DPS final.")} value={velocidad} onChange={(e) => setVelocidad(e.target.value as Velocidad)}
             options={[{ value: 'lenta', label: 'Lenta' }, { value: 'media', label: 'Media' }, { value: 'rapida', label: 'Rapida' }]} />
-          <Select label={t("Rareza")} tooltip={t('Calidad del arma. Las armas de mayor rareza tienen mejores stats base y más slots de muescas.')} value={rareza} onChange={(e) => setRareza(e.target.value as Rareza)}
+          <Select label={t("Rareza")} tooltip={t('Calidad del arma. Las armas de mayor rareza tienen mejores valores base y más muescas.')} value={rareza} onChange={(e) => setRareza(e.target.value as Rareza)}
             options={[{ value: 'Épica', label: 'Épica' }, { value: 'Mágica', label: 'Mágica' }, { value: 'Legendaria', label: 'Legendaria' }, { value: 'Arcana', label: 'Arcana' }, { value: 'Artesano', label: 'Artesano' }]} />
           <Input label={t('Stat Base (+daño)')} tooltip={t('Bonus de atributo base del arma (Fuerza, Inteligencia, etc). Se suma al atributo del personaje para calcular el daño extra.')} type="number" value={bonusAtributo} onChange={(e) => setBonusAtributo(Number(e.target.value))} />
         </div>
@@ -467,7 +468,7 @@ export function BuildArma() {
   // Al limpiar desde el aviso se vuelve a montar el formulario para que tome el arma nueva
   const [formKey, setFormKey] = useState(0);
   // Inválida si es de otro tipo de arma o si pide otra subclase ("Requiere Bárbaro" para un Caballero)
-  const notForMe = (w: Weapon) => !allowedSubcats.includes(w.subcategoria) || (!!w.subclase && w.subclase !== character.subclase);
+  const notForMe = (w: Weapon) => !canUseWeapon(w, character.subclase);
   const invalid = [
     hasWeapon && notForMe(weapon) ? { w: weapon, set: setWeapon, id: DEFAULT_WEAPON.id } : null,
     isBarbaro && weaponMode === 'duales' && hasSecondaryWeapon && notForMe(secondaryWeapon)

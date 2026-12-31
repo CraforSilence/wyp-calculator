@@ -4,8 +4,7 @@ import { useMemo, useState } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
-import { IconSelect } from '@/components/ui/IconSelect';
-import { SubclassIcon } from '@/components/icons/CharacterIcons';
+import { SubclassFilter } from '@/components/character/SubclassFilter';
 import { ImportModal } from '@/components/ui/ImportModal';
 import { useToast } from '@/components/ui/Toast';
 import { useShare } from '@/components/ui/ShareProvider';
@@ -16,7 +15,6 @@ import { DISCIPLINE_ICONS } from '@/data/trainer/icons';
 import { useTrainer } from '@/hooks/useTrainer';
 import { useShareImport } from '@/hooks/useShareImport';
 import { useI18n, useT } from '@/i18n/I18nProvider';
-import { CLASE_SUBCLASES } from '@/lib/engine/constants';
 import { TRAINER_DATA_VERSION } from '@/data/trainer';
 import { DISCIPLINE_STEPS, NIVEL_MAX, NIVEL_MIN, PUNTOS_CRISTAL } from '@/data/trainer/rules';
 import {
@@ -24,7 +22,7 @@ import {
   pointsLeft, powerCap, raiseDiscipline, raisePower, toSharePayload, totalPoints,
   TRAINER_ERROR_MESSAGES, type TrainerResult,
 } from '@/lib/trainer';
-import type { Clase, Subclase } from '@/types/character';
+import type { Subclase } from '@/types/character';
 import type { ShareResult } from '@/lib/share';
 
 const LEVELS = Array.from({ length: NIVEL_MAX - NIVEL_MIN + 1 }, (_, i) => NIVEL_MAX - i);
@@ -91,10 +89,6 @@ export default function EntrenadorPage() {
     setFocus({ row: 0, index: 0 });
     toast(t('Setup cargado'), 'info');
   });
-
-  const subclassOptions = (Object.keys(CLASE_SUBCLASES) as Clase[]).flatMap((clase) =>
-    CLASE_SUBCLASES[clase].map((s) => ({ clase, subclase: s })),
-  );
 
   const focused = trainer && focus ? trainer.disciplinas[focus.row]?.poderes[focus.index] : undefined;
   const focusedDetail = trainer && focus && focused ? (
@@ -174,14 +168,9 @@ export default function EntrenadorPage() {
 
       {/* Personaje y puntos */}
       <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-4 mb-4 flex flex-wrap items-end gap-4">
-        <IconSelect
-          label={t('Subclase')}
-          value={setup.subclase}
-          onChange={(v) => changeSubclass(v as Subclase)}
-          options={subclassOptions.map((o) => ({ value: o.subclase, label: o.subclase, group: o.clase }))}
-          renderIcon={(v) => <SubclassIcon subclase={v as Subclase} className="w-[1.4em] h-[1.4em]" />}
-          className="min-w-44"
-        />
+        <div className="w-full">
+          <SubclassFilter value={setup.subclase} onChange={changeSubclass} />
+        </div>
         <div className="flex flex-col gap-1">
           <label htmlFor="t-nivel" className="text-sm text-zinc-300 font-medium">{t('Nivel')}</label>
           <select
@@ -336,7 +325,7 @@ export default function EntrenadorPage() {
                         <div className="text-xs text-zinc-400">{t(s.setup.subclase)} · {t('nivel')} {s.setup.nivel}</div>
                       </button>
                       <Button size="sm" variant="ghost" onClick={() => share('trainer', toSharePayload(s.setup, s.nombre))}>{t('Compartir')}</Button>
-                      <Button size="sm" variant="danger-ghost" onClick={() => { remove(s.id); toast(t('Setup borrado'), 'info'); }} aria-label={t('Borrar {nombre}', { nombre: s.nombre })}>✕</Button>
+                      <Button size="sm" variant="danger-ghost" onClick={() => { const undo = remove(s.id); toast(t('Setup borrado'), 'info', { label: t('Deshacer'), onClick: undo }); }} aria-label={t('Borrar {nombre}', { nombre: s.nombre })}>✕</Button>
                     </li>
                   ))}
                 </ul>

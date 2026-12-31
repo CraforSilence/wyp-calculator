@@ -145,7 +145,7 @@ export function BuildDanos() {
   if (!hasWeapon) {
     return (
       <p className="text-base text-zinc-400">
-        Configura un arma en la seccion &quot;Arma&quot; para ver el desglose de danos.
+        {t('Cargá un arma en el punto 1 y acá vas a ver el daño por tipo y por habilidad.')}
       </p>
     );
   }

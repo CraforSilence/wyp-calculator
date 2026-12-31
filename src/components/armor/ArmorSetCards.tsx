@@ -8,9 +8,9 @@ import type { Clase } from '@/types/character';
 import { Badge } from '@/components/ui/Badge';
 import { CardActions } from '@/components/ui/CardActions';
 import { BonusIcon, DamageIcon } from '@/components/icons/StatIcons';
-import { getTotalBonuses, setProtection, type ArmorSetTableProps } from './ArmorSetTable';
+import { getTotalBonuses, setForSubclass, setProtection, type ArmorSetTableProps } from './ArmorSetTable';
 import { useT } from '@/i18n/I18nProvider';
-import { signedValue } from '@/lib/bonusDisplay';
+import { bonusName, bonusValue } from '@/lib/bonusDisplay';
 import { armorPieceIcon, armorSetIcon } from '@/lib/armorIcons';
 
 /** Los mismos sets que ArmorSetTable, en tarjetas como las de Armas. */
@@ -27,8 +27,9 @@ export function ArmorSetCards({
         const setIcon = armorSetIcon(set.id);
         const modified = isModified?.(set.id) ?? false;
         const isSelected = selectedIds?.includes(set.id) ?? false;
-        const { prot, totalProt } = setProtection(set, armorClass);
-        const pieceCount = Object.keys(set.pieces).length;
+        const { prot, totalProt } = setProtection(setForSubclass(set, subclase), armorClass);
+        const pieces = setForSubclass(set, subclase).pieces;
+        const pieceCount = Object.keys(pieces).length;
         const bonuses = getTotalBonuses(set, subclase);
         const needsSubclase = bonuses.length === 0 && !!set.bonusConjuntoPorSubclase && Object.keys(set.bonusConjuntoPorSubclase).length > 0;
 
@@ -45,15 +46,15 @@ export function ArmorSetCards({
             {/* Encabezado: ícono del set, nombre con la fila de piezas, y la barra de acciones */}
             <div className="flex flex-wrap items-start gap-3 mb-3">
               {setIcon ? (
-                <img src={setIcon} alt="" className="shrink-0 w-16 h-16 rounded-lg object-cover" loading="lazy" />
+                <img src={setIcon} alt="" className="shrink-0 w-10 h-10 rounded-md object-cover" loading="lazy" />
               ) : (
-                <span className="inline-flex shrink-0 items-center justify-center w-16 h-16 rounded-lg border border-zinc-700 bg-zinc-800 p-2">
+                <span className="inline-flex shrink-0 items-center justify-center w-10 h-10 rounded-md border border-zinc-700 bg-zinc-800 p-1">
                   <img src={set.clase === 'Mago' ? '/icons/tunica.svg' : '/icons/pechera.svg'} alt="" className="w-full h-full object-contain" />
                 </span>
               )}
               <div className="min-w-[12rem] flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-base font-semibold text-zinc-100 leading-tight" title={set.nombre}>{set.nombre}</h3>
+                  <h4 className="text-base font-semibold text-zinc-100 leading-tight" title={set.nombre}>{set.nombre}</h4>
                   {!set.isDefault && <Badge variant="info">{t("Propio")}</Badge>}
                   {modified && <Badge variant="damage">{t("Modificado")}</Badge>}
                 </div>
@@ -62,7 +63,7 @@ export function ArmorSetCards({
                 </div>
                 {/* Una miniatura por pieza, en el orden de la clase */}
                 <div className="mt-1.5 flex flex-wrap gap-1">
-                  {ARMOR_SLOTS_POR_CLASE[set.clase as Clase].filter((slot) => set.pieces[slot]).map((slot) => {
+                  {ARMOR_SLOTS_POR_CLASE[set.clase as Clase].filter((slot) => pieces[slot]).map((slot) => {
                     const label = t(ARMOR_SLOT_LABEL_OVERRIDES[set.clase as Clase]?.[slot] ?? ARMOR_SLOT_LABELS[slot]);
                     const icon = armorPieceIcon(set.id, slot);
                     return icon ? (
@@ -108,7 +109,7 @@ export function ArmorSetCards({
             <div className="mt-2 pt-2 border-t border-zinc-800 flex flex-wrap items-center gap-x-3 gap-y-1">
               {bonuses.map((b) => (
                 <span key={b.type} className="text-sm text-zinc-300">
-                  <BonusIcon bonus={b.type} /> {t(ARMOR_BONUS_LABELS[b.type])}: <span className="font-medium text-amber-300">{signedValue(b.value)}</span>
+                  <BonusIcon bonus={b.type} /> {bonusName(t(ARMOR_BONUS_LABELS[b.type]))} <span className="font-medium text-amber-300">{bonusValue(ARMOR_BONUS_LABELS[b.type], b.value)}</span>
                 </span>
               ))}
               {needsSubclase && <span className="text-sm text-zinc-400 italic">{t('Seleccioná la subclase')}</span>}

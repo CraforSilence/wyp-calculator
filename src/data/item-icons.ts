@@ -46,6 +46,8 @@ const SLUGS: Record<string, string> = {
   "Lingote de aleación de acero": "lingote-de-aleacion-de-acero",
   "Xymerald": "xymerald",
   "Mineral de xymerald": "mineral-de-xymerald",
+  // Ítems de crafteo (recorte del tooltip, 2026-12-29)
+  "Artefacto de Transmutación": "artefacto-de-transmutacion",
   // Botín de los superjefes (recortes de 19 px de las recetas de sus armaduras, 2026-12-22)
   "Esencia pútrida de Thorkul": "esencia-putrida-de-thorkul",
   "Punta de púa de Thorkul": "punta-de-pua-de-thorkul",
@@ -62,6 +64,19 @@ const SLUGS: Record<string, string> = {
   "Gema antigua de Evendim": "gema-antigua-de-evendim",
   "Fragmento de armadura de Evendim": "fragmento-de-armadura-de-evendim",
   "Hueso espectral de Evendim": "hueso-espectral-de-evendim",
+  // Materiales de las joyas (2026-12-31)
+  "Emblema de Torneo 2026": "emblema-de-torneo-2026",
+  "Carbón etéreo": "carbon-etereo",
+  "Magnanita": "magnanita",
+  "Cuerno de Momo": "cuerno-de-momo",
+  "Tela de Momo": "tela-de-momo",
+  "Pelo de Momo": "pelo-de-momo",
+  "Alma de Momo": "alma-de-momo",
+  "Lingote de aleación especial": "lingote-de-aleacion-especial",
+  "Esencia Nigromántica": "esencia-nigromantica",
+  "Piel de Dragón Zombi": "piel-de-dragon-zombi",
+  "Corazón de Aquantis Soberano": "corazon-de-aquantis-soberano",
+  "Ojo de Aquantis Soberano": "ojo-de-aquantis-soberano",
 };
 
 const BY_NORM = new Map(Object.entries(SLUGS).map(([k, v]) => [norm(k), v]));

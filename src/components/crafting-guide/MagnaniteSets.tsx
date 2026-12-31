@@ -1,16 +1,17 @@
 'use client';
 
-import { useState } from 'react';
 import { Card } from '@/components/ui/Card';
 import type { TFunction } from '@/i18n/I18nProvider';
 import {
   ARMOR_BONUS_LABELS, ARMOR_SLOT_ICONS, ARMOR_SLOT_LABELS, ARMOR_SLOT_LABEL_OVERRIDES, DAMAGE_TYPE_LABELS,
   MAGICAL_DAMAGE_TYPES, PHYSICAL_DAMAGE_TYPES,
 } from '@/lib/engine/constants';
+import { SubclassFilter } from '@/components/character/SubclassFilter';
+import type { Subclase } from '@/types/character';
 import { DEFAULT_ARMOR_SETS } from '@/data/default-armor';
 import { QUALITY_STYLES } from '@/components/armor/ArmorPieceSummary';
 import { BonusIcon, DamageIcon } from '@/components/icons/StatIcons';
-import { signedValue } from '@/lib/bonusDisplay';
+import { bonusName, bonusValue } from '@/lib/bonusDisplay';
 import { magnaniteIconBySubclase } from '@/lib/armorIcons';
 import {
   MAGNANITE_FACTS, MAGNANITE_ITEM, MAGNANITE_SETS, formatCraftTime, type MagnaniteSet,
@@ -25,8 +26,7 @@ const twinsOf = (set: MagnaniteSet) =>
       s.pieces.every((pc, i) => pc.slot === set.pieces[i].slot && pc.ingots === set.pieces[i].ingots && pc.cost === set.pieces[i].cost),
   ).map((s) => s.subclase);
 
-export function MagnaniteSets({ t }: { t: TFunction }) {
-  const [sub, setSub] = useState(MAGNANITE_SETS[0].subclase);
+export function MagnaniteSets({ sub, onSub, t }: { sub: Subclase; onSub: (sub: Subclase) => void; t: TFunction }) {
   const set = MAGNANITE_SETS.find((s) => s.subclase === sub)!;
   return (
     <>
@@ -41,25 +41,7 @@ export function MagnaniteSets({ t }: { t: TFunction }) {
         </dl>
       </Card>
 
-      <nav className="max-w-full overflow-x-auto" aria-label={t('Subclase')}>
-        <div className="inline-flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5">
-          {MAGNANITE_SETS.map((s) => {
-            const active = s.subclase === sub;
-            return (
-              <button
-                key={s.subclase}
-                onClick={() => setSub(s.subclase)}
-                aria-pressed={active}
-                className={`whitespace-nowrap px-3 py-1 rounded text-sm font-medium transition-colors cursor-pointer ${
-                  active ? 'bg-amber-900/30 text-amber-300' : 'text-zinc-300 hover:text-zinc-100'
-                }`}
-              >
-                {t(s.subclase)}
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+      <SubclassFilter value={sub} onChange={onSub} />
 
       <SetCard key={set.subclase} set={set} t={t} />
 
@@ -135,8 +117,8 @@ function SetCard({ set, t }: { set: MagnaniteSet; t: TFunction }) {
           <ul className="mt-1 space-y-0.5">
             {armor.bonusConjunto.map((b) => (
               <li key={b.type} className={row}>
-                <span className="text-sky-200"><BonusIcon bonus={b.type} /> {t(ARMOR_BONUS_LABELS[b.type])}</span>
-                <span className="font-semibold text-sky-200 tabular-nums">{signedValue(b.value)}</span>
+                <span className="text-sky-200"><BonusIcon bonus={b.type} /> {bonusName(t(ARMOR_BONUS_LABELS[b.type]))}</span>
+                <span className="font-semibold text-sky-200 tabular-nums">{bonusValue(ARMOR_BONUS_LABELS[b.type], b.value)}</span>
               </li>
             ))}
           </ul>

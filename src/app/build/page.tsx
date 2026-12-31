@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { useSessionStorage } from '@/hooks/useSessionStorage';
-import { Collapsible } from '@/components/ui/Collapsible';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { ImportModal } from '@/components/ui/ImportModal';
@@ -14,11 +13,14 @@ import { BuildDanos } from '@/components/build/BuildDanos';
 import { BuildProtecciones } from '@/components/build/BuildProtecciones';
 import { BuildSimulacion } from '@/components/build/BuildSimulacion';
 import { StepIntro, StepNav, WithSidePanel } from '@/components/build/BuildSteps';
+import { GuideStep } from '@/components/build/GuideStep';
 import { WeaponDamagePanel } from '@/components/build/WeaponDamagePanel';
 import { ArmorStatusPanel } from '@/components/build/ArmorStatusPanel';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { ATTR_LABELS, missingMainStat } from '@/lib/character';
 import { useCharacter } from '@/hooks/useCharacter';
 import { useBuildWeapon } from '@/hooks/useBuildWeapon';
+import { useBuildDamage } from '@/hooks/useBuildDamage';
 import { useArmor } from '@/hooks/useArmor';
 import { useJewelry } from '@/hooks/useJewelry';
 import { useActiveArmorPreset } from '@/hooks/useActiveArmorPreset';
@@ -46,15 +48,16 @@ export default function BuildPage() {
   const { toast } = useToast();
   const { share } = useShare();
   const { importShare } = useShareImport();
-  const { character, updateCharacter } = useCharacter();
+  const { character } = useCharacter();
   const {
     weapon, setWeapon, hasWeapon,
     weaponMode, setWeaponMode,
     secondaryWeapon, setSecondaryWeapon,
     arrows, setArrows,
   } = useBuildWeapon();
-  const { armorSet, loadPieces, updateSet } = useArmor();
-  const { jewelry, updatePiece } = useJewelry();
+  const { weaponFits } = useBuildDamage();
+  const { armorSet } = useArmor();
+  const { jewelry } = useJewelry();
   // Mantiene los bonus del set precargado en la armadura aunque no se abra el paso 3
   useActiveArmorPreset();
 
@@ -91,16 +94,19 @@ export default function BuildPage() {
     toast(importShare(result).message, 'success');
   };
 
+  const missingAttr = missingMainStat(character);
+  const weaponOk = hasWeapon && weaponFits;
   const tabDone: Record<TabId, boolean> = {
-    build: false,
-    armas: hasWeapon,
+    build: !missingAttr,
+    armas: weaponOk,
     armadura: hasArmorData,
     simulacion: false,
   };
 
   // Avisos al pie del paso; ningun paso bloquea el avance. La armadura es opcional, asi que no avisa.
   const nextHint: Partial<Record<TabId, string>> = {
-    armas: hasWeapon ? undefined : 'Sin arma no vas a poder simular tu daño. Podés seguir igual y volver después.',
+    build: missingAttr ? t('Tu {atributo} sigue en el valor inicial: cargá el tuyo para ver tu daño real.', { atributo: t(ATTR_LABELS[missingAttr]) }) : undefined,
+    armas: hasWeapon ? undefined : t('Sin arma no vas a poder simular tu daño. Podés seguir igual y volver después.'),
   };
 
   return (
@@ -150,7 +156,7 @@ export default function BuildPage() {
       {activeTab === 'build' && (
         <>
           <StepIntro step={1} title={t("Elegí tu personaje")}>
-            <p>{t('Seleccioná la clase y la subclase, y cargá tus atributos. De esto dependen el multiplicador de daño y las armas que podés usar.')}</p>
+            <p>{t('Son dos cosas: tu subclase y tus atributos. Todo lo demás del Build se calcula a partir de esto.')}</p>
           </StepIntro>
           <BuildPersonaje />
         </>
@@ -161,30 +167,35 @@ export default function BuildPage() {
         <StepIntro
           step={2}
           title={t("Cargá tu arma y tu joyería")}
-          checklist={[
-            { label: t('Arma'), done: hasWeapon, required: true, note: t('necesaria para simular tu daño') },
-            { label: t('Joyería'), done: hasJewelry, note: t('opcional, suma sus bonus a tu daño') },
-          ]}
         >
-          <p>
-            <strong className="text-zinc-100">{t("Arma:")}</strong> {t("elegí una en")} <em>{t("Precargar arma existente")}</em> {t('o completá los datos a mano, como figuran en el tooltip del juego.')}
-          </p>
-          <p>
-            <strong className="text-zinc-100">{t("Joyería:")}</strong> {t('sumá los bonus de tus anillos y tu amuleto. Al final ves el daño del arma con todo aplicado.')}
-          </p>
+          <p>{t('El arma es lo único necesario. A medida que cargás, el panel de daño se actualiza solo.')}</p>
         </StepIntro>
         <WithSidePanel panel={<WeaponDamagePanel />}>
-          <Collapsible title={t("Arma")} defaultOpen>
+          <GuideStep
+            n={1}
+            title={t('Tu arma')}
+            hint={character.clase === 'Arquero'
+              ? t('Buscala en "Precargar arma existente" y se completa todo. Si no está, copiá los datos que muestra el juego. Más abajo cargá también tus flechas: suman daño.')
+              : t('Buscala en "Precargar arma existente" y se completa todo. Si no está, copiá los datos que muestra el juego.')}
+            status={weaponOk ? 'done' : 'todo'}
+            collapsible
+          >
             <BuildArma />
-          </Collapsible>
+          </GuideStep>
 
-          <Collapsible title={t("Joyería")} defaultOpen>
+          <GuideStep
+            n={2}
+            title={t('Joyería')}
+            hint={t('Elegí tus anillos y tu amuleto de la lista, o agregá sus bonus uno por uno. Suben tu daño y tu defensa.')}
+            status={hasJewelry ? 'done' : 'optional'}
+            collapsible
+          >
             <BuildJoyeria />
-          </Collapsible>
+          </GuideStep>
 
-          <Collapsible title={t("Daños de Arma")} defaultOpen>
+          <GuideStep n={3} title={t('Tu daño, en detalle')} hint={t('No hay que completar nada: es el resultado de lo que cargaste arriba.')} status="result" collapsible>
             <BuildDanos />
-          </Collapsible>
+          </GuideStep>
         </WithSidePanel>
         </>
       )}
@@ -194,19 +205,23 @@ export default function BuildPage() {
         <StepIntro
           step={3}
           title={t("Cargá tu armadura (opcional)")}
-          checklist={[{ label: t('Armadura'), done: hasArmorData, note: t('opcional, solo para probar un arma enemiga contra tu armadura') }]}
         >
-          <p>{t('Elegí un set precargado o completá cada pieza con su PBA y sus factores de protección. Debajo ves tus protecciones totales contra cada tipo de daño.')}</p>
-          <p className="text-zinc-300">{t("Si solo querés ver cuánto daño hacés, podés saltear este paso.")}</p>
+          <p>{t('Sirve para saber cuánto daño te hacen. Si solo querés ver cuánto pegás, podés saltear este paso.')}</p>
         </StepIntro>
         <WithSidePanel panel={<ArmorStatusPanel />}>
-          <Collapsible title={t("Armadura")} defaultOpen>
+          <GuideStep
+            n={1}
+            title={t('Tu armadura')}
+            hint={t('Elegí tu set de la lista y se cargan todas las piezas. Después podés ajustar cada una con "Editar".')}
+            status={hasArmorData ? 'done' : 'optional'}
+            collapsible
+          >
             <BuildArmadura />
-          </Collapsible>
+          </GuideStep>
 
-          <Collapsible title={t("Protecciones")} defaultOpen>
+          <GuideStep n={2} title={t('Tu protección, en detalle')} hint={t('No hay que completar nada: cuánto te protege cada pieza contra cada tipo de daño.')} status="result" collapsible>
             <BuildProtecciones />
-          </Collapsible>
+          </GuideStep>
         </WithSidePanel>
         </>
       )}
@@ -216,12 +231,8 @@ export default function BuildPage() {
         <StepIntro
           step={4}
           title={t("Simulá el combate")}
-          checklist={[
-            { label: t('Tu Arma vs Enemigo'), done: hasWeapon, required: true, note: t('necesita tu arma (paso 2)') },
-            { label: t('Tu Armadura vs Enemigo'), done: hasArmorData, note: t('necesita tu armadura (paso 3)') },
-          ]}
         >
-          <p>{t('Elegí qué querés probar y completá los puntos en orden. Cada simulación usa solo lo que necesita.')}</p>
+          <p>{t('Elegí la pregunta, completá los puntos que digan "Falta" y tocá Simular. Lo opcional lo podés dejar para después.')}</p>
         </StepIntro>
         <BuildSimulacion onGoTo={goTo} />
         </>
@@ -230,7 +241,7 @@ export default function BuildPage() {
       <StepNav
         prev={prevTab && { label: t(prevTab.label), onClick: () => goTo(prevTab.id) }}
         next={nextTab && { label: t(nextTab.label), onClick: () => goTo(nextTab.id) }}
-        hint={nextHint[activeTab] && t(nextHint[activeTab])}
+        hint={nextHint[activeTab]}
       />
 
       <ImportModal

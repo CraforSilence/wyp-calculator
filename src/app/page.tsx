@@ -67,15 +67,21 @@ const CRAFT_SECTIONS = [
   },
   {
     href: '/crafteo/armas-y-armaduras',
-    title: 'Armas y armaduras',
+    title: 'Armas, armaduras y joyería',
     icon: '/icons/arma.svg',
-    description: 'Qué pide cada arma y armadura que se craftea, con sus stats.',
+    description: 'Qué pide cada arma, armadura y joya que se craftea, con sus datos.',
   },
   {
     href: '/crafteo/materiales',
     title: 'Materiales y mejoras',
     icon: '/icons/crafteo.svg',
     description: 'Qué pide cada material, cómo se mejora un ítem al material siguiente y dónde se recolecta todo.',
+  },
+  {
+    href: '/crafteo/items',
+    title: 'Ítems de crafteo',
+    icon: '/icons/crafteo.svg',
+    description: 'Ítems especiales para modificar tu equipo: qué hacen y qué permiten.',
   },
 ];
 

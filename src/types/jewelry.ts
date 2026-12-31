@@ -4,7 +4,7 @@ export type JewelryBonusType =
   | 'dano_punzante' | 'dano_aplastante' | 'dano_cortante'
   | 'dano_electrico' | 'dano_hielo' | 'dano_fuego'
   | 'vida' | 'mana'
-  | 'STR' | 'DXT' | 'INT' | 'CON'
+  | 'STR' | 'DXT' | 'INT' | 'CON' | 'CONC'
   | 'classAttribute'
   | 'attackSpeed' | 'castSpeed'
   | 'weaponDmgPct'

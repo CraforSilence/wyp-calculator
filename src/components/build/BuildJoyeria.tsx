@@ -1,6 +1,6 @@
 'use client';
 
-import { bonusSelectOptions } from '@/lib/bonusDisplay';
+import { bonusSelectOptions, bonusName, bonusValue } from '@/lib/bonusDisplay';
 import { useJewelry, aggregateJewelryBonuses } from '@/hooks/useJewelry';
 import { useJewelryItems } from '@/hooks/useJewelryItems';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
@@ -121,8 +121,8 @@ export function BuildJoyeria() {
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-base">
                     {catEntries.map((dt) => (
                       <div key={dt}>
-                        <span className="text-zinc-300">{t(JEWELRY_BONUS_LABELS[dt])}:</span>{' '}
-                        <span className="text-amber-300 font-semibold">+{totals[dt]}</span>
+                        <span className="text-zinc-300">{bonusName(t(JEWELRY_BONUS_LABELS[dt]))}</span>{' '}
+                        <span className="text-amber-300 font-semibold">{bonusValue(JEWELRY_BONUS_LABELS[dt], totals[dt] ?? 0)}</span>
                       </div>
                     ))}
                   </div>

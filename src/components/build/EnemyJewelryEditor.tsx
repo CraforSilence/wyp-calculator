@@ -1,6 +1,6 @@
 'use client';
 
-import { bonusSelectOptions } from '@/lib/bonusDisplay';
+import { bonusSelectOptions, bonusName, bonusValue } from '@/lib/bonusDisplay';
 import { BonusIcon } from '@/components/icons/StatIcons';
 import { IconSelect } from '@/components/ui/IconSelect';
 import { Card } from '@/components/ui/Card';
@@ -64,9 +64,9 @@ export function EnemyJewelryEditor({ jewelry, onUpdate }: EnemyJewelryEditorProp
   };
 
   return (
-    <div className="space-y-3">
+    <div className="@container space-y-3">
       {/* Jewelry slots */}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 @xl:grid-cols-2 @5xl:grid-cols-3">
         {(['anillo1', 'anillo2', 'amuleto'] as JewelrySlot[]).map((slot) => {
           const piece = jewelry[slot];
           const usedTypes = piece.bonuses.map((b) => b.type);
@@ -100,7 +100,7 @@ export function EnemyJewelryEditor({ jewelry, onUpdate }: EnemyJewelryEditorProp
 
                   return (
                     <div key={idx} className="flex items-end gap-2">
-                      <div className="flex-1">
+                      <div className="min-w-0 flex-1">
                         <IconSelect
                           label={idx === 0 ? t("Tipo") : undefined}
                           value={bonus.type}
@@ -114,7 +114,7 @@ export function EnemyJewelryEditor({ jewelry, onUpdate }: EnemyJewelryEditorProp
                           options={typeOptions}
                         />
                       </div>
-                      <div className="w-24">
+                      <div className="w-20 shrink-0 [&_input]:w-full">
                         <Input
                           label={idx === 0 ? t("Valor") : undefined}
                           type="number"
@@ -171,8 +171,8 @@ export function EnemyJewelryEditor({ jewelry, onUpdate }: EnemyJewelryEditorProp
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-base">
                     {catEntries.map((dt) => (
                       <div key={dt}>
-                        <span className="text-zinc-300">{t(JEWELRY_BONUS_LABELS[dt])}:</span>{' '}
-                        <span className="text-red-400 font-semibold">+{totals[dt]}</span>
+                        <span className="text-zinc-300">{bonusName(t(JEWELRY_BONUS_LABELS[dt]))}</span>{' '}
+                        <span className="text-red-400 font-semibold">{bonusValue(JEWELRY_BONUS_LABELS[dt], totals[dt] ?? 0)}</span>
                       </div>
                     ))}
                   </div>

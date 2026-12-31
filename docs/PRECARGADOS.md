@@ -46,6 +46,13 @@ override en el navegador) o duplicarlos como propios, pero no borrarlos.
 - **Warmaster** (18): 3 anillos y 3 amuletos por reino; el reino va en las notas (sale del color del recuadro de la
   captura). Cada una tiene `icon` (`public/joyeria/warmaster-XX.webp`, recortado de la captura). Solo se muestran
   íconos de `/joyeria/`: un código compartido no puede cargar imágenes externas.
+- **Superjefes, Vare Eidahan, Aquantis, Rey Momo, Supremus y mercader** (25, 2026-12-31): datos y receta en
+  `src/data/craft-jewelry.ts`. De ahí salen las precargadas (`SOURCE_JEWELRY`) y la pestaña Joyería de Crafteo: se
+  corrige en un solo lugar.
+  - Los nombres de superjefes, Momo y Supremus son los del cliente ("Anillo de acometida poderosa"), no los de la web.
+  - **Falta confirmar** dos materiales de Vare Eidahan que la captura corta: "Lingote de aleación esp…" (cargado como
+    "especial") y "Esencia Nigromántica de…". El "Corazón de Aquantis Sob…" se completó con el Ojo de la misma receta.
+  - El bonus Concentración es `CONC` (como en el personaje); `CON` es Constitución.
 
 ## Bonus que se muestran pero no entran en el cálculo
 
@@ -54,4 +61,5 @@ override en el navegador) o duplicarlos como propios, pero no borrarlos.
 | Regeneración de Salud % (`regeneracionSalud`) | Armadura (bonus del set de Mercenario) |
 | Bonus de curación % (`bonusCuracion`) | Joyería |
 | Duración de poder % (`duracionPoder`) | Joyería |
+| Concentración (`CONC`), Maná | Joyería |
 | Velocidad de movimiento | Armadura |

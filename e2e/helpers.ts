@@ -8,11 +8,6 @@ export const STEPS = {
   simulacion: 'Simulación',
 } as const;
 
-/** Un `<select>` nativo reconocido por el texto de su opción vacía ("Elegir arma para cargar..."). */
-export function selectByPlaceholder(scope: Page | Locator, placeholder: string): Locator {
-  return scope.locator('select').filter({ has: scope.locator('option', { hasText: placeholder }) });
-}
-
 /** Un IconSelect (combobox propio) reconocido por el texto que muestra mientras no se eligió nada. */
 export function comboboxByPlaceholder(scope: Page | Locator, placeholder: string): Locator {
   return scope.getByRole('combobox').filter({ hasText: placeholder });

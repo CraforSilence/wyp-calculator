@@ -139,7 +139,7 @@ export default function ImportarPage() {
 
       <p className="text-sm text-zinc-400 mt-4">
         {t('Para compartir algo tuyo usá el botón Compartir en Armas, Joyería, Armaduras, Comparar, el Build o el Entrenador.')}{' '}
-        {t('La data viaja dentro del código: no se guarda en ningún servidor.')}
+        {t('Los datos viajan dentro del código: no se guardan en ningún servidor.')}
       </p>
     </div>
   );

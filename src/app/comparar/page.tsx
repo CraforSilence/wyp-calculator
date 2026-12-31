@@ -1,11 +1,13 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useCharacter } from '@/hooks/useCharacter';
 import { useWeapons } from '@/hooks/useWeapons';
 import { useJewelry } from '@/hooks/useJewelry';
+import { useBuildWeapon } from '@/hooks/useBuildWeapon';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
-import { calcWeaponDamage, critHitAvg } from '@/lib/engine/damage';
+import { calcWeaponDamage, critHitAvg, isBow } from '@/lib/engine/damage';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { CompareTabs } from '@/components/comparison/CompareTabs';
 import { Card } from '@/components/ui/Card';
@@ -68,10 +70,14 @@ export default function CompararPage() {
   const { importShare } = useShareImport();
   const hasJewelry = Object.values(jewelry).some((p) => p.bonuses.length > 0);
   const applyJewelry = withJewelry && hasJewelry;
+  // Flechas del Build: solo las usan los arcos. Apagado por defecto, como la joyería
+  const { arrows, hasArrows } = useBuildWeapon();
+  const [withArrows, setWithArrows] = useLocalStorage<boolean>('regnum-compare-with-arrows', false);
+  const applyArrows = withArrows && hasArrows;
 
   const allResults = useMemo(
-    () => weapons.map((w) => ({ weapon: w, result: calcWeaponDamage(w, character, applyJewelry ? jewelry : null) })),
-    [weapons, character, applyJewelry, jewelry],
+    () => weapons.map((w) => ({ weapon: w, result: calcWeaponDamage(w, character, applyJewelry ? jewelry : null, applyArrows && isBow(w) ? arrows : null) })),
+    [weapons, character, applyJewelry, jewelry, applyArrows, arrows],
   );
 
   // Respeta el orden en que se agregaron e ignora ids de armas borradas
@@ -83,6 +89,8 @@ export default function CompararPage() {
     [allResults, storedIds],
   );
   const selectedIds = selected.map((s) => s.weapon.id);
+  // La opción de flechas aparece solo si sirve. Encendida se muestra siempre, para poder apagarla
+  const showArrows = character.clase === 'Arquero' || applyArrows || selected.some((s) => isBow(s.weapon));
 
   // Los ids de armas ocultas se conservan (vuelven si se desocultan); solo cuentan las visibles para el limite
   const toggleWeapon = (id: string) => {
@@ -175,7 +183,7 @@ export default function CompararPage() {
         <div className="grid gap-3 sm:grid-cols-3">
           <HowToStep n={1} done={selected.length >= 2} title={t("Elegí 2 o más armas")} text={t("Buscalas en la lista de abajo y tocá +.")} />
           <HowToStep n={2} done={false} title={t("Mirá el veredicto")} text={t("Te dice cuál rinde más por segundo, cuál pega más fuerte y cuál es más rápida.")} />
-          <HowToStep n={3} done={false} title={t("Revisá el detalle")} text={t("Cada card y el cuadro muestran de dónde sale cada número. En verde, el mejor.")} />
+          <HowToStep n={3} done={false} title={t("Revisá el detalle")} text={t("Cada tarjeta y el cuadro muestran de dónde sale cada número. En verde, el mejor.")} />
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pt-3 border-t border-amber-500/20">
           <span className="text-sm text-zinc-300">{t("Calcular con:")}</span>
@@ -199,10 +207,39 @@ export default function CompararPage() {
             {t(applyJewelry
               ? t('Incluye los bonus de tu joyería del Build.')
               : hasJewelry
-                ? t('Arma contra arma con los stats de tu personaje, sin joyería.')
-                : 'Arma contra arma con los stats de tu personaje. No tenés joyería cargada en el Build.')}
+                ? t('Arma contra arma con los atributos de tu personaje, sin joyería.')
+                : 'Arma contra arma con los atributos de tu personaje. No tenés joyería cargada en el Build.')}
           </span>
         </div>
+        {showArrows && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span className="text-sm text-zinc-300">{t("Flechas:")}</span>
+            <div className="inline-flex rounded-md border border-zinc-700 overflow-hidden text-sm">
+              <button
+                onClick={() => setWithArrows(false)}
+                aria-pressed={!applyArrows}
+                className={`px-3 py-1.5 transition-colors ${!applyArrows ? 'bg-amber-600 text-white' : 'text-zinc-300 hover:text-zinc-100'}`}
+              >
+                {t("Sin flechas")}
+              </button>
+              <button
+                onClick={() => setWithArrows(true)}
+                disabled={!hasArrows}
+                aria-pressed={applyArrows}
+                className={`px-3 py-1.5 border-l border-zinc-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${applyArrows ? 'bg-amber-600 text-white' : 'text-zinc-300 hover:text-zinc-100'}`}
+              >
+                {t("Con mis flechas")}
+              </button>
+            </div>
+            <span className="text-sm text-zinc-400">
+              {applyArrows
+                ? t('Los arcos suman tus flechas del Build ({flechas}).', { flechas: arrows.nombre })
+                : hasArrows
+                  ? t('Los arcos se calculan solos, sin tus flechas.')
+                  : <>{t('No tenés flechas cargadas.')} <Link href="/build" className="text-amber-400 underline hover:text-amber-300">{t('Cargalas en el Build con un Arquero')}</Link></>}
+            </span>
+          </div>
+        )}
         <details className="group">
           <summary className="cursor-pointer select-none list-none text-sm text-amber-400/90 hover:text-amber-300 inline-flex items-center gap-1">
             <span className="transition-transform group-open:rotate-90">▸</span> ¿Qué significa cada dato?

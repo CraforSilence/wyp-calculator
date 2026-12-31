@@ -1,7 +1,7 @@
 // Chequeo del cálculo de armaduras con el motor real (src/lib/engine), sin navegador ni Next.
 //
 // Compila con el TypeScript del proyecto los archivos del motor que no dependen de React
-// (armor.ts, constants.ts, resistance.ts y data/default-armor.ts) en una carpeta temporal y
+// (armor.ts, constants.ts, resistance.ts, y de data/ default-armor.ts, armor-families.ts y superbosses.ts) en una carpeta temporal y
 // recalcula el caso de referencia de docs/ARMADURA.md: set Élite contra Dragón para un Caballero.
 // Si un número cambia, avisa y sale con error. Si el cambio de fórmula fue a propósito,
 // actualizá ESPERADO acá y la tabla del doc.
@@ -18,15 +18,16 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const ts = require('typescript');
 
-const FILES = ['src/lib/engine/armor.ts', 'src/lib/engine/constants.ts', 'src/lib/engine/resistance.ts', 'src/data/default-armor.ts'];
+const FILES = ['src/lib/engine/armor.ts', 'src/lib/engine/constants.ts', 'src/lib/engine/resistance.ts', 'src/data/default-armor.ts',
+  'src/data/armor-families.ts', 'src/data/superbosses.ts'];
 const out = mkdtempSync(join(tmpdir(), 'wyp-armor-'));
 try {
   for (const f of FILES) {
     const { outputText } = ts.transpileModule(readFileSync(join(ROOT, f), 'utf8'), {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
     });
-    // Los imports con '@/' son solo de tipos y desaparecen al compilar; los relativos quedan en la misma carpeta
-    writeFileSync(join(out, basename(f, '.ts') + '.cjs'), outputText.replace(/require\("\.\/(\w+)"\)/g, 'require("./$1.cjs")'));
+    // Los imports de tipos desaparecen al compilar; los demás ('./x' o '@/.../x') quedan en la misma carpeta
+    writeFileSync(join(out, basename(f, '.ts') + '.cjs'), outputText.replace(/require\("(?:\.|@(?:\/\w+)+)\/([\w-]+)"\)/g, 'require("./$1.cjs")'));
   }
   const { calcTotalProtection, allArmorBonuses, isEmptyArmorPiece } = require(join(out, 'armor.cjs'));
   const { totalResistancePct, applyDamageReduction } = require(join(out, 'resistance.cjs'));

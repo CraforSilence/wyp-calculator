@@ -13,7 +13,7 @@ const ATTRIBUTE: Record<string, StatIconId> = {
   destreza: 'destreza', DXT: 'destreza', Destreza: 'destreza',
   inteligencia: 'inteligencia', INT: 'inteligencia', Inteligencia: 'inteligencia',
   constitucion: 'constitucion', CON: 'constitucion', Constitucion: 'constitucion',
-  concentracion: 'concentracion', FOC: 'concentracion', Concentracion: 'concentracion',
+  concentracion: 'concentracion', FOC: 'concentracion', CONC: 'concentracion', Concentracion: 'concentracion',
   classAttribute: 'atributoClase', 'Atributo de clase %': 'atributoClase',
 };
 
@@ -80,4 +80,17 @@ export function bonusSelectOptions(keys: readonly string[], labelOf: (key: strin
 /** Valor de un bonus con signo: "+8", "-5" (Thorkul trae Resistir frío -5%). */
 export function signedValue(n: number): string {
   return n < 0 ? `${n}` : `+${n}`;
+}
+
+/**
+ * Las etiquetas de los bonus llevan el "%" (o "-%" si resta), porque así se eligen en los formularios. Para
+ * leerlos, el signo va con el número: "Daño Melee recibido -%" y 10 se muestran "Daño Melee recibido" "-10%".
+ * Sin etiqueta (un tipo que esta versión no conoce, ya guardado de un código) no tiene que romper la página.
+ */
+export const bonusName = (label: string | undefined) => (label ?? '').replace(/\s*-?%/, '').trim();
+
+/** `label` en español, sin traducir: de ahí sale si es un porcentaje y si resta. */
+export function bonusValue(label: string | undefined, value: number): string {
+  if (!label) return signedValue(value);
+  return signedValue(label.includes('-%') ? -value : value) + (label.includes('%') ? '%' : '');
 }

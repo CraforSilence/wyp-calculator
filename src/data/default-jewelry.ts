@@ -1,4 +1,5 @@
 import type { JewelryItem } from '@/types/jewelry';
+import { SOURCE_JEWELRY } from './craft-jewelry';
 
 /**
  * Joyería precargada. Warmaster (captura del juego, 2026-12-11): 3 anillos y 3 amuletos por reino.
@@ -188,4 +189,6 @@ export const DEFAULT_JEWELRY: JewelryItem[] = [
     isDefault: true,
     createdAt: '2026-12-11T00:00:00.000Z',
   },
+  // Superjefes, Vare Eidahan, Aquantis, Rey Momo, Supremus y mercader
+  ...SOURCE_JEWELRY,
 ];

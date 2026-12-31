@@ -2,13 +2,17 @@
 
 import { useState, useMemo } from 'react';
 import { useJewelryItems } from '@/hooks/useJewelryItems';
-import { useShowMore } from '@/hooks/useShowMore';
+import { useListView } from '@/hooks/useListView';
 import { JewelryForm } from '@/components/jewelry/JewelryForm';
-import { JewelryTable } from '@/components/jewelry/JewelryTable';
+import { JewelryCategoryFilter } from '@/components/jewelry/JewelryCategory';
+import { jewelCategory, type JewelCategoryId } from '@/data/craft-jewelry';
+import { JewelryBySlot } from '@/components/jewelry/JewelryBySlot';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { ViewToggle } from '@/components/ui/ViewToggle';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { useToast } from '@/components/ui/Toast';
+import { FactoryReset } from '@/components/ui/FactoryReset';
 import { ImportModal } from '@/components/ui/ImportModal';
 import { useShare } from '@/components/ui/ShareProvider';
 import { useShareImport } from '@/hooks/useShareImport';
@@ -24,7 +28,7 @@ export default function JoyeriaPage() {
   const t = useT();
   const {
     items, addItem, updateItem, deleteItem,
-    hideItem, showItem, resetItem, resetAll,
+    hideItem, showItem, resetItem, resetAll, changes,
     duplicateAsCustom, isModified, hiddenIds, hiddenCount,
   } = useJewelryItems();
   const { toast } = useToast();
@@ -35,15 +39,17 @@ export default function JoyeriaPage() {
   const [editingItem, setEditingItem] = useState<JewelryItem | null>(null);
   const [showHidden, setShowHidden] = useState(false);
   const [showImport, setShowImport] = useState(false);
+  const [category, setCategory] = useState<JewelCategoryId | null>(null);
 
   const allBaseItems = useMemo(() => items.filter((j) => j.isDefault), [items]);
   const allCustomItems = useMemo(() => items.filter((j) => !j.isDefault), [items]);
 
-  const baseShowMore = useShowMore(allBaseItems);
-  const customShowMore = useShowMore(allCustomItems);
+  // Si se ocultan todas las de la categoría elegida, vuelve a mostrar todas
+  const inCategory = allBaseItems.filter((j) => jewelCategory(j.id)?.id === category);
+  const activeCategory = inCategory.length > 0 ? category : null;
+  const shownBase = activeCategory ? inCategory : allBaseItems;
 
-  const baseItems = baseShowMore.visible;
-  const customItems = customShowMore.visible;
+  const { view, changeView } = useListView('regnum-jewelry-view');
 
   const baseCount = allBaseItems.length;
   const customCount = allCustomItems.length;
@@ -79,10 +85,10 @@ export default function JoyeriaPage() {
   const handleDelete = (item: JewelryItem) => {
     if (item.isDefault) {
       hideItem(item.id);
-      toast(t("Joya oculta"), 'info');
+      toast(t("Joya oculta"), 'info', { label: t('Deshacer'), onClick: () => showItem(item.id) });
     } else {
-      deleteItem(item.id);
-      toast(t("Joya eliminada"), 'info');
+      const undo = deleteItem(item.id);
+      toast(t("Joya eliminada"), 'info', { label: t('Deshacer'), onClick: undo });
     }
   };
 
@@ -95,11 +101,8 @@ export default function JoyeriaPage() {
           <div className="flex gap-2">
             {hiddenCount > 0 && (
               <Button variant="ghost" size="sm" onClick={() => setShowHidden(!showHidden)}>
-                {showHidden ? t("Cerrar ocultas") : `Ocultas (${hiddenCount})`}
+                {showHidden ? t("Cerrar ocultas") : t('Ocultas ({n})', { n: hiddenCount })}
               </Button>
-            )}
-            {(customCount > 0 || hiddenCount > 0) && (
-              <Button variant="secondary" size="sm" onClick={resetAll}>{t("Reset todo")}</Button>
             )}
             <Button variant="secondary" size="sm" onClick={() => setShowImport(true)}>{t("Importar")}</Button>
             <Button size="sm" onClick={() => { setEditingItem(null); if (showForm) back(); else toForm(); setShowForm(!showForm); }}>
@@ -123,7 +126,7 @@ export default function JoyeriaPage() {
                   onClick={() => showItem(id)}
                   className="px-3 py-1 rounded text-sm bg-zinc-800 text-zinc-300 border border-zinc-700 hover:border-amber-600 hover:text-amber-300 transition-colors cursor-pointer"
                 >
-                  {j.nombre} (mostrar)
+                  {j.nombre} ({t('mostrar')})
                 </button>
               );
             })}
@@ -142,6 +145,12 @@ export default function JoyeriaPage() {
         </div>
       )}
 
+      {items.length > 0 && (
+        <div className="mb-4 flex justify-end">
+          <ViewToggle view={view} onChange={changeView} />
+        </div>
+      )}
+
       <div className="space-y-8">
         {/* Mis joyas (user-created) */}
         {allCustomItems.length > 0 && (
@@ -150,23 +159,14 @@ export default function JoyeriaPage() {
               <h2 className="text-lg font-bold text-amber-300">{t("Mis joyas")}</h2>
               <Badge variant="damage">{customCount}</Badge>
             </div>
-            <div className="bg-zinc-900 border border-zinc-800 rounded-lg">
-              <JewelryTable
-                items={customItems}
-                onEdit={handleEdit}
-                onDelete={handleDelete}
-                onDuplicate={(item) => { duplicateAsCustom(item.id); toast(t("Joya duplicada"), 'success'); }}
-                onShare={handleShare}
-              />
-            </div>
-            {customShowMore.hasMore && (
-              <button
-                onClick={customShowMore.showMore}
-                className="mt-4 w-full py-2 text-base text-amber-300 hover:text-amber-300 bg-zinc-900 border border-zinc-800 rounded-lg hover:border-amber-800/60 transition-colors cursor-pointer"
-              >
-                Mostrar mas ({customShowMore.totalCount - customShowMore.visibleCount} restantes)
-              </button>
-            )}
+            <JewelryBySlot
+              view={view}
+              items={allCustomItems}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+              onDuplicate={(item) => { duplicateAsCustom(item.id); toast(t("Joya duplicada"), 'success'); }}
+              onShare={handleShare}
+            />
           </section>
         )}
 
@@ -177,25 +177,17 @@ export default function JoyeriaPage() {
               <h2 className="text-lg font-bold text-zinc-300">{t("Joyas base")}</h2>
               <Badge variant="info">{baseCount}</Badge>
             </div>
-            <div className="bg-zinc-900 border border-zinc-800 rounded-lg">
-              <JewelryTable
-                items={baseItems}
-                onEdit={handleEdit}
-                onDelete={handleDelete}
-                onDuplicate={(item) => { duplicateAsCustom(item.id); toast(t("Joya duplicada"), 'success'); }}
-                onShare={handleShare}
-                onReset={(item) => { resetItem(item.id); toast(t("Joya reseteada"), 'info'); }}
-                isModified={isModified}
-              />
-            </div>
-            {baseShowMore.hasMore && (
-              <button
-                onClick={baseShowMore.showMore}
-                className="mt-4 w-full py-2 text-base text-zinc-300 hover:text-zinc-200 bg-zinc-900 border border-zinc-800 rounded-lg hover:border-zinc-700 transition-colors cursor-pointer"
-              >
-                Mostrar mas ({baseShowMore.totalCount - baseShowMore.visibleCount} restantes)
-              </button>
-            )}
+            <JewelryCategoryFilter items={allBaseItems} value={activeCategory} onChange={setCategory} />
+            <JewelryBySlot
+              view={view}
+              items={shownBase}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+              onDuplicate={(item) => { duplicateAsCustom(item.id); toast(t("Joya duplicada"), 'success'); }}
+              onShare={handleShare}
+              onReset={(item) => { const undo = resetItem(item.id); toast(t("La joya volvió a su versión original"), 'info', { label: t('Deshacer'), onClick: undo }); }}
+              isModified={isModified}
+            />
           </section>
         )}
 
@@ -226,6 +218,8 @@ export default function JoyeriaPage() {
           </div>
         )}
       </div>
+
+      <FactoryReset changes={changes} onReset={resetAll} />
 
       <ImportModal
         open={showImport}

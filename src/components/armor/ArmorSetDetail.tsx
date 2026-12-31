@@ -13,7 +13,7 @@ import { BonusIcon, DamageIcon } from '@/components/icons/StatIcons';
 import { ArmorSetIcon } from '@/components/icons/ArmorSetIcon';
 import { ArmorPieceSummary } from './ArmorPieceSummary';
 import { getTotalBonuses, setProtection } from './ArmorSetTable';
-import { signedValue } from '@/lib/bonusDisplay';
+import { bonusName, bonusValue } from '@/lib/bonusDisplay';
 import { armorPieceIcon } from '@/lib/armorIcons';
 
 /** Ficha de solo lectura de un set: protección, bonus de conjunto y cada pieza con sus stats. */
@@ -146,8 +146,8 @@ function BonusBox({ title, bonuses, tone = 'sky' }: { title: string; bonuses: Ar
         <ul className="mt-1 space-y-0.5">
           {bonuses.map((b) => (
             <li key={b.type} className="flex justify-between gap-3 text-sm">
-              <span className={text}><BonusIcon bonus={b.type} /> {t(ARMOR_BONUS_LABELS[b.type])}</span>
-              <span className={`font-semibold tabular-nums ${text}`}>{signedValue(b.value)}</span>
+              <span className={text}><BonusIcon bonus={b.type} /> {bonusName(t(ARMOR_BONUS_LABELS[b.type]))}</span>
+              <span className={`font-semibold tabular-nums ${text}`}>{bonusValue(ARMOR_BONUS_LABELS[b.type], b.value)}</span>
             </li>
           ))}
         </ul>
