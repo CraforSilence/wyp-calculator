@@ -13,19 +13,19 @@ import { CompareTabs } from '@/components/comparison/CompareTabs';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { WeaponPicker } from '@/components/comparison/WeaponPicker';
-import { CompareCard, type BestFlags } from '@/components/comparison/CompareCard';
+import { AddSlot, MAX_COMPARE, NeedOneMore, OnOffSwitch, PickerBox, RankBars, Verdict } from '@/components/comparison/CompareParts';
+import { CompareCard } from '@/components/comparison/CompareCard';
 import { WeaponCompareModal, type CompareModalMode } from '@/components/comparison/CompareItemModals';
 import { WeaponAbility, weaponAbilityKind, weaponAbilityValue } from '@/components/weapons/WeaponAbility';
 import { ImportModal } from '@/components/ui/ImportModal';
 import { useToast } from '@/components/ui/Toast';
 import { useShare } from '@/components/ui/ShareProvider';
 import { useShareImport, COMPARE_SELECTED_KEY } from '@/hooks/useShareImport';
+import { bestFlags } from '@/lib/compareFlags';
 import { stripWeapon } from '@/lib/share';
 import type { ComparePayload } from '@/lib/share';
-import type { WeaponCalcResult } from '@/types/weapon';
 import { useT, rich } from '@/i18n/I18nProvider';
 
-const MAX_COMPARE = 5;
 const SELECTED_KEY = COMPARE_SELECTED_KEY;
 
 /** Que significa cada dato, para el glosario plegable. */
@@ -103,36 +103,17 @@ export default function CompararPage() {
   };
 
   const { bestDps, bestProm, flags } = useMemo(() => {
-    type Metric = (r: WeaponCalcResult) => number | null;
-    const results = selected.map((s) => s.result);
     // La habilidad solo se compara si todas las armas tienen la misma (Riposte vs Riposte, etc.)
-    const kinds = new Set(results.map(weaponAbilityKind));
+    const kinds = new Set(selected.map((s) => weaponAbilityKind(s.result)));
     const abilityComparable = kinds.size === 1 && !kinds.has(null);
-    const metrics: Record<keyof BestFlags, Metric> = {
-      dps: (r) => r.dpsEfectivo,
-      prom: (r) => r.danoPromedio,
-      vel: (r) => r.golpesPorSeg,
-      crit: (r) => r.critTotalPct,
-      critHit: (r) => critHitAvg(r),
-      ability: (r) => (abilityComparable ? weaponAbilityValue(r) : null),
-    };
-    const top = {} as Record<keyof BestFlags, number>;
-    const allTied = {} as Record<keyof BestFlags, boolean>;
-    for (const key of Object.keys(metrics) as (keyof BestFlags)[]) {
-      const values = results.map(metrics[key]);
-      top[key] = Math.max(...values.map((v) => v ?? -Infinity));
-      allTied[key] = values.every((v) => v === top[key]);
-    }
-    // Solo marcamos "mejor" con al menos 2 armas y si no empatan todas
-    const flags = new Map<string, BestFlags>();
-    for (const { weapon, result } of selected) {
-      const f = {} as BestFlags;
-      for (const key of Object.keys(metrics) as (keyof BestFlags)[]) {
-        const v = metrics[key](result);
-        f[key] = selected.length >= 2 && v !== null && v === top[key] && !allTied[key];
-      }
-      flags.set(weapon.id, f);
-    }
+    const { top, flags } = bestFlags(selected, (s) => s.weapon.id, {
+      dps: (s) => s.result.dpsEfectivo,
+      prom: (s) => s.result.danoPromedio,
+      vel: (s) => s.result.golpesPorSeg,
+      crit: (s) => s.result.critTotalPct,
+      critHit: (s) => critHitAvg(s.result),
+      ability: (s) => (abilityComparable ? weaponAbilityValue(s.result) : null),
+    });
     return { bestDps: top.dps, bestProm: top.prom, flags };
   }, [selected]);
 
@@ -141,7 +122,6 @@ export default function CompararPage() {
   const rankOf = (id: string) => byDps.findIndex((s) => s.weapon.id === id) + 1;
   const dpsDiff = (dps: number) => (bestDps > 0 ? ((dps - bestDps) / bestDps) * 100 : 0);
   const fastest = [...selected].sort((a, b) => b.result.golpesPorSeg - a.result.golpesPorSeg)[0];
-  const emptySlots = MAX_COMPARE - selected.length;
   const cell = (on: boolean, off = 'text-zinc-200') => (on ? 'text-emerald-400 font-semibold' : off);
 
   return (
@@ -187,22 +167,11 @@ export default function CompararPage() {
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pt-3 border-t border-amber-500/20">
           <span className="text-sm text-zinc-300">{t("Calcular con:")}</span>
-          <div className="inline-flex rounded-md border border-zinc-700 overflow-hidden text-sm">
-            <button
-              onClick={() => setWithJewelry(false)}
-              className={`px-3 py-1.5 transition-colors ${!applyJewelry ? 'bg-amber-600 text-white' : 'text-zinc-300 hover:text-zinc-100'}`}
-            >
-              {t("Solo el arma")}
-            </button>
-            <button
-              onClick={() => setWithJewelry(true)}
-              disabled={!hasJewelry}
-              title={hasJewelry ? t("Suma los bonus de tus anillos y amuleto del Build") : t("Cargá tu joyería en el Build (paso 2) para usar esta opción")}
-              className={`px-3 py-1.5 border-l border-zinc-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${applyJewelry ? 'bg-amber-600 text-white' : 'text-zinc-300 hover:text-zinc-100'}`}
-            >
-              {t("Con mi joyería")}
-            </button>
-          </div>
+          <OnOffSwitch
+            on={applyJewelry} onChange={setWithJewelry} disabled={!hasJewelry}
+            offLabel={t("Solo el arma")} onLabel={t("Con mi joyería")}
+            title={hasJewelry ? t("Suma los bonus de tus anillos y amuleto del Build") : t("Cargá tu joyería en el Build (paso 2) para usar esta opción")}
+          />
           <span className="text-sm text-zinc-400">
             {t(applyJewelry
               ? t('Incluye los bonus de tu joyería del Build.')
@@ -214,23 +183,10 @@ export default function CompararPage() {
         {showArrows && (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <span className="text-sm text-zinc-300">{t("Flechas:")}</span>
-            <div className="inline-flex rounded-md border border-zinc-700 overflow-hidden text-sm">
-              <button
-                onClick={() => setWithArrows(false)}
-                aria-pressed={!applyArrows}
-                className={`px-3 py-1.5 transition-colors ${!applyArrows ? 'bg-amber-600 text-white' : 'text-zinc-300 hover:text-zinc-100'}`}
-              >
-                {t("Sin flechas")}
-              </button>
-              <button
-                onClick={() => setWithArrows(true)}
-                disabled={!hasArrows}
-                aria-pressed={applyArrows}
-                className={`px-3 py-1.5 border-l border-zinc-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${applyArrows ? 'bg-amber-600 text-white' : 'text-zinc-300 hover:text-zinc-100'}`}
-              >
-                {t("Con mis flechas")}
-              </button>
-            </div>
+            <OnOffSwitch
+              on={applyArrows} onChange={setWithArrows} disabled={!hasArrows}
+              offLabel={t("Sin flechas")} onLabel={t("Con mis flechas")}
+            />
             <span className="text-sm text-zinc-400">
               {applyArrows
                 ? t('Los arcos suman tus flechas del Build ({flechas}).', { flechas: arrows.nombre })
@@ -242,7 +198,7 @@ export default function CompararPage() {
         )}
         <details className="group">
           <summary className="cursor-pointer select-none list-none text-sm text-amber-400/90 hover:text-amber-300 inline-flex items-center gap-1">
-            <span className="transition-transform group-open:rotate-90">▸</span> ¿Qué significa cada dato?
+            <span className="transition-transform group-open:rotate-90">▸</span> {t('¿Qué significa cada dato?')}
           </summary>
           <dl className="mt-2 grid gap-x-6 gap-y-1.5 sm:grid-cols-2 text-sm">
             {GLOSSARY.map((g) => (
@@ -263,41 +219,32 @@ export default function CompararPage() {
         // Mismo % que muestran las cards: cuanto menos rinde la segunda respecto de la mejor
         const lead = Math.abs(dpsDiff(second.result.dpsEfectivo));
         return (
-          <div className="mb-4 rounded-lg border border-emerald-700/40 bg-emerald-500/5 px-4 py-3">
-            <p className="text-sm uppercase tracking-wider text-emerald-400/80 font-semibold mb-1">{t("Veredicto")}</p>
-            <p className="text-base text-zinc-100">
-              🏆 {rich(t, 'La que más daño hace por segundo es {arma}', { arma: <strong className="text-amber-300">{top.weapon.nombre}</strong> })}
-              {lead !== 0
-                ? <> ({top.result.dpsEfectivo} DPS). {rich(t, 'La sigue {arma}, que rinde {menos}.', { arma: second.weapon.nombre, menos: <span className="text-emerald-400">{t('{pct}% menos', { pct: lead.toFixed(1) })}</span> })}</>
-                : <> ({t('empata con {arma}', { arma: second.weapon.nombre })}).</>}
-            </p>
-            <ul className="mt-1.5 space-y-0.5 text-sm text-zinc-300">
-              {hardest.weapon.id !== top.weapon.id ? (
-                <li>💪 {rich(t, '{arma} pega más fuerte por golpe (promedio {prom}), pero rinde menos por segundo: conviene para golpes sueltos o habilidades.', { arma: <span className="text-zinc-100">{hardest.weapon.nombre}</span>, prom: hardest.result.danoPromedio })}</li>
-              ) : (
-                <li>💪 {t('También es la que pega más fuerte por golpe (promedio {prom}).', { prom: hardest.result.danoPromedio })}</li>
-              )}
-              <li>⏩ {rich(t, 'La más rápida es {arma} ({vel} s por golpe).', { arma: <span className="text-zinc-100">{fastest.weapon.nombre}</span>, vel: fastest.result.velEfectiva })}</li>
-            </ul>
-          </div>
+          <Verdict details={<>
+            {hardest.weapon.id !== top.weapon.id ? (
+              <li>💪 {rich(t, '{arma} pega más fuerte por golpe (promedio {prom}), pero rinde menos por segundo: conviene para golpes sueltos o habilidades.', { arma: <span className="text-zinc-100">{hardest.weapon.nombre}</span>, prom: hardest.result.danoPromedio })}</li>
+            ) : (
+              <li>💪 {t('También es la que pega más fuerte por golpe (promedio {prom}).', { prom: hardest.result.danoPromedio })}</li>
+            )}
+            <li>⏩ {rich(t, 'La más rápida es {arma} ({vel} s por golpe).', { arma: <span className="text-zinc-100">{fastest.weapon.nombre}</span>, vel: fastest.result.velEfectiva })}</li>
+          </>}>
+            🏆 {rich(t, 'La que más daño hace por segundo es {arma}', { arma: <strong className="text-amber-300">{top.weapon.nombre}</strong> })}
+            {lead !== 0
+              ? <> ({top.result.dpsEfectivo} DPS). {rich(t, 'La sigue {arma}, que rinde {menos}.', { arma: second.weapon.nombre, menos: <span className="text-emerald-400">{t('{pct}% menos', { pct: lead.toFixed(1) })}</span> })}</>
+              : <> ({t('empata con {arma}', { arma: second.weapon.nombre })}).</>}
+          </Verdict>
         );
       })()}
 
       {/* Buscador a lo ancho (se leen los nombres completos) y las cards abajo */}
-      <div className="mb-4 bg-zinc-900 border border-zinc-800 rounded-lg animate-fade-in-up">
-        <div className="px-4 py-3 border-b border-zinc-800">
-          <h3 className="text-base font-semibold text-zinc-100">{t("Armas")} <span className="text-zinc-400 font-normal">({selected.length}/{MAX_COMPARE})</span></h3>
-        </div>
-        <div className="p-4">
-          <WeaponPicker
-            ref={searchRef}
-            items={allResults}
-            selectedIds={selectedIds}
-            maxSelected={MAX_COMPARE}
-            onToggle={toggleWeapon}
-          />
-        </div>
-      </div>
+      <PickerBox title={t("Armas")} count={selected.length}>
+        <WeaponPicker
+          ref={searchRef}
+          items={allResults}
+          selectedIds={selectedIds}
+          maxSelected={MAX_COMPARE}
+          onToggle={toggleWeapon}
+        />
+      </PickerBox>
 
       <div className="mb-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
@@ -333,18 +280,7 @@ export default function CompararPage() {
               </div>
             );
           })()}
-          {emptySlots > 0 && (
-            <button
-              onClick={() => searchRef.current?.focus()}
-              className="min-h-40 rounded-lg border-2 border-dashed border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer flex flex-col items-center justify-center gap-1 text-base"
-            >
-              <span className="text-2xl leading-none">+</span>
-              <span>{t("Agregar arma")}</span>
-              <span className="text-sm text-zinc-500">
-                {selected.length === 0 ? t("Buscá y elegí en la lista") : (emptySlots === 1 ? t('Queda 1 lugar') : t('Quedan {n} lugares', { n: emptySlots }))}
-              </span>
-            </button>
-          )}
+          <AddSlot label={t("Agregar arma")} count={selected.length} onClick={() => searchRef.current?.focus()} />
         </div>
       </div>
 
@@ -402,50 +338,20 @@ export default function CompararPage() {
             <p className="text-sm text-zinc-500 mt-2">{t("Ordenado por DPS. En verde, el mejor valor de cada columna.")} <span className="text-zinc-400">s/g</span> {t("= segundos por golpe (menos es mejor),")} <span className="text-zinc-400">g/s</span> {t("= golpes por segundo.")}</p>
           </Card>
 
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Card title={<span>{t("DPS efectivo")} <span className="text-sm font-normal text-zinc-400">{t("· daño por segundo, el que más importa en una pelea")}</span></span>}>
-              <div className="space-y-2">
-                {byDps.map(({ weapon, result }) => (
-                  <div key={weapon.id}>
-                    <div className="flex justify-between text-sm mb-1">
-                      <span className="text-zinc-300 truncate mr-2">{weapon.nombre}</span>
-                      <span className="text-amber-300 font-semibold">{result.dpsEfectivo}</span>
-                    </div>
-                    <div className="h-3 bg-zinc-800 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-amber-600 rounded-full transition-all"
-                        style={{ width: `${bestDps > 0 ? (result.dpsEfectivo / bestDps) * 100 : 0}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <RankBars rows={byDps.map((s) => ({ id: s.weapon.id, name: s.weapon.nombre, value: s.result.dpsEfectivo }))} best={bestDps} textClass="text-amber-300" barClass="bg-amber-600" />
             </Card>
 
             <Card title={<span>{t("Daño promedio")} <span className="text-sm font-normal text-zinc-400">{t("· lo que hace cada golpe")}</span></span>}>
-              <div className="space-y-2">
-                {byProm.map(({ weapon, result }) => (
-                  <div key={weapon.id}>
-                    <div className="flex justify-between text-sm mb-1">
-                      <span className="text-zinc-300 truncate mr-2">{weapon.nombre}</span>
-                      <span className="text-cyan-400 font-semibold">{result.danoPromedio}</span>
-                    </div>
-                    <div className="h-3 bg-zinc-800 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-cyan-600 rounded-full transition-all"
-                        style={{ width: `${bestProm > 0 ? (result.danoPromedio / bestProm) * 100 : 0}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <RankBars rows={byProm.map((s) => ({ id: s.weapon.id, name: s.weapon.nombre, value: s.result.danoPromedio }))} best={bestProm} textClass="text-cyan-400" barClass="bg-cyan-600" />
             </Card>
           </div>
         </>
       )}
 
       {selected.length === 1 && (
-        <div className="text-center py-6 text-zinc-400 text-base">{t("Agregá al menos una arma más para ver el veredicto y el cuadro comparativo.")}</div>
+        <NeedOneMore>{t("Agregá al menos una arma más para ver el veredicto y el cuadro comparativo.")}</NeedOneMore>
       )}
 
       {modal && (() => {

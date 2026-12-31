@@ -74,8 +74,14 @@ const CRAFT_SECTIONS = [
   {
     href: '/crafteo/materiales',
     title: 'Materiales y mejoras',
-    icon: '/icons/crafteo.svg',
+    icon: '/icons/materiales.svg',
     description: 'Qué pide cada material, cómo se mejora un ítem al material siguiente y dónde se recolecta todo.',
+  },
+  {
+    href: '/crafteo/materiales#mapa',
+    title: 'Mapa de materiales',
+    icon: '/icons/mapa.svg',
+    description: 'En qué zonas de Regnum aparece cada material para recolectar.',
   },
   {
     href: '/crafteo/items',
@@ -160,7 +166,7 @@ export default function HomePage() {
           </Link>
         </div>
         <p className="text-sm text-zinc-400 mt-3">
-          ¿Te pasaron un código o un link?{' '}
+          {t('¿Te pasaron un código o un link?')}{' '}
           <Link href="/importar" className="text-amber-500 hover:text-amber-300 underline-offset-2 hover:underline">{t("Importalo acá")}</Link>
         </p>
       </section>

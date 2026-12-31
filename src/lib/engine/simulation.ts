@@ -7,7 +7,7 @@ import { calcWeaponDamage } from './damage';
 import { calcTotalProtection, calcAverageProtectionFactors, filterArmorForSubclase, allArmorBonuses } from './armor';
 import { applyDamageReduction } from './resistance';
 import { aggregateJewelryBonuses } from '@/hooks/useJewelry';
-import { ARMOR_CLASSES, PHYSICAL_DAMAGE_TYPES } from './constants';
+import { ARMOR_CLASSES } from './constants';
 
 /** Maps armor bonus resistance types to their ArmorSet field targets */
 const RESISTANCE_BONUS_MAP: Record<string, { field: 'generalResistance' | 'typeResistance'; key: string }> = {

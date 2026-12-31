@@ -51,7 +51,7 @@ export function ArmorStatusPanel() {
   if (equipped.length === 0) {
     return (
       <div className="rounded-lg border border-dashed border-zinc-700 bg-zinc-900/60 p-4 text-center">
-        <p className="text-sm uppercase tracking-wider text-zinc-400 mb-1">{t("Estado de armadura")}</p>
+        <h3 className="mb-1 text-base font-semibold text-zinc-300">{t("Estado de armadura")}</h3>
         <p className="text-base text-zinc-300">{t("Cargá un set o una pieza y acá vas a ver cuánto te protege.")}</p>
       </div>
     );
@@ -64,7 +64,7 @@ export function ArmorStatusPanel() {
   return (
     <div className="rounded-lg border border-sky-800/50 bg-zinc-900 shadow-lg shadow-black/30 overflow-hidden">
       <div className="px-4 pt-3 pb-3 bg-gradient-to-b from-sky-500/10 to-transparent">
-        <p className="text-sm uppercase tracking-wider text-sky-400/80 font-semibold">{t("Estado de armadura")}</p>
+        <h3 className="text-base font-semibold text-sky-300">{t("Estado de armadura")}</h3>
         <p className="text-sm text-zinc-300">
           {t('{n} piezas · CA {ca} · cubre {pct}%', { n: equipped.length, ca: armorClass, pct: coverage })}
         </p>

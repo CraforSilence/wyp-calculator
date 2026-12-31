@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type MouseEvent as ReactMouseEvent } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -32,7 +32,8 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: '/crafteo', label: 'Tabla de daño', icon: '/icons/crafteo.svg' },
       { href: '/crafteo/armas-y-armaduras', label: 'Armas, armaduras y joyería', icon: '/icons/arma.svg' },
-      { href: '/crafteo/materiales', label: 'Materiales y mejoras', icon: '/icons/crafteo.svg' },
+      { href: '/crafteo/materiales', label: 'Materiales y mejoras', icon: '/icons/materiales.svg' },
+      { href: '/crafteo/materiales#mapa', label: 'Mapa de materiales', icon: '/icons/mapa.svg' },
       { href: '/crafteo/items', label: 'Ítems de crafteo', icon: '/icons/crafteo.svg' },
     ],
   },
@@ -48,6 +49,9 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
 ];
+
+/** Items que llevan a una parte de otra página ("/pagina#parte") */
+const PART_LINKS = NAV_GROUPS.flatMap((g) => g.items).filter((i) => i.href.includes('#')).map((i) => i.href);
 
 const LANGS: Lang[] = ['es', 'en'];
 
@@ -65,6 +69,30 @@ export function Navbar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
+
+  // La parte de la página (#mapa/iron → mapa), para marcar el item que corresponde
+  const [part, setPart] = useState('');
+  useEffect(() => {
+    const sync = () => setPart(window.location.hash.slice(1).split('/')[0]);
+    sync();
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, [pathname]);
+
+  const here = `${pathname}#${part}`;
+  const isActive = (href: string) => (PART_LINKS.includes(here) ? href === here : href === pathname);
+
+  // Next no avisa si solo cambia el "#": dentro de la misma página se cambia a mano
+  const onItemClick = (e: ReactMouseEvent, href: string) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const [path, hash = ''] = href.split('#');
+    if (path !== pathname) return;
+    setMenuOpen(false);
+    setOpenGroup(null);
+    if (!hash && !PART_LINKS.includes(here)) return;
+    e.preventDefault();
+    window.location.hash = hash;
+  };
 
   // Close menus on route change
   useEffect(() => {
@@ -112,7 +140,7 @@ export function Navbar() {
           {/* Desktop menus */}
           <div className="hidden lg:flex items-center gap-1 flex-1">
             {NAV_GROUPS.map((group) => {
-              const groupActive = group.items.some((i) => pathname === i.href);
+              const groupActive = group.items.some((i) => isActive(i.href));
               if (group.items.length === 1) {
                 const item = group.items[0];
                 return (
@@ -150,8 +178,9 @@ export function Navbar() {
                           <Link
                             key={item.href}
                             href={item.href}
+                            onClick={(e) => onItemClick(e, item.href)}
                             role="menuitem"
-                            className={`flex items-center gap-2.5 whitespace-nowrap px-2 py-1.5 rounded text-base font-medium transition-colors ${linkClass(pathname === item.href)}`}
+                            className={`flex items-center gap-2.5 whitespace-nowrap px-2 py-1.5 rounded text-base font-medium transition-colors ${linkClass(isActive(item.href))}`}
                           >
                             <NavIcon src={item.icon} />
                             {t(item.label)}
@@ -212,7 +241,8 @@ export function Navbar() {
 
         {/* Mobile dropdown panel */}
         {menuOpen && (
-          <div className="lg:hidden border-t border-zinc-800 py-2 space-y-0.5">
+          // La barra queda fija arriba: si el menú no entra en la pantalla, se desliza adentro
+          <div className="lg:hidden border-t border-zinc-800 py-2 space-y-0.5 max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain">
             {NAV_GROUPS.map((group) => (
               <div key={group.label} className="pb-1">
                 <div className="px-3 pt-2 pb-1 text-xs uppercase tracking-wider text-zinc-400">{t(group.label)}</div>
@@ -220,7 +250,8 @@ export function Navbar() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`flex items-center gap-2.5 px-3 py-1.5 rounded text-base font-medium transition-colors ${linkClass(pathname === item.href)}`}
+                    onClick={(e) => onItemClick(e, item.href)}
+                    className={`flex items-center gap-2.5 px-3 py-1.5 rounded text-base font-medium transition-colors ${linkClass(isActive(item.href))}`}
                   >
                     <NavIcon src={item.icon} />
                     {t(item.label)}

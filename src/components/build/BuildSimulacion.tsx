@@ -37,7 +37,7 @@ export function BuildSimulacion({ onGoTo }: BuildSimulacionProps) {
                   active ? 'border-amber-500 bg-amber-500/10' : 'border-zinc-800 bg-zinc-900 hover:border-zinc-600'
                 }`}
               >
-                <span className={`flex items-center gap-2 text-lg font-semibold ${active ? 'text-amber-300' : 'text-zinc-100'}`}>
+                <span className={`flex items-center gap-2 text-base font-semibold ${active ? 'text-amber-300' : 'text-zinc-100'}`}>
                   <span aria-hidden>{m.icon}</span>
                   {t(m.question)}
                 </span>

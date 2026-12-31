@@ -84,8 +84,6 @@ export const RECIPE_FACTS = {
   cost: 100000,
 };
 
-const ICON = '/icons/armas/';
-
 export const BOSSES: Boss[] = [
   {
     ...SUPERBOSSES.daen,

@@ -8,6 +8,7 @@ import { useWeapons } from '@/hooks/useWeapons';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { calcWeaponDamage, isBow } from '@/lib/engine/damage';
 import { setBonusesFor, isEmptyArmorPiece } from '@/lib/engine/armor';
+import { bestFlags } from '@/lib/compareFlags';
 import { simulateHits, seededRng } from '@/lib/engine/simulation';
 import { ARMOR_CLASSES, ARMOR_SLOTS_POR_SUBCLASE, CLASE_SUBCLASES, PHYSICAL_DAMAGE_TYPES, MAGICAL_DAMAGE_TYPES } from '@/lib/engine/constants';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -16,7 +17,8 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
 import { ArmorPicker } from '@/components/comparison/ArmorPicker';
-import { ArmorCompareCard, type ArmorBestFlags } from '@/components/comparison/ArmorCompareCard';
+import { AddSlot, MAX_COMPARE, NeedOneMore, PickerBox, Verdict } from '@/components/comparison/CompareParts';
+import { ArmorCompareCard } from '@/components/comparison/ArmorCompareCard';
 import { ArmorCompareModal, type CompareModalMode } from '@/components/comparison/CompareItemModals';
 import { useToast } from '@/components/ui/Toast';
 import { ArmorHitsChart } from '@/components/comparison/ArmorHitsChart';
@@ -28,7 +30,6 @@ import type { Subclase } from '@/types/character';
 import type { WeaponCalcResult, Weapon } from '@/types/weapon';
 import { useT, rich } from '@/i18n/I18nProvider';
 
-const MAX_COMPARE = 5;
 const NUM_HITS = 10;
 const BUILD_WEAPON = '__build__';
 
@@ -185,28 +186,13 @@ export default function CompararArmadurasPage() {
   }), [selected, attacker, character, jewelry, seed]);
 
   const { flags, bestReceived } = useMemo(() => {
-    const metric = {
-      received: (r: (typeof rows)[number]) => (r.sim ? -r.sim.totalDamage : null),
-      total: (r: (typeof rows)[number]) => r.total,
-      fisica: (r: (typeof rows)[number]) => r.fisica,
-      magica: (r: (typeof rows)[number]) => r.magica,
-    };
-    const flags = new Map<string, ArmorBestFlags>();
-    const top = {} as Record<keyof ArmorBestFlags, number>;
-    const tied = {} as Record<keyof ArmorBestFlags, boolean>;
-    for (const key of Object.keys(metric) as (keyof ArmorBestFlags)[]) {
-      const vals = rows.map(metric[key]).map((v) => (v === null ? -Infinity : Math.round(v)));
-      top[key] = Math.max(...vals);
-      tied[key] = vals.every((v) => v === top[key]);
-    }
-    for (const r of rows) {
-      const f = {} as ArmorBestFlags;
-      for (const key of Object.keys(metric) as (keyof ArmorBestFlags)[]) {
-        const v = metric[key](r);
-        f[key] = rows.length >= 2 && v !== null && Math.round(v) === top[key] && !tied[key];
-      }
-      flags.set(r.set.id, f);
-    }
+    // Redondeados como se muestran: dos sets que se ven iguales empatan
+    const { top, flags } = bestFlags(rows, (r) => r.set.id, {
+      received: (r) => (r.sim ? -Math.round(r.sim.totalDamage) : null),
+      total: (r) => Math.round(r.total),
+      fisica: (r) => Math.round(r.fisica),
+      magica: (r) => Math.round(r.magica),
+    });
     return { flags, bestReceived: -top.received };
   }, [rows]);
 
@@ -214,7 +200,6 @@ export default function CompararArmadurasPage() {
   const byTotal = [...rows].sort((a, b) => b.total - a.total);
   const rankOf = (id: string) => (attacker ? byReceived : byTotal).findIndex((r) => r.set.id === id) + 1;
   const diffPct = (received: number) => (bestReceived > 0 ? ((received - bestReceived) / bestReceived) * 100 : 0);
-  const emptySlots = MAX_COMPARE - selected.length;
   const attackerTypes = attacker
     ? [...new Set([...Object.keys(attacker.calc.desglose), ...Object.keys(attacker.calc.specialDamagePerType)])]
     : [];
@@ -282,41 +267,32 @@ export default function CompararArmadurasPage() {
         const lead = diffPct(second.sim!.totalDamage);
         const strongest = byTotal[0];
         return (
-          <div className="mb-4 rounded-lg border border-emerald-700/40 bg-emerald-500/5 px-4 py-3">
-            <p className="text-sm uppercase tracking-wider text-emerald-400/80 font-semibold mb-1">{t("Veredicto")}</p>
-            <p className="text-base text-zinc-100">
-              🛡️ {rich(t, 'Contra {arma}, el que menos daño recibe es {set}', { arma: attacker.weapon.nombre, set: <strong className="text-amber-300">{top.set.nombre}</strong> })}
-              {lead !== 0
-                ? <> ({top.sim!.totalDamage}). {rich(t, 'Le sigue {set}, que recibe {mas}.', { set: second.set.nombre, mas: <span className="text-red-400">{t('{pct}% más', { pct: lead.toFixed(1) })}</span> })}</>
-                : <> ({t('empata con {set}', { set: second.set.nombre })}).</>}
-            </p>
-            <ul className="mt-1.5 space-y-0.5 text-sm text-zinc-300">
-              {strongest.set.id !== top.set.id
-                ? <li>📊 {rich(t, '{set} tiene más protección total ({prot}), pero contra esta arma le rinde menos: mirá la protección del tipo de daño que pega.', { set: <span className="text-zinc-100">{strongest.set.nombre}</span>, prot: Math.round(strongest.total) })}</li>
-                : <li>📊 {t('También es el de más protección total ({prot}).', { prot: Math.round(strongest.total) })}</li>}
-              {(isPhysical || isMagical) && (
-                <li>⚔️ {isPhysical ? t('El arma pega solo daño físico: cuenta la protección física y Resistir físico.') : t('El arma pega solo daño mágico: cuenta la protección mágica y Resistir mágico.')}</li>
-              )}
-            </ul>
-          </div>
+          <Verdict details={<>
+            {strongest.set.id !== top.set.id
+              ? <li>📊 {rich(t, '{set} tiene más protección total ({prot}), pero contra esta arma le rinde menos: mirá la protección del tipo de daño que pega.', { set: <span className="text-zinc-100">{strongest.set.nombre}</span>, prot: Math.round(strongest.total) })}</li>
+              : <li>📊 {t('También es el de más protección total ({prot}).', { prot: Math.round(strongest.total) })}</li>}
+            {(isPhysical || isMagical) && (
+              <li>⚔️ {isPhysical ? t('El arma pega solo daño físico: cuenta la protección física y Resistir físico.') : t('El arma pega solo daño mágico: cuenta la protección mágica y Resistir mágico.')}</li>
+            )}
+          </>}>
+            🛡️ {rich(t, 'Contra {arma}, el que menos daño recibe es {set}', { arma: attacker.weapon.nombre, set: <strong className="text-amber-300">{top.set.nombre}</strong> })}
+            {lead !== 0
+              ? <> ({top.sim!.totalDamage}). {rich(t, 'Le sigue {set}, que recibe {mas}.', { set: second.set.nombre, mas: <span className="text-red-400">{t('{pct}% más', { pct: lead.toFixed(1) })}</span> })}</>
+              : <> ({t('empata con {set}', { set: second.set.nombre })}).</>}
+          </Verdict>
         );
       })()}
 
-      <div className="mb-4 bg-zinc-900 border border-zinc-800 rounded-lg animate-fade-in-up">
-        <div className="px-4 py-3 border-b border-zinc-800">
-          <h3 className="text-base font-semibold text-zinc-100">{t("Armaduras")} <span className="text-zinc-400 font-normal">({selected.length}/{MAX_COMPARE})</span></h3>
-        </div>
-        <div className="p-4">
-          <ArmorPicker
-            ref={searchRef}
-            items={pickerItems}
-            selectedIds={selectedIds}
-            maxSelected={MAX_COMPARE}
-            onToggle={toggleSet}
-            colorOf={colorOf}
-          />
-        </div>
-      </div>
+      <PickerBox title={t("Armaduras")} count={selected.length}>
+        <ArmorPicker
+          ref={searchRef}
+          items={pickerItems}
+          selectedIds={selectedIds}
+          maxSelected={MAX_COMPARE}
+          onToggle={toggleSet}
+          colorOf={colorOf}
+        />
+      </PickerBox>
 
       <div className="mb-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 content-start">
@@ -341,18 +317,7 @@ export default function CompararArmadurasPage() {
               onEdit={() => setModal({ id: r.set.id.split('|')[0], defender: r.defender, armorClass: r.armorClass, mode: 'edit' })}
             />
           ))}
-          {emptySlots > 0 && (
-            <button
-              onClick={() => searchRef.current?.focus()}
-              className="min-h-40 rounded-lg border-2 border-dashed border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer flex flex-col items-center justify-center gap-1 text-base"
-            >
-              <span className="text-2xl leading-none">+</span>
-              <span>{t("Agregar set")}</span>
-              <span className="text-sm text-zinc-500">
-                {selected.length === 0 ? t("Buscá y elegí en la lista") : (emptySlots === 1 ? t('Queda 1 lugar') : t('Quedan {n} lugares', { n: emptySlots }))}
-              </span>
-            </button>
-          )}
+          <AddSlot label={t("Agregar set")} count={selected.length} onClick={() => searchRef.current?.focus()} />
         </div>
       </div>
 
@@ -376,7 +341,7 @@ export default function CompararArmadurasPage() {
       )}
 
       {rows.length === 1 && (
-        <div className="text-center py-6 text-zinc-400 text-base">{t("Agregá al menos un set más para ver el veredicto y el cuadro comparativo.")}</div>
+        <NeedOneMore>{t("Agregá al menos un set más para ver el veredicto y el cuadro comparativo.")}</NeedOneMore>
       )}
 
       {modal && (() => {

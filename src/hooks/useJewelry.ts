@@ -3,7 +3,7 @@
 import { useCallback } from 'react';
 import { useLocalStorage } from './useLocalStorage';
 import { JEWELRY_MAX_BONUSES } from '@/lib/engine/constants';
-import type { JewelrySet, JewelryPiece, JewelrySlot, JewelryBonus, JewelryBonusType } from '@/types/jewelry';
+import type { JewelrySet, JewelrySlot, JewelryBonus, JewelryBonusType } from '@/types/jewelry';
 
 const MAX_BONUSES = JEWELRY_MAX_BONUSES;
 

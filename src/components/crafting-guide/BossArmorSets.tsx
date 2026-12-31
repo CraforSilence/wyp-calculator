@@ -2,7 +2,7 @@
 
 import { Card } from '@/components/ui/Card';
 import type { TFunction } from '@/i18n/I18nProvider';
-import type { Clase, Subclase } from '@/types/character';
+import type { Subclase } from '@/types/character';
 import type { ArmorBonus, ArmorPiece } from '@/types/armor';
 import {
   ARMOR_BONUS_LABELS, ARMOR_SLOT_ICONS, ARMOR_SLOT_LABELS, ARMOR_SLOT_LABEL_OVERRIDES, DAMAGE_TYPE_LABELS, MAGICAL_DAMAGE_TYPES, PHYSICAL_DAMAGE_TYPES, maxArmorUpgrades,

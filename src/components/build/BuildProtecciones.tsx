@@ -6,23 +6,15 @@ import { useArmor } from '@/hooks/useArmor';
 import { calcTotalProtection, filterArmorForSubclase } from '@/lib/engine/armor';
 import {
   ARMOR_CLASSES, ALL_DAMAGE_TYPES, DAMAGE_TYPE_LABELS,
-  PHYSICAL_DAMAGE_TYPES, ARMOR_SLOT_LABELS, CLASE_SUBCLASES,
+  PHYSICAL_DAMAGE_TYPES, ARMOR_SLOT_LABELS, claseDe,
   ARMOR_BONUS_TYPES, ARMOR_BONUS_LABELS, ARMOR_SLOT_LABEL_OVERRIDES,
 } from '@/lib/engine/constants';
 import { Card } from '@/components/ui/Card';
 import type { ArmorSlot, ArmorBonusType } from '@/types/armor';
-import type { Clase } from '@/types/character';
 import { useT } from '@/i18n/I18nProvider';
 import { DamageIcon } from '@/components/icons/StatIcons';
 import { bonusName, bonusValue } from '@/lib/bonusDisplay';
 import { allArmorBonuses } from '@/lib/engine/armor';
-
-function getClase(subclase: string): Clase {
-  for (const [clase, subs] of Object.entries(CLASE_SUBCLASES)) {
-    if ((subs as string[]).includes(subclase)) return clase as Clase;
-  }
-  return 'Guerrero';
-}
 
 function aggregateArmorBonuses(armorSet: ReturnType<typeof useArmor>['armorSet']): Partial<Record<ArmorBonusType, number>> {
   const totals: Partial<Record<ArmorBonusType, number>> = {};
@@ -40,7 +32,7 @@ export function BuildProtecciones() {
   const { character } = useCharacter();
   const { armorSet: storedArmorSet } = useArmor();
 
-  const clase = getClase(character.subclase);
+  const clase = claseDe(character.subclase);
   const armorClass = ARMOR_CLASSES[character.subclase];
   const armorSet = useMemo(() => filterArmorForSubclase(storedArmorSet, character.subclase), [storedArmorSet, character.subclase]);
 

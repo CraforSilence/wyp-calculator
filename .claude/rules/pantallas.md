@@ -23,6 +23,8 @@ paths:
   `CraftNav`), y en celular es un desplegable.
 - Títulos: página 24px (`PageHeader`), sección `text-xl`, grupo `text-lg`, tarjeta o subgrupo `text-base`. Uno de adentro nunca
   es más grande que el que lo contiene.
+- El formulario de armas (`WeaponRowsFields`, `weaponRows.ts`) es el mismo en `/armas` y en el Build, y los dos comparadores comparten
+  `CompareParts` y `bestFlags`: se corrige en un solo lugar.
 - En celular (desde 360px) nada se desliza al costado ni corta nombres: `e2e/celular.spec.ts`. Las acciones secundarias de una
   tarjeta van detrás de "⋯" (`CardActions`).
 - Una página nueva lleva su `layout.tsx` con título y descripción.

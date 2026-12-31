@@ -50,8 +50,8 @@ override en el navegador) o duplicarlos como propios, pero no borrarlos.
   `src/data/craft-jewelry.ts`. De ahí salen las precargadas (`SOURCE_JEWELRY`) y la pestaña Joyería de Crafteo: se
   corrige en un solo lugar.
   - Los nombres de superjefes, Momo y Supremus son los del cliente ("Anillo de acometida poderosa"), no los de la web.
-  - **Falta confirmar** dos materiales de Vare Eidahan que la captura corta: "Lingote de aleación esp…" (cargado como
-    "especial") y "Esencia Nigromántica de…". El "Corazón de Aquantis Sob…" se completó con el Ojo de la misma receta.
+  - **Falta confirmar** un material de Vare Eidahan que la captura corta: "Esencia Nigromántica de…". El otro, "Lingote de
+    aleación especial", lo confirmó el usuario (2026-12-31). El "Corazón de Aquantis Sob…" se completó con el Ojo de la misma receta.
   - El bonus Concentración es `CONC` (como en el personaje); `CON` es Constitución.
 
 ## Bonus que se muestran pero no entran en el cálculo

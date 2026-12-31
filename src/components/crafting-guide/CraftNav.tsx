@@ -57,6 +57,8 @@ export function useCraftPlace(kinds: NavKind[], oldHash = NO_OLD_HASH) {
     const next = parsePlace(kinds, `${kindId}/${entryId}`, oldHash);
     setPlace(next);
     history.replaceState(null, '', `#${next.kind}${next.entry && `/${next.entry}`}`);
+    // replaceState no avisa: el menú de arriba marca "Mapa de materiales" según el hash
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
     // Si estaba más abajo, vuelve al principio de lo que eligió
     const el = contentRef.current;
     if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView();

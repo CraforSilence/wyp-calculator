@@ -105,7 +105,7 @@ function StepCard({ step, t }: { step: UpgradeStep; t: TFunction }) {
   const row = 'flex items-center justify-between gap-3 text-base';
   return (
     <Card className={step.shared ? 'border-cyan-900/60' : ''}>
-      <h2 className="flex flex-wrap items-center gap-2 text-xl font-bold text-zinc-300">
+      <h2 className="flex flex-wrap items-center gap-2 text-xl font-bold text-zinc-100">
         {t(step.from)} <Arrow className={`h-6 w-6 ${step.shared ? 'text-cyan-400' : 'text-amber-400'}`} /> <span className={step.shared ? 'text-cyan-200' : 'text-amber-200'}>{t(step.to)}</span>
       </h2>
       {step.shared && (

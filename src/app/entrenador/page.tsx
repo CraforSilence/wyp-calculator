@@ -232,7 +232,7 @@ export default function EntrenadorPage() {
                       <div className="min-w-0 flex-1 flex items-center gap-2">
                         {DISCIPLINE_ICONS[d.id] && <PowerIcon spec={DISCIPLINE_ICONS[d.id]} className="w-8 h-8 shrink-0" />}
                         <div className="min-w-0">
-                        <div className="text-lg font-semibold text-zinc-100 truncate">{d.nombre[lang]}</div>
+                        <h2 className="text-lg font-semibold text-zinc-100 truncate">{d.nombre[lang]}</h2>
                         <div className="text-xs text-zinc-400">
                           {wmLocked
                             ? t('Solo nivel 60')
@@ -289,7 +289,7 @@ export default function EntrenadorPage() {
             )}
 
             <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-4">
-              <h2 className="text-base font-semibold text-zinc-100 mb-2">{t('Resumen')}</h2>
+              <h2 className="text-lg font-semibold text-zinc-100 mb-2">{t('Resumen')}</h2>
               {summary.length === 0 ? (
                 <p className="text-sm text-zinc-400">{t('Todavía no repartiste puntos.')}</p>
               ) : (
@@ -310,7 +310,7 @@ export default function EntrenadorPage() {
             </div>
 
             <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-4">
-              <h2 className="text-base font-semibold text-zinc-100 mb-2">{t('Mis setups')} <span className="text-zinc-400 font-normal">({saved.length})</span></h2>
+              <h2 className="text-lg font-semibold text-zinc-100 mb-2">{t('Mis setups')} <span className="text-zinc-400 font-normal">({saved.length})</span></h2>
               {saved.length === 0 ? (
                 <p className="text-sm text-zinc-400">{t('Guardá tu setup para tenerlo a mano o compartirlo.')}</p>
               ) : (
