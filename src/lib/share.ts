@@ -1,8 +1,8 @@
 import { ARMOR_BONUS_LABELS, JEWELRY_BONUS_LABELS } from '@/lib/engine/constants';
 import { compressToBase64, decompressFromBase64 } from 'lz-string';
 import type { Weapon, ArrowSet, WeaponMode } from '@/types/weapon';
-import type { JewelryItem, JewelrySet } from '@/types/jewelry';
-import type { CatalogArmorSet, ArmorSet } from '@/types/armor';
+import type { JewelrySet } from '@/types/jewelry';
+import type { ArmorSet } from '@/types/armor';
 import type { CharacterProfile } from '@/types/character';
 import { fromSharePayload, isTrainerSharePayload, type TrainerSharePayload } from '@/lib/trainer';
 

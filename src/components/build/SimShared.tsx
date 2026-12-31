@@ -136,7 +136,7 @@ export function OptionalSteps({ first, jewelry, onJewelry, jewelryHint, scenario
   return (
     <>
       <div className="pt-2">
-        <h3 className="text-base font-semibold text-zinc-100">{t('¿Querés más detalle?')}</h3>
+        <h3 className="text-lg font-semibold text-zinc-100">{t('¿Querés más detalle?')}</h3>
         <p className="text-base text-zinc-400">{t('No hace falta para simular. Sumalo si querés acercarte más a un combate real.')}</p>
       </div>
       <GuideStep
@@ -201,7 +201,7 @@ export function SimPanel({ attacker, defender, steps, next, ready, button, onSim
   );
   return (
     <div className="space-y-4 rounded-lg border border-amber-700/40 bg-zinc-900 p-4 shadow-lg shadow-black/30">
-      <h3 className="text-sm font-semibold uppercase tracking-wider text-amber-400">{t('Tu combate')}</h3>
+      <h3 className="text-base font-semibold text-amber-300">{t('Tu combate')}</h3>
       <div>
         {fighter(attacker)}
         <p className="my-1 pl-12 text-sm text-zinc-400"><span aria-hidden>↓ </span>{t('le pega a')}</p>
@@ -298,7 +298,7 @@ export function ResultSection({ title, stale, onSimulate, children }: { title: s
   const t = useT();
   return (
     <section id="sim-resultado" className="scroll-mt-20 space-y-3 border-t border-zinc-800 pt-5">
-      <h3 className="text-xl font-semibold text-amber-300">{title}</h3>
+      <h3 className="text-lg font-semibold text-amber-300">{title}</h3>
       {stale && (
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-amber-600/50 bg-amber-500/10 px-4 py-2.5 text-base text-amber-200">
           <span className="min-w-60 flex-1">{t('Cambiaste algo después de esta simulación: estos números son de antes.')}</span>

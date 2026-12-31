@@ -160,7 +160,7 @@ export default function HomePage() {
           </Link>
         </div>
         <p className="text-sm text-zinc-400 mt-3">
-          ¿Te pasaron un código o un link?{' '}
+          {t('¿Te pasaron un código o un link?')}{' '}
           <Link href="/importar" className="text-amber-500 hover:text-amber-300 underline-offset-2 hover:underline">{t("Importalo acá")}</Link>
         </p>
       </section>

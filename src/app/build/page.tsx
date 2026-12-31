@@ -28,7 +28,6 @@ import { stripWeapon } from '@/lib/share';
 import { useShare } from '@/components/ui/ShareProvider';
 import { useShareImport } from '@/hooks/useShareImport';
 import type { ShareResult, BuildPayload } from '@/lib/share';
-import type { Weapon } from '@/types/weapon';
 import { useT } from '@/i18n/I18nProvider';
 
 // El id 'build' se conserva para no romper la pestaña guardada en sessionStorage.
@@ -50,10 +49,10 @@ export default function BuildPage() {
   const { importShare } = useShareImport();
   const { character } = useCharacter();
   const {
-    weapon, setWeapon, hasWeapon,
-    weaponMode, setWeaponMode,
-    secondaryWeapon, setSecondaryWeapon,
-    arrows, setArrows,
+    weapon, hasWeapon,
+    weaponMode,
+    secondaryWeapon,
+    arrows,
   } = useBuildWeapon();
   const { weaponFits } = useBuildDamage();
   const { armorSet } = useArmor();

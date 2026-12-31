@@ -87,7 +87,7 @@ export function SlotEditor<T extends SlotRow>({
   };
 
   return (
-    <div className={`grid gap-2 ${columns === 2 ? 'md:grid-cols-2 md:gap-x-6' : ''}`}>
+    <div className={`grid grid-cols-1 gap-2 ${columns === 2 ? 'md:grid-cols-2 md:gap-x-6' : ''}`}>
       {slots.map((row, i) => {
         if (!isVisible(row, i)) return null;
         const extra = i >= max;

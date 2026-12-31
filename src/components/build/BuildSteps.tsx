@@ -18,7 +18,7 @@ export function StepIntro({ step, title, children }: StepIntroProps) {
           {step}
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-lg font-semibold text-amber-300">{title}</h2>
+          <h2 className="text-xl font-semibold text-amber-300">{title}</h2>
           <div className="mt-1 text-base text-zinc-200 space-y-1">{children}</div>
         </div>
       </div>

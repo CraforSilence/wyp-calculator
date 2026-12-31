@@ -20,16 +20,3 @@ export interface SimulationResult {
   totalDamage: number;
   critsLanded: number;
 }
-
-// Presets para cargar configuraciones predefinidas
-import type { Clase, Subclase } from './character';
-import type { ArmorSet } from './armor';
-
-export interface ArmorPreset {
-  id: string;
-  nombre: string;
-  clase: Clase;
-  subclase: Subclase;
-  armorSet: ArmorSet;
-}
-

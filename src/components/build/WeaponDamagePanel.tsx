@@ -63,7 +63,7 @@ export function DamagePanel({ calc: c, subclase, jewelry = null, title }: {
   return (
     <div className="rounded-lg border border-amber-700/40 bg-zinc-900 shadow-lg shadow-black/30 overflow-hidden">
       <div className="px-4 pt-3 pb-3 bg-gradient-to-b from-amber-500/10 to-transparent">
-        <p className="text-sm uppercase tracking-wider text-amber-500/80 font-semibold">{t("Daño por golpe")}</p>
+        <h3 className="text-base font-semibold text-amber-300">{t("Daño por golpe")}</h3>
         <p className="text-sm text-zinc-300 truncate" title={title}>{title}</p>
         <p className="mt-1 text-2xl font-bold text-zinc-50 tabular-nums">
           {c.danoMin} <span className="text-zinc-400">–</span> {c.danoMax}

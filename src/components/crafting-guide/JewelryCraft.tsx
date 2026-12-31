@@ -34,7 +34,7 @@ export function JewelryCraft({ sourceId, t }: { sourceId: string; t: TFunction }
         {source.jewels.map((j) => <JewelCard key={j.id} source={source} jewel={j} t={t} />)}
       </div>
 
-      {source.namesCut && <p className="text-sm text-zinc-400">{t('Falta confirmar el nombre completo del Lingote de aleación especial y de la Esencia Nigromántica: la captura los corta.')}</p>}
+      {source.namesCut && <p className="text-sm text-zinc-400">{t('Falta confirmar el nombre completo de la Esencia Nigromántica: la captura lo corta.')}</p>}
     </>
   );
 }

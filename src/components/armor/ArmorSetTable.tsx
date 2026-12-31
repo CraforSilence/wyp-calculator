@@ -4,7 +4,6 @@ import { ARMOR_BONUS_LABELS, DAMAGE_TYPE_LABELS, ALL_DAMAGE_TYPES } from '@/lib/
 import { calcTotalProtection, filterArmorForSubclase, setBonusesFor, UPGRADE_BONUS_TYPE } from '@/lib/engine/armor';
 import type { Subclase } from '@/types/character';
 import type { CatalogArmorSet, ArmorBonus, ArmorBonusType } from '@/types/armor';
-import type { DamageTypeName } from '@/types/weapon';
 import { useT } from '@/i18n/I18nProvider';
 import { bonusName, bonusValue } from '@/lib/bonusDisplay';
 import { armorSetIcon } from '@/lib/armorIcons';

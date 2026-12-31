@@ -205,7 +205,7 @@ function MaterialTable({ family, material, t }: { family: CraftFamily; material:
           className={`flex items-center gap-3 pl-4 pr-2 py-2 bg-gradient-to-r border-b ${materialTheme(family, material).cls}`}
         >
           <div className="flex-1 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-x-3 gap-y-0.5">
-            <span className="text-xl font-semibold uppercase tracking-wide leading-tight">{t(material.name)}</span>
+            <h2 className="text-xl font-semibold leading-tight">{t(material.name)}</h2>
             {(material.note || material.estimated) && (
               <span className="text-sm font-normal opacity-75">
                 {material.note

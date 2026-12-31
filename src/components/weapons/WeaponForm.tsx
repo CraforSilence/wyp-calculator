@@ -1,84 +1,29 @@
 'use client';
 
-import { bonusSelectOptions } from '@/lib/bonusDisplay';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Card } from '@/components/ui/Card';
-import { ALL_DAMAGE_TYPES, DAMAGE_TYPE_LABELS, MUESCA_TYPES, MUESCA_TYPE_LABELS, SUBCATEGORIAS_POR_CLASE, RAREZA_SLOTS, bonusOptionsForRareza } from '@/lib/engine/constants';
-import { SlotEditor, muescaValueInput } from './SlotEditor';
-import type { Weapon, WeaponAttr, DamageTypeName, MuescaType, Velocidad, Rareza, Subcategoria } from '@/types/weapon';
+import { SUBCATEGORIAS_POR_CLASE } from '@/lib/engine/constants';
+import { muescaSlots } from '@/lib/muescas';
+import { bonusRowsOf, damageRowsOf, rowsToWeapon, type BonusRow, type DamageRow, type MuescaRow } from '@/lib/weaponRows';
+import { WeaponRowsFields } from './WeaponRowsFields';
+import type { Weapon, Velocidad, Rareza, Subcategoria } from '@/types/weapon';
 import type { Clase } from '@/types/character';
 import { useT } from '@/i18n/I18nProvider';
-import { getWeaponAttributes, weaponAttrFromLabel, WEAPON_ATTR_LABELS } from '@/lib/weaponAttributes';
 import { WeaponIcon } from '@/components/icons/WeaponIcon';
 import { IconSelect } from '@/components/ui/IconSelect';
-import { DamageIcon } from '@/components/icons/StatIcons';
-import { SectionHeader } from '@/components/ui/SectionHeader';
 import { WithSidePanel } from '@/components/build/BuildSteps';
 import { DamagePanel, EmptyDamagePanel } from '@/components/build/WeaponDamagePanel';
 import { useCharacter } from '@/hooks/useCharacter';
 import { useWeapons } from '@/hooks/useWeapons';
 import { calcWeaponDamage } from '@/lib/engine/damage';
-import { cleanMuescas, muescaSlots, sumMuescas } from '@/lib/muescas';
-
-interface DamageRow {
-  tipo: DamageTypeName;
-  min: number;
-  max: number;
-}
-
-interface BonusRow {
-  tipo: string;
-  valor: number;
-}
-
-/** `tipo: ''` = slot de muesca vacio. */
-interface MuescaRow {
-  tipo: MuescaType | '';
-  valor: number;
-}
-
-const BONUS_TYPES = [
-  'Fuerza', 'Destreza', 'Inteligencia', 'Constitucion', 'Concentracion',
-  'Chance de critico %', 'Dano critico %',
-  'Vel ataque %', 'Vel invocacion %', 'Atributo de clase %',
-  ...ALL_DAMAGE_TYPES.map((dt) => `Dano ${DAMAGE_TYPE_LABELS[dt]}`),
-];
 
 interface WeaponFormProps {
   onSave: (weapon: Omit<Weapon, 'id' | 'createdAt'>) => void;
   editingWeapon?: Weapon | null;
   onCancel?: () => void;
-}
-
-function damageRowsOf(w?: Weapon | null): DamageRow[] {
-  if (w?.tiposDano && Object.keys(w.tiposDano).length > 0) {
-    return Object.entries(w.tiposDano).map(([tipo, [min, max]]) => ({ tipo: tipo as DamageTypeName, min, max }));
-  }
-  return [{ tipo: 'punzante', min: 0, max: 0 }];
-}
-
-function bonusRowsOf(w?: Weapon | null): BonusRow[] {
-  if (!w) return [];
-  const rows: BonusRow[] = [];
-  for (const [attr, valor] of Object.entries(getWeaponAttributes(w))) {
-    if (valor) rows.push({ tipo: WEAPON_ATTR_LABELS[attr as WeaponAttr], valor });
-  }
-  if (w.critChanceExtra > 0) rows.push({ tipo: 'Chance de critico %', valor: w.critChanceExtra });
-  if (w.critDmgExtra > 0) rows.push({ tipo: 'Dano critico %', valor: w.critDmgExtra });
-  if (w.attackSpeedPct > 0) rows.push({ tipo: 'Vel ataque %', valor: w.attackSpeedPct });
-  if ((w.castSpeedPct ?? 0) > 0) rows.push({ tipo: 'Vel invocacion %', valor: w.castSpeedPct! });
-  if (w.atributoClasePct > 0) rows.push({ tipo: 'Atributo de clase %', valor: w.atributoClasePct });
-  for (const [tipo, valor] of Object.entries(w.bonusDano)) {
-    if (valor) rows.push({ tipo: `Dano ${DAMAGE_TYPE_LABELS[tipo as DamageTypeName]}`, valor });
-  }
-  return rows;
-}
-
-function muescaRowsOf(w?: Weapon | null): MuescaRow[] {
-  return w ? muescaSlots(w) : [];
 }
 
 export function WeaponForm({ onSave, editingWeapon, onCancel }: WeaponFormProps) {
@@ -94,7 +39,7 @@ export function WeaponForm({ onSave, editingWeapon, onCancel }: WeaponFormProps)
   const [notas, setNotas] = useState(editingWeapon?.notas || '');
   const [damageRows, setDamageRows] = useState<DamageRow[]>(() => damageRowsOf(editingWeapon));
   const [bonusRows, setBonusRows] = useState<BonusRow[]>(() => bonusRowsOf(editingWeapon));
-  const [muescaRows, setMuescaRows] = useState<MuescaRow[]>(() => muescaRowsOf(editingWeapon));
+  const [muescaRows, setMuescaRows] = useState<MuescaRow[]>(() => (editingWeapon ? muescaSlots(editingWeapon) : []));
   // Arma de la que se partió al crear una nueva con "Precargar" (no se guarda: es solo una base).
   const [baseId, setBaseId] = useState('');
 
@@ -109,59 +54,18 @@ export function WeaponForm({ onSave, editingWeapon, onCancel }: WeaponFormProps)
     setNotas(w.notas || '');
     setDamageRows(damageRowsOf(w));
     setBonusRows(bonusRowsOf(w));
-    setMuescaRows(muescaRowsOf(w));
+    setMuescaRows(muescaSlots(w));
   };
 
   const toWeaponData = (): Omit<Weapon, 'id' | 'createdAt'> => {
-    const tiposDano: Partial<Record<DamageTypeName, [number, number]>> = {};
-    for (const row of damageRows) {
-      if (row.max > 0) tiposDano[row.tipo] = [row.min, row.max];
-    }
-
-    let critChanceExtra = 0, critDmgExtra = 0, attackSpeedPct = 0, castSpeedPct = 0, atributoClasePct = 0;
-    const bonusDano: Partial<Record<DamageTypeName, number>> = {};
-    const atributos: Partial<Record<WeaponAttr, number>> = {};
-
-    for (const row of bonusRows) {
-      const attr = weaponAttrFromLabel(row.tipo);
-      if (attr) {
-        atributos[attr] = (atributos[attr] || 0) + row.valor;
-        continue;
-      }
-      switch (row.tipo) {
-        case 'Chance de critico %': critChanceExtra = row.valor; break;
-        case 'Dano critico %': critDmgExtra = row.valor; break;
-        case 'Vel ataque %': attackSpeedPct = row.valor; break;
-        case 'Vel invocacion %': castSpeedPct = row.valor; break;
-        case 'Atributo de clase %': atributoClasePct = row.valor; break;
-        default: {
-          const dmgType = ALL_DAMAGE_TYPES.find((dt) => `Dano ${DAMAGE_TYPE_LABELS[dt]}` === row.tipo);
-          if (dmgType) bonusDano[dmgType] = row.valor;
-        }
-      }
-    }
-
-    const muescas = sumMuescas(muescaRows);
-    const muescasLista = cleanMuescas(muescaRows);
-
     return {
       nombre: nombre.trim(),
       clase,
       subcategoria: subcategoria as Subcategoria,
       velocidad,
       rareza,
-      bonusStat: 0,
-      atributos,
       bonusAtributo,
-      critChanceExtra,
-      critDmgExtra,
-      attackSpeedPct,
-      castSpeedPct,
-      atributoClasePct,
-      tiposDano,
-      bonusDano,
-      muescas,
-      muescasLista,
+      ...rowsToWeapon(damageRows, bonusRows, muescaRows),
       notas,
       isDefault: editingWeapon?.isDefault,
     };
@@ -181,9 +85,6 @@ export function WeaponForm({ onSave, editingWeapon, onCancel }: WeaponFormProps)
   const defaultOptions = savedWeapons.filter((w) => w.isDefault);
 
   const subcatOptions = SUBCATEGORIAS_POR_CLASE[clase].map((s) => ({ value: s, label: s }));
-  const slots = RAREZA_SLOTS[rareza];
-  const updateDamage = (i: number, patch: Partial<DamageRow>) =>
-    setDamageRows(damageRows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
 
   return (
     <WithSidePanel panel={preview
@@ -236,71 +137,12 @@ export function WeaponForm({ onSave, editingWeapon, onCancel }: WeaponFormProps)
           <Input label={t('Stat Base (+daño)')} type="number" value={bonusAtributo} onChange={(e) => setBonusAtributo(Number(e.target.value))} />
         </div>
 
-        <div className="grid gap-x-6 gap-y-5 @3xl:grid-cols-2">
-          {/* Izquierda: daño base y muescas */}
-          <div className="space-y-5">
-            <section>
-              <SectionHeader title={t('Daño Base')}>
-                {damageRows.length < 6 && (
-                  <button type="button" onClick={() => setDamageRows([...damageRows, { tipo: 'punzante', min: 0, max: 0 }])}
-                    className="text-sm text-amber-300 hover:text-amber-300">{t("+ Tipo")}</button>
-                )}
-              </SectionHeader>
-              <div className="space-y-2">
-                {damageRows.map((row, i) => (
-                  <div key={i} className="flex gap-2 items-center">
-                    <div className="flex-1 min-w-0">
-                      <IconSelect value={row.tipo} onChange={(v) => updateDamage(i, { tipo: v as DamageTypeName })}
-                        options={ALL_DAMAGE_TYPES.map((dt) => ({ value: dt, label: DAMAGE_TYPE_LABELS[dt] }))}
-                        renderIcon={(v) => <DamageIcon type={v as DamageTypeName} />} className="w-full" />
-                    </div>
-                    <Input type="number" placeholder={t('Mín')} value={row.min || ''} onChange={(e) => updateDamage(i, { min: Number(e.target.value) })} className="w-16 sm:w-20" />
-                    <span className="text-zinc-500">–</span>
-                    <Input type="number" placeholder={t('Máx')} value={row.max || ''} onChange={(e) => updateDamage(i, { max: Number(e.target.value) })} className="w-16 sm:w-20" />
-                    <span className="w-7 shrink-0">
-                      {damageRows.length > 1 && (
-                        <Button size="sm" variant="danger-ghost" onClick={() => setDamageRows(damageRows.filter((_, j) => j !== i))} title={t("Quitar")}>x</Button>
-                      )}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* Muescas: 1, salvo las Arcanas y las Artesano que tienen 2 */}
-            <section>
-              <SectionHeader title={t("Muescas")}>
-                <span className="text-sm text-zinc-400">{slots.muescas} {slots.muescas === 1 ? t("muesca") : t("muescas")}</span>
-              </SectionHeader>
-              <SlotEditor
-                rows={muescaRows}
-                max={slots.muescas}
-                options={bonusSelectOptions(MUESCA_TYPES, (t) => MUESCA_TYPE_LABELS[t as MuescaType])}
-                onChange={(rows) => setMuescaRows(rows as MuescaRow[])}
-                valueInput={muescaValueInput}
-                noun={{ one: 'muesca', many: 'muescas' }}
-                limitLabel={t('Un arma {rareza}', { rareza: t(rareza) })}
-                valueWidthClass="w-16 sm:w-20"
-              />
-            </section>
-          </div>
-
-          {/* Derecha: bonus (la cantidad de slots depende de la rareza) */}
-          <section>
-            <SectionHeader title={t("Bonus")}>
-              <span className="text-sm text-zinc-400">{slots.bonus} {slots.bonus === 1 ? t("slot") : t("slots")}</span>
-            </SectionHeader>
-            <SlotEditor
-              rows={bonusRows}
-              max={slots.bonus}
-              options={bonusSelectOptions(bonusOptionsForRareza(rareza, BONUS_TYPES).map((o) => o.value))}
-              onChange={setBonusRows}
-              noun={{ one: 'bonus', many: 'bonus' }}
-              limitLabel={t('Un arma {rareza}', { rareza: t(rareza) })}
-              valueWidthClass="w-16 sm:w-20"
-            />
-          </section>
-        </div>
+        <WeaponRowsFields
+          rareza={rareza}
+          damageRows={damageRows} onDamageRows={setDamageRows}
+          muescaRows={muescaRows} onMuescaRows={setMuescaRows}
+          bonusRows={bonusRows} onBonusRows={setBonusRows}
+        />
 
         {/* Notas y acciones en la misma franja */}
         <div className="flex flex-col sm:flex-row gap-3 sm:items-end pt-4 border-t border-zinc-800">
