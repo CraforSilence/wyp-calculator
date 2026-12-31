@@ -1,11 +1,11 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useLocalStorage } from '@/hooks/useLocalStorage';
+import { readStored, useLocalStorage } from '@/hooks/useLocalStorage';
 import { useBuildDamage } from '@/hooks/useBuildDamage';
 import { useSavedSims } from '@/hooks/useSavedSims';
 import { aggregateJewelryBonuses } from '@/hooks/useJewelry';
-import { COMPARE_HITS, COMPARE_SEED, compareStats, signature, type SimSnapshot } from '@/lib/simCompare';
+import { COMPARE_HITS, COMPARE_SEED, RESTORE_KEYS, compareStats, signature, type SimSnapshot } from '@/lib/simCompare';
 import { generateId } from '@/lib/utils';
 import { useCharacter } from '@/hooks/useCharacter';
 import { ATTR_LABELS, missingMainStat } from '@/lib/character';
@@ -150,6 +150,7 @@ export function SimOfensiva({ onGoTo }: { onGoTo?: (step: 'build' | 'armas') => 
       ...compareStats(long, powerCalc.golpesPorSeg),
       critPct: powerCalc.critTotalPct,
       golpes: shown.hits.map((h) => (h.isCrit ? { d: h.finalDamage, c: 1 } : { d: h.finalDamage })),
+      datos: readStored(RESTORE_KEYS.ofensiva),
     };
     setMeta({ firma, subclase: enemySubclase, arma: weapon.nombre, foto });
     showResult();

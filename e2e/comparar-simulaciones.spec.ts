@@ -22,6 +22,8 @@ async function seed(page: Page, data: Record<string, unknown>) {
 }
 const simulate = (page: Page) => page.getByRole('button', { name: /Simular 10 golpes/ }).click();
 const rows = (page: Page) => page.getByTestId('sim-guardada');
+/** Celdas de una fila de la tabla, por su título */
+const cells = (page: Page, title: string) => page.locator('#sim-comparar tbody tr').filter({ has: page.getByRole('rowheader', { name: title, exact: true }) }).locator('td');
 
 test('guardar una simulación, cambiar el arma y ver la diferencia', async ({ page }) => {
   await seed(page, { 'regnum-character': caballero(), 'regnum-build-weapon': weapon() });
@@ -34,24 +36,27 @@ test('guardar una simulación, cambiar el arma y ver la diferencia', async ({ pa
 
   // Sin cambiar nada da lo mismo, aunque los 10 golpes sean otros
   await simulate(page);
-  await expect(rows(page).nth(1)).toContainText('Igual');
-  await expect(rows(page).nth(1)).toContainText('Todo igual que la referencia.');
+  await expect(cells(page, 'Daño por golpe').nth(1)).toContainText('Igual');
+  await expect(page.locator('#sim-comparar')).toContainText('nada: todas usan lo mismo');
+  await expect(page.getByTestId('sim-veredicto')).toContainText('prácticamente lo mismo');
 
   // Con un arma más fuerte sube, y dice qué cambió
   await page.evaluate((w) => localStorage.setItem('regnum-build-weapon', JSON.stringify(w)), weapon({ nombre: 'Lanza B', tiposDano: { punzante: [500, 520] } }));
   await page.reload();
   await expect(rows(page).nth(1)).toContainText('antes de tus cambios');
   await simulate(page);
-  await expect(rows(page).nth(1)).toContainText(/\+\d+(\.\d)?%/);
-  await expect(rows(page).nth(1)).toContainText('Cambió: Tu arma');
-  await expect(rows(page).nth(1)).not.toContainText('Tu joyería,');
+  await expect(cells(page, 'Daño por golpe').nth(1)).toContainText(/\+\d+(\.\d)?%/);
+  await expect(cells(page, 'Daño por golpe').nth(1)).toContainText('Mejor');
+  await expect(page.getByTestId('sim-veredicto')).toContainText('es la que más daño hace');
+  await expect(cells(page, 'Tu arma')).toHaveText(['Lanza A', 'Lanza B']);
+  await expect(cells(page, 'Tu joyería')).toHaveCount(1); // igual en todas: una sola celda
   await expect(sidePanel(page)).toContainText('contra "Lanza A contra Bárbaro"');
 
   // Guardada, se puede usar de referencia, renombrar y borrar, y sobrevive a recargar
   await page.getByRole('button', { name: 'Guardar para comparar' }).click();
   await expect(page.getByRole('button', { name: 'Guardar para comparar' })).toHaveCount(0);
   await rows(page).nth(1).getByRole('button', { name: 'Usar como referencia' }).click();
-  await expect(rows(page).first()).toContainText(/-\d+(\.\d)?%/);
+  await expect(cells(page, 'Daño por golpe').first()).toContainText(/-\d+(\.\d)?%/);
   await rows(page).nth(1).getByLabel('Nombre de la simulación').fill('La buena');
   await page.reload();
   await expect(rows(page)).toHaveCount(2);
@@ -119,4 +124,58 @@ test('al importar un build, la armadura trae su set y sus bonus de conjunto, no 
     await expect(sidePanel(page)).toContainText(nombre);
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('regnum-armor')!).bonusConjunto)).toEqual(shared.bonusConjunto);
   }
+});
+
+test('volver a un build guardado carga todo lo de esa simulación, previa confirmación', async ({ page }) => {
+  await seed(page, { 'regnum-character': caballero(), 'regnum-build-weapon': weapon() });
+  await chooseInCombobox(page.getByLabel('Set del enemigo'), 'Set de Magnanitas de Bárbaro');
+  await simulate(page);
+  await page.getByRole('button', { name: 'Guardar para comparar' }).click();
+  await page.evaluate((d) => { for (const [k, v] of Object.entries(d)) localStorage.setItem(k, JSON.stringify(v)); }, {
+    'regnum-character': caballero({ STR: 140 }), 'regnum-build-weapon': weapon({ nombre: 'Lanza B' }),
+    'regnum-jewelry': { anillo1: { slot: 'anillo1', bonuses: [{ type: 'STR', value: 10 }] }, anillo2: { slot: 'anillo2', bonuses: [] }, amuleto: { slot: 'amuleto', bonuses: [] } },
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Limpiar', exact: true }).first().click();
+  await expect(sidePanel(page)).toContainText('sin armadura');
+
+  await page.getByRole('button', { name: 'Volver a este build' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click();
+  await expect(sidePanel(page)).toContainText('Lanza B');
+  await page.getByRole('button', { name: 'Volver a este build' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Reemplazar y volver' }).click();
+  await expect(sidePanel(page)).toContainText('Lanza A');
+  await expect(sidePanel(page)).toContainText('Set de Magnanitas de Bárbaro');
+
+  // La joya no existía al guardar: tiene que haberse ido. Todo da igual, también al recargar
+  await page.reload();
+  await simulate(page);
+  await expect(cells(page, 'Daño por golpe').nth(1)).toContainText('Igual');
+  await expect(page.locator('#sim-comparar')).toContainText('nada: todas usan lo mismo');
+});
+
+test('una simulación guardada antes de poder volver se sigue viendo, sin ese botón', async ({ page }) => {
+  await seed(page, { 'regnum-character': caballero(), 'regnum-build-weapon': weapon() });
+  await simulate(page);
+  await page.getByRole('button', { name: 'Guardar para comparar' }).click();
+  await page.evaluate(() => {
+    const [{ datos, lugar, ...old }] = JSON.parse(localStorage.getItem('regnum-sim-guardadas')!);
+    void datos; void lugar;
+    localStorage.setItem('regnum-sim-guardadas', JSON.stringify([old]));
+  });
+  await page.reload();
+  await expect(rows(page).first()).toContainText('A');
+  await expect(page.getByRole('button', { name: 'Volver a este build' })).toHaveCount(0);
+  await expect(cells(page, 'Daño por golpe').first()).toContainText(/\d/);
+});
+
+test('en el celular la tabla se desliza sola, sin ensanchar la página', async ({ page }) => {
+  await seed(page, { 'regnum-character': { ...caballero(), critBase: 60 }, 'regnum-build-weapon': weapon() });
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (let i = 0; i < 3; i++) {
+    await simulate(page);
+    await page.getByRole('button', { name: 'Guardar para comparar' }).click();
+  }
+  await expect(rows(page)).toHaveCount(3);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });

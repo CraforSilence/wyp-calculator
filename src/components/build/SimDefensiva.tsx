@@ -1,13 +1,13 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useLocalStorage } from '@/hooks/useLocalStorage';
+import { readStored, useLocalStorage } from '@/hooks/useLocalStorage';
 import { useArmor } from '@/hooks/useArmor';
 import { useActiveArmorPreset } from '@/hooks/useActiveArmorPreset';
 import { useBuildDamage } from '@/hooks/useBuildDamage';
 import { useSavedSims } from '@/hooks/useSavedSims';
 import { aggregateJewelryBonuses } from '@/hooks/useJewelry';
-import { COMPARE_HITS, COMPARE_SEED, compareStats, signature, type SimSnapshot } from '@/lib/simCompare';
+import { COMPARE_HITS, COMPARE_SEED, RESTORE_KEYS, compareStats, signature, type SimSnapshot } from '@/lib/simCompare';
 import { generateId } from '@/lib/utils';
 import { useWeapons } from '@/hooks/useWeapons';
 import { calcWeaponDamage, canUseWeapon } from '@/lib/engine/damage';
@@ -131,6 +131,7 @@ export function SimDefensiva({ onGoTo }: { onGoTo?: (step: 'armadura') => void }
       ...compareStats(long, finalCalc.golpesPorSeg),
       critPct: finalCalc.critTotalPct,
       golpes: shown.hits.map((h) => (h.isCrit ? { d: h.finalDamage, c: 1 } : { d: h.finalDamage })),
+      datos: readStored(RESTORE_KEYS.defensiva),
     };
     setMeta({ firma, subclase: enemySubclase, arma: enemyWeapon.nombre, foto });
     showResult();

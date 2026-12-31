@@ -81,3 +81,11 @@ export function bonusSelectOptions(keys: readonly string[], labelOf: (key: strin
 export function signedValue(n: number): string {
   return n < 0 ? `${n}` : `+${n}`;
 }
+
+/** Nombre y valor de un bonus para leer de corrido: "Daño Melee recibido -%" y 10 dan ["Daño Melee recibido", "-10%"]. */
+export function bonusText(label: string, value: number): [name: string, value: string] {
+  if (/ -%$/.test(label)) return [label.slice(0, -3), `-${value}%`];
+  if (/ %$/.test(label)) return [label.slice(0, -2), `+${value}%`];
+  if (/^% /.test(label)) return [label.slice(2), `+${value}%`];
+  return [label, `+${value}`];
+}

@@ -9,9 +9,20 @@ import type { JewelryBonusType } from '@/types/jewelry';
 export const COMPARE_HITS = 5000;
 export const COMPARE_SEED = 20261231;
 /** Simulaciones guardadas como máximo en cada pregunta (ofensiva y defensiva). */
-export const MAX_SAVED = 8;
+export const MAX_SAVED = 6;
 
 export type SimSide = 'ofensiva' | 'defensiva';
+
+const BUILD_KEYS = [
+  'regnum-character', 'regnum-build-weapon', 'regnum-build-weapon-mode', 'regnum-build-weapon-secondary', 'regnum-build-arrows',
+  'regnum-armor', 'regnum-build-armor-preset', 'regnum-jewelry', 'regnum-build-jewelry-chosen',
+  'regnum-sim-enemy-jewelry', 'regnum-sim-enemy-jewelry-chosen',
+];
+/** Lo que se guarda con cada simulación para poder volver a ese Build y a ese enemigo. */
+export const RESTORE_KEYS: Record<SimSide, readonly string[]> = {
+  ofensiva: [...BUILD_KEYS, 'regnum-sim-enemy-armor', 'regnum-sim-enemy-subclase', 'regnum-sim-escenario-v2'],
+  defensiva: [...BUILD_KEYS, 'regnum-sim-enemy-weapon', 'regnum-sim-def-subclase', 'regnum-sim-def-mainstat', 'regnum-sim-escenario-def'],
+};
 
 /** Huella corta de un dato, para saber si cambió. */
 export function signature(...inputs: unknown[]): string {
@@ -48,11 +59,27 @@ export interface SimSnapshot {
   critPct: number;
   /** Los 10 golpes de la simulación */
   golpes: { d: number; c?: 1 }[];
+  /** El Build y el enemigo completos (RESTORE_KEYS). Falta en las guardadas antes de que se pudiera volver. */
+  datos?: Record<string, unknown>;
 }
 
 export interface SavedSim extends SimSnapshot {
   lado: SimSide;
   nombre: string;
+  /** Color y letra fijos: no cambian aunque se borre otra. Falta en las primeras que se guardaron. */
+  lugar?: number;
+}
+
+/** El lugar (color y letra) de cada una; las que no lo traen toman el primero libre. */
+export function assignSlots(sims: SavedSim[]): number[] {
+  const taken = new Set(sims.map((s) => s.lugar));
+  return sims.map((s) => {
+    if (s.lugar !== undefined) return s.lugar;
+    let n = 0;
+    while (taken.has(n)) n++;
+    taken.add(n);
+    return n;
+  });
 }
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
@@ -64,11 +91,6 @@ export function compareStats(long: SimulationResult, hitsPerSecond: number): Pic
     return hits.length ? round1(hits.reduce((s, h) => s + h.finalDamage, 0) / hits.length) : 0;
   };
   return { promedio: long.averageDamage, normal: avg(false), critico: avg(true), dps: round1(long.averageDamage * hitsPerSecond) };
-}
-
-/** Qué partes son distintas entre dos simulaciones. */
-export function changedParts(a: SimSnapshot, b: SimSnapshot): SimPart[] {
-  return SIM_PARTS.filter((p) => (a.partes[p] ?? '') !== (b.partes[p] ?? ''));
 }
 
 /** Diferencia en % contra la referencia. null si la referencia no hace daño. */

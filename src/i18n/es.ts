@@ -16,6 +16,7 @@ export const ES: Record<string, string> = {
   'Dano Punzante': 'Daño Punzante',
   'Dano critico %': 'Daño crítico %',
   'Rapida': 'Rápida',
+  'rapida': 'rápida',
   'Vel ataque %': 'Vel. ataque %',
   'raw:': 'bruto:',
 };
