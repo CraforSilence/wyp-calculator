@@ -319,7 +319,7 @@ function BuildingRow({ b, t }: { b: WarBuilding; t: TFunction }) {
       <ShieldIcon owner={b.owner} kind={b.kind} className="w-7 h-7 -my-1 shrink-0" />
       {/* El dueño va debajo del nombre: en columnas angostas no entran los dos en una línea */}
       <span className="flex-1 min-w-0">
-        <span className="block truncate text-base text-zinc-100" title={b.name}>{b.name}</span>
+        <span className="block text-base leading-tight text-zinc-100">{b.name}</span>
         {lost && <span className="block text-sm font-semibold">{t('en manos de')} <RealmName realm={b.owner} /></span>}
       </span>
     </li>

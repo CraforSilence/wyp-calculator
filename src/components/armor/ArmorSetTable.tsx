@@ -90,16 +90,16 @@ export function ArmorSetTable({
           <tr className="border-b border-zinc-800 text-left">
             {onToggleSelect && <th className="py-2 px-2 w-8"></th>}
             <th className="py-2 px-3 text-sm font-medium text-zinc-400">{t("Nombre")}</th>
-            <th className="py-2 px-3 text-sm font-medium text-zinc-400">{t("Clase")}</th>
-            <th className="py-2 px-3 text-sm font-medium text-zinc-400">{t("Pzas")}</th>
+            <th className="hidden sm:table-cell py-2 px-3 text-sm font-medium text-zinc-400">{t("Clase")}</th>
+            <th className="hidden sm:table-cell py-2 px-3 text-sm font-medium text-zinc-400">{t("Pzas")}</th>
             {ALL_DAMAGE_TYPES.map((dt) => (
-              <th key={dt} className="py-2 px-2 text-sm font-medium text-zinc-400 text-right">
+              <th key={dt} className="hidden sm:table-cell py-2 px-2 text-sm font-medium text-zinc-400 text-right">
                 {t(DAMAGE_TYPE_LABELS[dt]).slice(0, 4)}
               </th>
             ))}
             <th className="py-2 px-2 text-sm font-medium text-zinc-400 text-right">{t("Total")}</th>
-            <th className="py-2 px-3 text-sm font-medium text-zinc-400">{t("Bonus")}</th>
-            <th className="py-2 px-3 text-sm font-medium text-zinc-400 w-10"></th>
+            <th className="hidden sm:table-cell py-2 px-3 text-sm font-medium text-zinc-400">{t("Bonus")}</th>
+            <th className="hidden sm:table-cell py-2 px-3 text-sm font-medium text-zinc-400 w-10"></th>
           </tr>
         </thead>
         <tbody>
@@ -139,27 +139,32 @@ export function ArmorSetTable({
                       );
                     })()}
                     <div className="min-w-0">
-                      <span className="text-zinc-100 font-medium">{set.nombre}</span>
+                      {/* En celular solo se ven nombre y total: tocando el nombre se abre la ficha con lo demás */}
+                      {onView ? (
+                        <button type="button" onClick={() => onView(set)} className="text-left font-medium leading-snug [overflow-wrap:anywhere] text-zinc-100 hover:text-amber-300 transition-colors cursor-pointer">{set.nombre}</button>
+                      ) : (
+                        <span className="text-zinc-100 font-medium">{set.nombre}</span>
+                      )}
                       {set.notas && (
-                        <span className="block text-sm text-zinc-400 mt-0.5">{set.notas}</span>
+                        <span className="hidden sm:block text-sm text-zinc-400 mt-0.5">{set.notas}</span>
                       )}
                     </div>
                   </div>
                 </td>
-                <td className="py-2 px-3 text-zinc-300 text-sm">
+                <td className="hidden sm:table-cell py-2 px-3 text-zinc-300 text-sm">
                   {t(set.clase)}
                   {set.subclase && <span className="block text-zinc-400">{t(set.subclase)}</span>}
                 </td>
-                <td className="py-2 px-3 text-zinc-300 text-center">{pieceCount}</td>
+                <td className="hidden sm:table-cell py-2 px-3 text-zinc-300 text-center">{pieceCount}</td>
                 {ALL_DAMAGE_TYPES.map((dt) => (
-                  <td key={dt} className="py-2 px-2 text-right text-zinc-200 tabular-nums">
+                  <td key={dt} className="hidden sm:table-cell py-2 px-2 text-right text-zinc-200 tabular-nums">
                     {Math.round(prot.perType[dt] || 0)}
                   </td>
                 ))}
                 <td className="py-2 px-2 text-right font-medium text-amber-300 tabular-nums">
                   {Math.round(totalProt)}
                 </td>
-                <td className="py-2 px-3">
+                <td className="hidden sm:table-cell py-2 px-3">
                   {(() => {
                     const allBonuses = getTotalBonuses(set, subclase);
                     const hasMultipleSubclases = set.bonusConjuntoPorSubclase && Object.keys(set.bonusConjuntoPorSubclase).length > 0;
@@ -181,7 +186,7 @@ export function ArmorSetTable({
                     );
                   })()}
                 </td>
-                <td className="py-2 px-3">
+                <td className="hidden sm:table-cell py-2 px-3">
                   <div className="flex items-center gap-1">
                     {onView && (
                       <button onClick={() => onView(set)} className="p-1 text-zinc-400 hover:text-sky-300 transition-colors" title={t("Ver detalle")}>

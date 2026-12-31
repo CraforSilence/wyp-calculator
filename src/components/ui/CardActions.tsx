@@ -1,9 +1,11 @@
 'use client';
 
+import { useState } from 'react';
 import { useT } from '@/i18n/I18nProvider';
 
 // Barra de acciones de las tarjetas de Armas y Armaduras: botones cuadrados solo con ícono, todos del
 // mismo tamaño y en una línea; el nombre aparece al pasar el mouse (y lo leen los lectores de pantalla).
+// En celular quedan "Ver detalle" y un botón "⋯" que muestra las demás.
 
 const PATHS = {
   view: ['M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z', 'M15 12a3 3 0 11-6 0 3 3 0 016 0z'],
@@ -17,8 +19,10 @@ const PATHS = {
 
 type Kind = keyof typeof PATHS;
 
-function ActionButton({ kind, label, onClick, danger, accent }: {
+function ActionButton({ kind, label, onClick, danger, accent, collapsed }: {
   kind: Kind; label: string; onClick: () => void; danger?: boolean; accent?: boolean;
+  /** En celular no se ve hasta tocar "Más acciones" */
+  collapsed?: boolean;
 }) {
   const tone = danger
     ? 'text-zinc-300 hover:text-red-300 hover:border-red-700/60 hover:bg-red-950/40'
@@ -31,7 +35,7 @@ function ActionButton({ kind, label, onClick, danger, accent }: {
       onClick={onClick}
       title={label}
       aria-label={label}
-      className={`inline-flex h-8 w-8 items-center justify-center rounded-md border border-zinc-700/70 bg-zinc-900 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 ${tone}`}
+      className={`${collapsed ? 'hidden sm:inline-flex' : 'inline-flex'} h-8 w-8 items-center justify-center rounded-md border border-zinc-700/70 bg-zinc-900 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 ${tone}`}
     >
       <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
         {PATHS[kind].map((d) => <path key={d} strokeLinecap="round" strokeLinejoin="round" d={d} />)}
@@ -56,21 +60,35 @@ export function CardActions({
   deleteMode?: 'hide' | 'delete';
 }) {
   const t = useT();
+  const [open, setOpen] = useState(false);
+  const collapsed = !open;
   return (
     <div className="flex shrink-0 items-center gap-1">
       {onView && <ActionButton kind="view" label={t('Ver detalle')} onClick={onView} accent />}
-      {onShare && <ActionButton kind="share" label={t('Compartir')} onClick={onShare} />}
-      {onDuplicate && <ActionButton kind="duplicate" label={duplicateLabel ?? t('Duplicar')} onClick={onDuplicate} />}
-      {onEdit && <ActionButton kind="edit" label={t('Editar')} onClick={onEdit} />}
-      {onReset && <ActionButton kind="reset" label={t('Restaurar original')} onClick={onReset} />}
+      {onShare && <ActionButton kind="share" label={t('Compartir')} collapsed={collapsed} onClick={onShare} />}
+      {onDuplicate && <ActionButton kind="duplicate" label={duplicateLabel ?? t('Duplicar')} collapsed={collapsed} onClick={onDuplicate} />}
+      {onEdit && <ActionButton kind="edit" label={t('Editar')} collapsed={collapsed} onClick={onEdit} />}
+      {onReset && <ActionButton kind="reset" label={t('Restaurar original')} collapsed={collapsed} onClick={onReset} />}
       {onDelete && (
         <ActionButton
           kind={deleteMode === 'hide' ? 'hide' : 'delete'}
           label={deleteMode === 'hide' ? t('Ocultar') : t('Eliminar')}
           onClick={onDelete}
+          collapsed={collapsed}
           danger
         />
       )}
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        aria-label={open ? t('Menos acciones') : t('Más acciones')}
+        className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-zinc-700/70 bg-zinc-900 text-zinc-300 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 sm:hidden"
+      >
+        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
+          {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth={4} />}
+        </svg>
+      </button>
     </div>
   );
 }

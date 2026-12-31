@@ -41,6 +41,8 @@ export const EN: Record<string, string> = {
   'Arco Corto': 'Short Bow',
   'Arco Largo': 'Long Bow',
   'Arma': 'Weapon',
+  'Más acciones': 'More actions',
+  'Menos acciones': 'Fewer actions',
   'Arma Principal': 'Main Weapon',
   'Arma Secundaria': 'Secondary Weapon',
   'Arma actualizada': 'Weapon updated',

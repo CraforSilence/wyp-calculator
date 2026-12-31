@@ -31,7 +31,7 @@ export default function BattlezonePage() {
   }, []);
 
   return (
-    <div className="max-w-4xl">
+    <div>
       <PageHeader
         title={t('Battlezones')}
         description={t('Horario fijo de las Battlezones de Ra, pasado a tu hora local.')}
@@ -97,8 +97,8 @@ function BzContent({ now, t, locale }: { now: Date; t: TFunction; locale: string
       {/* Semana */}
       <Card>
         <SectionHeader title={t('Próximos 7 días')} />
-        {/* Mismo margen que la columna de los días (w-28 + gap-x-3) */}
-        <div className="hidden sm:block ml-31 mb-1 relative h-4 text-xs text-zinc-400 tabular-nums">
+        {/* Mismos márgenes que la columna de los días (w-28 + gap-x-3) y, en pantallas grandes, la de los horarios (w-92 + gap-4) */}
+        <div className="hidden sm:block ml-31 lg:mr-[24rem] mb-1 relative h-4 text-xs text-zinc-400 tabular-nums">
           {HOUR_TICKS.map((h) => (
             <span
               key={h}
@@ -118,9 +118,9 @@ function BzContent({ now, t, locale }: { now: Date; t: TFunction; locale: string
               <span className={`sm:w-28 shrink-0 text-base capitalize ${i === 0 ? 'font-semibold text-amber-300' : 'text-zinc-200'}`}>
                 {i === 0 ? t('Hoy') : i === 1 ? t('Mañana') : weekday.format(day)}
               </span>
-              <div className="flex-1 min-w-0 space-y-1.5">
+              <div className="flex-1 min-w-0 flex flex-col gap-1.5 lg:flex-row lg:items-center lg:gap-4">
                 {/* Línea de 24 h */}
-                <div className="relative h-3 rounded-full bg-zinc-800/80 overflow-hidden">
+                <div className="relative h-3 lg:flex-1 rounded-full bg-zinc-800/80 overflow-hidden">
                   {HOUR_TICKS.slice(1, -1).map((h) => (
                     <span key={h} className="absolute inset-y-0 w-px bg-zinc-700/60" style={{ left: `${(h / 24) * 100}%` }} />
                   ))}
@@ -141,7 +141,7 @@ function BzContent({ now, t, locale }: { now: Date; t: TFunction; locale: string
                   )}
                 </div>
                 {/* Horarios */}
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-1.5 lg:w-92 lg:shrink-0">
                   {windows.map((w) => {
                     const on = same(current, w);
                     const past = w.end <= now;

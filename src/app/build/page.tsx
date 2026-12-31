@@ -33,10 +33,10 @@ import { useT } from '@/i18n/I18nProvider';
 
 // El id 'build' se conserva para no romper la pestaña guardada en sessionStorage.
 const TABS = [
-  { id: 'build', label: 'Personaje' },
-  { id: 'armas', label: 'Arma y Joyería' },
-  { id: 'armadura', label: 'Armadura' },
-  { id: 'simulacion', label: 'Simulación' },
+  { id: 'build', label: 'Personaje', short: 'Personaje' },
+  { id: 'armas', label: 'Arma y Joyería', short: 'Arma' },
+  { id: 'armadura', label: 'Armadura', short: 'Armadura' },
+  { id: 'simulacion', label: 'Simulación', short: 'Simulación' },
 ] as const;
 
 type TabId = (typeof TABS)[number]['id'];
@@ -123,12 +123,13 @@ export default function BuildPage() {
       />
 
       {/* Tabs */}
-      <div className="flex gap-1 mb-6 border-b border-zinc-800">
+      <div className="grid grid-cols-4 sm:flex sm:gap-1 mb-6 border-b border-zinc-800">
         {TABS.map((tab, i) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-2 px-3 sm:px-4 py-2 text-base font-medium transition-colors border-b-2 -mb-px ${
+            aria-current={activeTab === tab.id ? 'step' : undefined}
+            className={`flex flex-col sm:flex-row items-center gap-1 sm:gap-2 px-1 sm:px-4 py-2 text-sm sm:text-base font-medium transition-colors border-b-2 -mb-px ${
               activeTab === tab.id
                 ? 'border-amber-500 text-amber-300'
                 : 'border-transparent text-zinc-300 hover:text-zinc-100'
@@ -146,8 +147,9 @@ export default function BuildPage() {
             >
               {tabDone[tab.id] ? '✓' : i + 1}
             </span>
-            {/* En celular solo se ve el nombre del paso activo */}
-            <span className={activeTab === tab.id ? '' : 'hidden sm:inline'}>{t(tab.label)}</span>
+            {/* En celular va el nombre corto, debajo del número */}
+            <span className="sm:hidden">{t(tab.short)}</span>
+            <span className="hidden sm:inline">{t(tab.label)}</span>
           </button>
         ))}
       </div>

@@ -21,4 +21,8 @@ paths:
 - Borrar algo del usuario ofrece Deshacer (`toast` con acción) o pide confirmación diciendo qué se pierde.
 - No apilar filas de botones iguales para navegar. Con dos niveles, el segundo va distinto (índice al costado, como
   `GearGuide`), y en celular es un desplegable.
+- Títulos: página 24px (`PageHeader`), sección `text-xl`, grupo `text-lg`, tarjeta o subgrupo `text-base`. Uno de adentro nunca
+  es más grande que el que lo contiene.
+- En celular (desde 360px) nada se desliza al costado ni corta nombres: `e2e/celular.spec.ts`. Las acciones secundarias de una
+  tarjeta van detrás de "⋯" (`CardActions`).
 - Una página nueva lleva su `layout.tsx` con título y descripción.
