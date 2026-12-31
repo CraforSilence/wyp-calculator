@@ -38,7 +38,7 @@ test('guardar una simulación, cambiar el arma y ver la diferencia', async ({ pa
   await simulate(page);
   await expect(cells(page, 'Daño por golpe').nth(1)).toContainText('Igual');
   await expect(page.locator('#sim-comparar')).toContainText('nada: todas usan lo mismo');
-  await expect(page.getByTestId('sim-veredicto')).toContainText('prácticamente lo mismo');
+  await expect(page.getByTestId('sim-veredicto')).toContainText('casi lo mismo');
 
   // Con un arma más fuerte sube, y dice qué cambió
   await page.evaluate((w) => localStorage.setItem('regnum-build-weapon', JSON.stringify(w)), weapon({ nombre: 'Lanza B', tiposDano: { punzante: [500, 520] } }));
@@ -47,7 +47,7 @@ test('guardar una simulación, cambiar el arma y ver la diferencia', async ({ pa
   await simulate(page);
   await expect(cells(page, 'Daño por golpe').nth(1)).toContainText(/\+\d+(\.\d)?%/);
   await expect(cells(page, 'Daño por golpe').nth(1)).toContainText('Mejor');
-  await expect(page.getByTestId('sim-veredicto')).toContainText('es la que más daño hace');
+  await expect(page.getByTestId('sim-veredicto')).toContainText(/Conviene.*más daño que/);
   await expect(cells(page, 'Tu arma')).toHaveText(['Lanza A', 'Lanza B']);
   await expect(cells(page, 'Tu joyería')).toHaveCount(1); // igual en todas: una sola celda
   await expect(sidePanel(page)).toContainText('contra "Lanza A contra Bárbaro"');
@@ -63,6 +63,10 @@ test('guardar una simulación, cambiar el arma y ver la diferencia', async ({ pa
   await expect(rows(page).nth(1).getByLabel('Nombre de la simulación')).toHaveValue('La buena');
   await rows(page).first().getByRole('button', { name: 'Eliminar' }).click();
   await expect(rows(page)).toHaveCount(1);
+  // Deshacer la devuelve a su lugar, con su letra
+  await page.getByRole('button', { name: 'Deshacer' }).click();
+  await expect(rows(page)).toHaveCount(2);
+  await expect(rows(page).first().getByLabel('Nombre de la simulación')).toHaveValue('Lanza A contra Bárbaro');
 });
 
 test('sin armadura enemiga, el daño por segundo comparado coincide con el DPS del arma', async ({ page }) => {
@@ -178,4 +182,65 @@ test('en el celular la tabla se desliza sola, sin ensanchar la página', async (
   }
   await expect(rows(page)).toHaveCount(3);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test('la segunda con la misma arma y enemigo se nombra por lo que cambió', async ({ page }) => {
+  await seed(page, { 'regnum-character': caballero(), 'regnum-build-weapon': weapon() });
+  for (const set of ['Set de Magnanitas de Bárbaro', 'Set Champion de Bárbaro']) {
+    await chooseInCombobox(page.getByLabel('Set del enemigo'), set);
+    await simulate(page);
+    await page.getByRole('button', { name: 'Guardar para comparar' }).click();
+  }
+  await expect(rows(page).nth(1).getByLabel('Nombre de la simulación')).toHaveValue('Con Set Champion de Bárbaro');
+  // Cambió el enemigo, no tu build: no se dice cuál "conviene"
+  await expect(page.getByTestId('sim-veredicto')).toContainText('más daño que en');
+  await expect(page.getByTestId('sim-veredicto')).not.toContainText('Conviene');
+});
+
+test('volver a una defensiva usa el arma y el set como estaban, aunque se hayan editado o borrado', async ({ page }) => {
+  const piece = { slot: 'casco', pba: 240, bcmt: 9, protectionFactors: {}, bonusProteccionPct: {}, bonuses: [], upgrades: [] };
+  const bonusConjunto = [{ type: 'resistirFisico', value: 10 }];
+  await seed(page, {
+    'regnum-character': caballero(), 'regnum-sim-tab': 'defensiva', 'regnum-weapons-custom': [weapon({ id: 'mia', nombre: 'Mi lanza' })],
+    'regnum-sim-enemy-weapon': 'mia', 'regnum-build-armor-preset': 'x',
+    'regnum-armor-sets-custom': [{ id: 'x', nombre: 'Mi set', clase: 'Guerrero', subclase: 'Caballero', pieces: { casco: piece }, bonusConjunto, isDefault: false, createdAt: '' }],
+    'regnum-armor': { pieces: { casco: piece }, bonusArmaduraPct: 0, generalResistance: { fisico: 0, magico: 0 }, typeResistance: {}, barrierPoints: {}, meleeDmgReductionPct: 0, rangedDmgReductionPct: 0, bonusConjunto },
+  });
+  const sim = () => page.getByRole('button', { name: /Simular 10 golpes/ }).click();
+  await sim();
+  await page.getByRole('button', { name: 'Guardar para comparar' }).click();
+  await page.evaluate(() => {
+    const [w] = JSON.parse(localStorage.getItem('regnum-weapons-custom')!);
+    localStorage.setItem('regnum-weapons-custom', JSON.stringify([{ ...w, tiposDano: { punzante: [900, 900] } }]));
+    localStorage.setItem('regnum-armor-sets-custom', '[]');
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Volver a este build' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Reemplazar y volver' }).click();
+  await expect(sidePanel(page)).toContainText('Mi lanza');
+  await sim();
+  await expect(cells(page, 'Daño por golpe').nth(1)).toContainText('Igual');
+  await expect(page.locator('#sim-comparar')).toContainText('nada: todas usan lo mismo');
+});
+
+test('con daño 0 no se dice "casi lo mismo" y el mejor es el que corresponde', async ({ page }) => {
+  await seed(page, { 'regnum-character': caballero(), 'regnum-build-weapon': weapon() });
+  await simulate(page);
+  await page.getByRole('button', { name: 'Guardar para comparar' }).click();
+  await page.evaluate(() => {
+    const [a] = JSON.parse(localStorage.getItem('regnum-sim-guardadas')!);
+    const zero = { ...a, id: 'cero', nombre: 'Nada', lugar: 1, promedio: 0, dps: 0, normal: 0, critico: 0 };
+    const all = [a, zero];
+    localStorage.setItem('regnum-sim-guardadas', JSON.stringify([...all, ...all.map((s) => ({ ...s, id: 'd' + s.id, lado: 'defensiva' }))]));
+    localStorage.setItem('regnum-sim-referencia', JSON.stringify({ ofensiva: 'cero' }));
+  });
+  await page.reload();
+  await expect(page.getByTestId('sim-veredicto')).toContainText('más daño que');
+  await expect(cells(page, 'Daño por golpe').first()).toContainText('Mejor');
+  await page.evaluate(() => {
+    localStorage.setItem('regnum-sim-tab', '"defensiva"');
+    localStorage.setItem('regnum-armor', JSON.stringify({ pieces: { casco: { slot: 'casco', pba: 240, bcmt: 9, protectionFactors: {}, bonusProteccionPct: {}, bonuses: [], upgrades: [] } }, bonusArmaduraPct: 0, generalResistance: { fisico: 0, magico: 0 }, typeResistance: {}, barrierPoints: {}, meleeDmgReductionPct: 0, rangedDmgReductionPct: 0 }));
+  });
+  await page.reload();
+  await expect(cells(page, 'Daño por golpe').nth(1)).toContainText('Mejor');
 });

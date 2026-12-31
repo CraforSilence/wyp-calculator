@@ -131,7 +131,7 @@ En la defensiva, que el enemigo pegue **menos** se muestra como mejora.
 ## 7. Estado guardado
 
 - `regnum-sim-escenario-v2`: Escenario de la ofensiva. `regnum-sim-escenario-def`: el de la defensiva.
-- `regnum-sim-guardadas`: simulaciones guardadas, hasta 6 por pregunta, con el Build completo para poder volver (`RESTORE_KEYS`: si el cálculo usa una clave nueva, sumarla ahí). `regnum-sim-referencia`: contra cuál se comparan.
+- `regnum-sim-guardadas`: simulaciones guardadas, hasta 6 por pregunta, con el Build completo para poder volver (`RESTORE_KEYS`: si el cálculo usa una clave nueva, sumarla ahí). Lo que se guarda por id (set propio, arma enemiga) lo resuelve `src/lib/simRestore.ts`. `regnum-sim-referencia`: contra cuál se comparan.
 - Todo arranca **apagado y en nivel 5**, independiente del Entrenador (pedido del usuario).
 - El contador de cada grupo y el resumen solo cuentan los poderes que **cambian algo** con el arma que
   ataca (tipos de daño y atributo principal). Los demás se marcan "(no se aplica)".

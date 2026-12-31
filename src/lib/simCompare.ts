@@ -1,3 +1,4 @@
+import type { ScenarioGroup } from '@/lib/powers';
 import type { SimulationResult } from '@/types/simulation';
 import type { Subclase } from '@/types/character';
 import type { JewelryBonusType } from '@/types/jewelry';
@@ -21,7 +22,7 @@ const BUILD_KEYS = [
 /** Lo que se guarda con cada simulación para poder volver a ese Build y a ese enemigo. */
 export const RESTORE_KEYS: Record<SimSide, readonly string[]> = {
   ofensiva: [...BUILD_KEYS, 'regnum-sim-enemy-armor', 'regnum-sim-enemy-subclase', 'regnum-sim-escenario-v2'],
-  defensiva: [...BUILD_KEYS, 'regnum-sim-enemy-weapon', 'regnum-sim-def-subclase', 'regnum-sim-def-mainstat', 'regnum-sim-escenario-def'],
+  defensiva: [...BUILD_KEYS, 'regnum-sim-enemy-weapon', 'regnum-sim-enemy-weapon-copy', 'regnum-sim-def-subclase', 'regnum-sim-def-mainstat', 'regnum-sim-escenario-def'],
 };
 
 /** Huella corta de un dato, para saber si cambió. */
@@ -50,7 +51,8 @@ export interface SimSnapshot {
   atributo: { stat: 'STR' | 'DXT' | 'INT'; valor: number };
   joyeria: Partial<Record<JewelryBonusType, number>>;
   joyeriaEnemiga: Partial<Record<JewelryBonusType, number>>;
-  poderes: { es: string; en: string; nivel: number }[];
+  /** `grupo`: de quién es. Falta en las primeras que se guardaron. */
+  poderes: { es: string; en: string; nivel: number; grupo?: ScenarioGroup }[];
   promedio: number;
   normal: number;
   critico: number;
@@ -70,14 +72,20 @@ export interface SavedSim extends SimSnapshot {
   lugar?: number;
 }
 
+/** Primer lugar libre. */
+export function freeSlot(taken: (number | undefined)[]): number {
+  let n = 0;
+  while (taken.includes(n)) n++;
+  return n;
+}
+
 /** El lugar (color y letra) de cada una; las que no lo traen toman el primero libre. */
 export function assignSlots(sims: SavedSim[]): number[] {
-  const taken = new Set(sims.map((s) => s.lugar));
+  const taken = sims.map((s) => s.lugar);
   return sims.map((s) => {
     if (s.lugar !== undefined) return s.lugar;
-    let n = 0;
-    while (taken.has(n)) n++;
-    taken.add(n);
+    const n = freeSlot(taken);
+    taken.push(n);
     return n;
   });
 }

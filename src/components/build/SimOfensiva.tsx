@@ -146,7 +146,7 @@ export function SimOfensiva({ onGoTo }: { onGoTo?: (step: 'build' | 'armas') => 
       atributo: { stat, valor: character.stats[stat] },
       joyeria: aggregateJewelryBonuses(jewelry),
       joyeriaEnemiga: aggregateJewelryBonuses(enemyJewelry),
-      poderes: scenario.active.map((p) => ({ ...p.entry.power.nombre, nivel: p.level })),
+      poderes: scenario.active.map((p) => ({ ...p.entry.power.nombre, nivel: p.level, grupo: p.group })),
       ...compareStats(long, powerCalc.golpesPorSeg),
       critPct: powerCalc.critTotalPct,
       golpes: shown.hits.map((h) => (h.isCrit ? { d: h.finalDamage, c: 1 } : { d: h.finalDamage })),

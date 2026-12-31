@@ -8,6 +8,7 @@ import { useBuildDamage } from '@/hooks/useBuildDamage';
 import { useSavedSims } from '@/hooks/useSavedSims';
 import { aggregateJewelryBonuses } from '@/hooks/useJewelry';
 import { COMPARE_HITS, COMPARE_SEED, RESTORE_KEYS, compareStats, signature, type SimSnapshot } from '@/lib/simCompare';
+import { ENEMY_WEAPON_COPY_KEY, weaponSignature } from '@/lib/simRestore';
 import { generateId } from '@/lib/utils';
 import { useWeapons } from '@/hooks/useWeapons';
 import { calcWeaponDamage, canUseWeapon } from '@/lib/engine/damage';
@@ -29,7 +30,7 @@ import {
   loadedPieces, PanelComparison, showResult, type SimMeta,
 } from './SimShared';
 import type { JewelrySet } from '@/types/jewelry';
-import type { DamageTypeName, WeaponCalcResult } from '@/types/weapon';
+import type { DamageTypeName, Weapon, WeaponCalcResult } from '@/types/weapon';
 import type { CharacterProfile, Subclase } from '@/types/character';
 import type { SimulationResult } from '@/types/simulation';
 import { useT } from '@/i18n/I18nProvider';
@@ -40,9 +41,15 @@ export function SimDefensiva({ onGoTo }: { onGoTo?: (step: 'armadura') => void }
   const { armorSet: myArmor } = useArmor();
   const { activePreset } = useActiveArmorPreset();
   const { character, jewelry } = useBuildDamage();
-  const { weapons } = useWeapons();
 
   const [enemyWeaponId, setEnemyWeaponId] = useLocalStorage<string>('regnum-sim-enemy-weapon', '');
+  // Solo al volver a una simulación guardada cuya arma ya no está igual en el catálogo
+  const [weaponCopy] = useLocalStorage<Weapon | null>(ENEMY_WEAPON_COPY_KEY, null);
+  const { weapons: catalog } = useWeapons();
+  const weapons = useMemo(
+    () => (weaponCopy && weaponCopy.id === enemyWeaponId ? [weaponCopy, ...catalog] : catalog),
+    [weaponCopy, enemyWeaponId, catalog],
+  );
   const [enemySubclase, setEnemySubclase] = useLocalStorage<Subclase>('regnum-sim-def-subclase', 'Bárbaro');
   const [mainStat, setMainStat] = useLocalStorage<number>('regnum-sim-def-mainstat', 100);
   const [enemyJewelry, setEnemyJewelry] = useLocalStorage<JewelrySet>('regnum-sim-enemy-jewelry', EMPTY_JEWELRY);
@@ -112,7 +119,7 @@ export function SimDefensiva({ onGoTo }: { onGoTo?: (step: 'armadura') => void }
       id: generateId(),
       partes: {
         subclase: character.subclase,
-        arma: signature({ ...enemyWeapon, id: '', createdAt: '' }),
+        arma: weaponSignature(enemyWeapon),
         joyeria: signature(aggregateJewelryBonuses(jewelry)),
         armadura: signature(myArmor),
         enemigo: enemySubclase,
@@ -127,11 +134,11 @@ export function SimDefensiva({ onGoTo }: { onGoTo?: (step: 'armadura') => void }
       atributo: { stat: attr, valor: mainStat },
       joyeria: aggregateJewelryBonuses(jewelry),
       joyeriaEnemiga: aggregateJewelryBonuses(enemyJewelry),
-      poderes: scenario.active.map((p) => ({ ...p.entry.power.nombre, nivel: p.level })),
+      poderes: scenario.active.map((p) => ({ ...p.entry.power.nombre, nivel: p.level, grupo: p.group })),
       ...compareStats(long, finalCalc.golpesPorSeg),
       critPct: finalCalc.critTotalPct,
       golpes: shown.hits.map((h) => (h.isCrit ? { d: h.finalDamage, c: 1 } : { d: h.finalDamage })),
-      datos: readStored(RESTORE_KEYS.defensiva),
+      datos: { ...readStored(RESTORE_KEYS.defensiva), [ENEMY_WEAPON_COPY_KEY]: enemyWeapon },
     };
     setMeta({ firma, subclase: enemySubclase, arma: enemyWeapon.nombre, foto });
     showResult();

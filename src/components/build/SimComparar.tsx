@@ -9,10 +9,14 @@ import { JEWELRY_BONUS_LABELS } from '@/lib/engine/constants';
 import { ATTR_LABELS } from '@/lib/character';
 import { bonusText } from '@/lib/bonusDisplay';
 import {
-  MAX_SAVED, RESTORE_KEYS, SIM_PARTS, assignSlots, diffPct, type SavedSim, type SimPart, type SimSide, type SimSnapshot,
+  MAX_SAVED, RESTORE_KEYS, SIM_PARTS, diffPct, freeSlot, type SavedSim, type SimPart, type SimSide, type SimSnapshot,
 } from '@/lib/simCompare';
 import { writeStored } from '@/hooks/useLocalStorage';
+import { useArmorSets } from '@/hooks/useArmorSets';
+import { useWeapons } from '@/hooks/useWeapons';
+import { restoreData } from '@/lib/simRestore';
 import type { useSavedSims } from '@/hooks/useSavedSims';
+import type { ScenarioGroup } from '@/lib/powers';
 import type { JewelryBonusType } from '@/types/jewelry';
 import { rich, useI18n, type TFunction } from '@/i18n/I18nProvider';
 import { TextButton } from './SimShared';
@@ -22,7 +26,7 @@ import { TextButton } from './SimShared';
  * Validados para daltonismo sobre el fondo de la tarjeta; si se cambia uno, volver a validarlos juntos.
  */
 const COLORS = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#9887ef'];
-/** La última simulación, todavía sin guardar */
+/** Sin lugar libre: la última simulación cuando ya hay MAX_SAVED guardadas */
 const UNSAVED_COLOR = '#a1a1aa';
 
 interface Row extends SimSnapshot {
@@ -31,6 +35,8 @@ interface Row extends SimSnapshot {
   color: string;
   guardada: boolean;
 }
+
+const letterOf = (slot: number) => String.fromCharCode(65 + slot);
 
 type Metric = 'promedio' | 'dps' | 'normal' | 'critico';
 const METRICS: { id: Metric; label: string }[] = [
@@ -53,8 +59,23 @@ const PART_LABELS: Record<SimPart, [ofensiva: string, defensiva: string]> = {
   poderes: ['Poderes y buffs', 'Poderes y buffs'],
 };
 
+/** De quién es un poder: el mismo puede estar prendido en más de un grupo. */
+const GROUP_OWNER: Record<ScenarioGroup, string> = {
+  propios: 'tuyo', aliados: 'de tu aliado', debuffs: 'de tu aliado, al enemigo', enemigo: 'del enemigo', enemigoAliados: 'del aliado enemigo',
+};
+
+/** Lo que es del enemigo: si cambió, no es algo que el jugador pueda elegir. */
+const ENEMY_PARTS: Record<SimSide, SimPart[]> = {
+  ofensiva: ['armadura', 'enemigo', 'joyeriaEnemiga'],
+  defensiva: ['arma', 'flechas', 'enemigo', 'atributoEnemigo', 'joyeriaEnemiga'],
+};
+
+/** Con qué se compara cada parte. La huella del atributo es solo el número: Fuerza 100 e Inteligencia 100 no son lo mismo. */
+const partKey = (r: SimSnapshot, p: SimPart) => (r.partes[p] ?? '') + (r.partes[p] && (p === 'atributos' || p === 'atributoEnemigo') ? r.atributo.stat : '');
+
 /** Menos de medio punto es ruido del sorteo. */
 const isSame = (pct: number) => Math.abs(pct) < 0.5;
+const sameDamage = (a: number, b: number) => a === b || (a > 0 && b > 0 && isSame(diffPct(a, b)!));
 
 /** "+12%" en verde o rojo: hacer más daño es bueno, recibir más es malo. */
 export function DiffBadge({ value, reference, side, small = false }: { value: number; reference: number; side: SimSide; small?: boolean }) {
@@ -73,9 +94,13 @@ export function DiffBadge({ value, reference, side, small = false }: { value: nu
   );
 }
 
+/** Letra y color de una simulación. Sin guardar va solo el borde: al guardarla se rellena. */
 function Letter({ row }: { row: Row }) {
   return (
-    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-base font-bold text-zinc-950" style={{ backgroundColor: row.color }}>
+    <span
+      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2 text-base font-bold ${row.guardada ? 'text-zinc-950' : 'border-dashed text-zinc-50'}`}
+      style={{ borderColor: row.color, backgroundColor: row.guardada ? row.color : undefined }}
+    >
       {row.letra}
     </span>
   );
@@ -97,9 +122,10 @@ function HitBars({ row, max }: { row: Row; max: number }) {
           </span>
         ))}
       </div>
-      <p className="mt-1.5 flex flex-wrap gap-1">
+      {/* Con lugar, cada número queda debajo de su barra */}
+      <p className="mt-1.5 flex flex-wrap gap-1 @xs:grid @xs:grid-cols-10 @xs:gap-0.5">
         {row.golpes.map((g, i) => (
-          <span key={i} className={`rounded px-1 text-sm tabular-nums ${g.c ? 'bg-red-600 font-semibold text-white' : 'bg-zinc-800 text-zinc-200'}`}>
+          <span key={i} className={`rounded px-1 text-sm tabular-nums @xs:px-0 @xs:text-center @xs:text-xs @xs:leading-5 ${g.c ? 'bg-red-600 font-semibold text-white' : 'bg-zinc-800 text-zinc-200'}`}>
             {g.d}{g.c && <span className="sr-only"> {t('crítico')}</span>}
           </span>
         ))}
@@ -128,8 +154,21 @@ function partContent(row: SimSnapshot, part: SimPart, side: SimSide, t: TFunctio
     case 'armadura': return row.armadura || t('sin armadura');
     case 'joyeria': return jewelryItems(row.joyeria, t);
     case 'joyeriaEnemiga': return jewelryItems(row.joyeriaEnemiga, t);
-    case 'poderes': return row.poderes.map((p) => ({ id: p.es, name: p[lang], value: t('Nv {n}', { n: p.nivel }) }));
+    case 'poderes': return row.poderes.map((p) => ({
+      id: `${p.grupo ?? ''}|${p.es}`, name: p.grupo ? `${p[lang]} (${t(GROUP_OWNER[p.grupo])})` : p[lang], value: t('Nv {n}', { n: p.nivel }),
+    }));
   }
+}
+
+/** "Con Fuerza 120", "Sin poderes": el nombre de una simulación por lo que tiene de distinto. */
+function nameFromChanges(row: SimSnapshot, changes: SimPart[], side: SimSide, t: TFunction, lang: 'es' | 'en'): string {
+  const pieces = changes.slice(0, 2).map((p) => {
+    const c = partContent(row, p, side, t, lang);
+    if (typeof c === 'string') return c;
+    if (!c.length) return p === 'poderes' ? t('nada de poderes') : t('nada de joyería');
+    return c.slice(0, 2).map((i) => `${i.name} ${i.value}`).join(' + ');
+  });
+  return t('Con {cambios}', { cambios: pieces.join(' + ') }).slice(0, 80);
 }
 
 /** Una lista contra la de la referencia: lo que se agregó o cambió resaltado, lo que falta tachado. */
@@ -168,42 +207,70 @@ export function SimComparar({ side, sims, current, stale, defaultName }: {
   const { t, lang } = useI18n();
   const { toast } = useToast();
   const [restoring, setRestoring] = useState<Row | null>(null);
-  const { saved, reference, full, save, rename, remove, setReference } = sims;
+  const { weapons } = useWeapons();
+  const { allSets: armorSets } = useArmorSets();
+  const [deleted, setDeleted] = useState<SavedSim | null>(null);
+  const { saved, reference, full, save, rename, remove, undoRemove, setReference } = sims;
   const unsaved = current && !saved.some((s) => s.id === current.id) ? current : null;
-  if (!saved.length && !unsaved) return null;
+  if (!saved.length && !unsaved && !deleted) return null;
 
-  const slots = assignSlots(saved);
-  const rows: Row[] = saved.map((s: SavedSim, i) => ({
-    ...s, guardada: true, letra: String.fromCharCode(65 + slots[i]), color: COLORS[slots[i]] ?? UNSAVED_COLOR,
+  const rows: Row[] = saved.map((s) => ({
+    ...s, guardada: true, letra: letterOf(s.lugar), color: COLORS[s.lugar] ?? UNSAVED_COLOR,
   }));
-  if (unsaved) rows.push({ ...unsaved, nombre: stale ? t('Última simulación (antes de tus cambios)') : t('Última simulación, sin guardar'), guardada: false, letra: '•', color: UNSAVED_COLOR });
+  if (unsaved) {
+    const slot = freeSlot(saved.map((s) => s.lugar));
+    rows.push({
+      ...unsaved, guardada: false, letra: letterOf(slot), color: full ? UNSAVED_COLOR : COLORS[slot] ?? UNSAVED_COLOR,
+      nombre: stale ? t('La última, antes de tus cambios') : t('La última que simulaste'),
+    });
+  }
   const ref = rows.find((r) => r.id === reference?.id);
 
-  // El golpe crítico puede faltar si el arma nunca lo hizo: un 0 no compite
+  // Sin críticos (o solo críticos) ese golpe no existe. Un 0 con todo en 0 sí es un dato: no le hace nada
+  const noData = (r: Row, m: Metric) => (m === 'normal' || m === 'critico') && r[m] === 0 && r.promedio > 0;
   const bestOf = (m: Metric) => {
-    const values = rows.map((r) => r[m]).filter((v) => v > 0);
+    const values = rows.map((r) => r[m]);
     return side === 'ofensiva' ? Math.max(...values) : Math.min(...values);
   };
   const maxHit = Math.max(...rows.flatMap((r) => r.golpes.map((g) => g.d)), 1);
-  const allSame = (p: SimPart) => rows.every((r) => (r.partes[p] ?? '') === (rows[0].partes[p] ?? ''));
+  const changesOf = (r: SimSnapshot) => (ref ? SIM_PARTS.filter((p) => partKey(r, p) !== partKey(ref, p)) : []);
+  const manyChanges = rows.some((r) => changesOf(r).length > 1);
+  const allSame = (p: SimPart) => rows.every((r) => partKey(r, p) === partKey(rows[0], p));
   // Las que no aplican a esta pregunta (o a nadie, como flechas sin arqueros) no se muestran
   const parts = SIM_PARTS.filter((p) => rows.some((r) => r.partes[p]));
   const different = parts.filter((p) => !allSame(p));
   const equal = parts.filter(allSame);
+
+  const saveIt = () => {
+    if (!unsaved) return;
+    const changes = changesOf(unsaved);
+    // Si ya hay una con el nombre de siempre, dice más nombrarla por lo que cambió que ponerle "(2)"
+    const taken = saved.some((s) => s.nombre === defaultName);
+    save(unsaved, taken && changes.length ? nameFromChanges(unsaved, changes, side, t, lang) : defaultName);
+    setDeleted(null);
+  };
 
   const verdict = () => {
     if (!ref || rows.length < 2) return null;
     const sorted = [...rows].sort((a, b) => (side === 'ofensiva' ? b.promedio - a.promedio : a.promedio - b.promedio));
     const best = sorted[0];
     const other = best.id === ref.id ? sorted[1] : ref;
-    const pct = Math.abs(diffPct(best.promedio, other.promedio) ?? 0);
+    const same = sameDamage(best.promedio, other.promedio);
+    const diff = diffPct(best.promedio, other.promedio);
+    // Contra 0 no hay porcentaje: se dicen los puntos
+    const pct = diff === null ? best.promedio.toFixed(1) : `${Math.abs(diff)}%`;
+    // "Conviene" solo si la pelea es la misma: pegarle a uno con peor armadura no es un build mejor
+    const otherEnemy = ENEMY_PARTS[side].some((p) => partKey(best, p) !== partKey(other, p));
+    const text = side === 'ofensiva'
+      ? otherEnemy ? 'En {mejor} hacés {pct} más daño que en {otra}.' : 'Conviene {mejor}: hace {pct} más daño que {otra}.'
+      : otherEnemy ? 'En {mejor} recibís {pct} menos daño que en {otra}.' : 'Conviene {mejor}: recibís {pct} menos daño que con {otra}.';
     const tag = (r: Row) => <span className="inline-flex items-center gap-1.5 align-middle"><Letter row={r} /><strong className="text-zinc-50">{r.nombre}</strong></span>;
     return (
-      <div className="mt-3 rounded-lg border border-emerald-700/50 bg-emerald-500/5 px-4 py-3 text-lg leading-9 text-zinc-200" data-testid="sim-veredicto">
-        {isSame(pct)
-          ? rich(t, '{mejor} y {otra} dan prácticamente lo mismo.', { mejor: tag(best), otra: tag(other) })
-          : rich(t, side === 'ofensiva' ? '{mejor} es la que más daño hace: {pct} más que {otra}.' : '{mejor} es la que menos daño recibe: {pct} menos que {otra}.', {
-            mejor: tag(best), otra: tag(other), pct: <strong className="text-emerald-300">{pct}%</strong>,
+      <div className={`mt-3 rounded-lg border px-4 py-3 text-lg leading-9 text-zinc-200 ${same ? 'border-zinc-700 bg-zinc-800/40' : 'border-emerald-700/50 bg-emerald-500/5'}`} data-testid="sim-veredicto">
+        {same
+          ? rich(t, '{mejor} y {otra} dan casi lo mismo.', { mejor: tag(best), otra: tag(other) })
+          : rich(t, text, {
+            mejor: tag(best), otra: tag(other), pct: <strong className="text-emerald-300">{pct}</strong>,
           })}
       </div>
     );
@@ -226,8 +293,10 @@ export function SimComparar({ side, sims, current, stale, defaultName }: {
 
   const restore = () => {
     if (!restoring?.datos) return;
-    writeStored(RESTORE_KEYS[side], restoring.datos);
-    toast(t('Listo: volviste al build de "{nombre}"', { nombre: restoring.nombre }), 'success');
+    const { datos, faltaArma } = restoreData(restoring, side, { weapons, armorSets });
+    if (!writeStored(RESTORE_KEYS[side], datos)) toast(t('No se pudo: el navegador no tiene más lugar. Eliminá alguna simulación guardada y probá de nuevo.'), 'error');
+    else if (faltaArma) toast(t('Volviste al build, pero el arma enemiga se editó o se borró: revisala en el punto 3.'), 'info');
+    else toast(t('Listo: volviste al build de "{nombre}"', { nombre: restoring.nombre }), 'success');
     setRestoring(null);
   };
 
@@ -240,17 +309,24 @@ export function SimComparar({ side, sims, current, stale, defaultName }: {
           : rows.length === 1
             ? t('Guardada. Ahora cambiá algo (otra arma, otra joya, otro set) y volvé a simular para ver la diferencia.')
             : side === 'ofensiva'
-              ? t('Más daño es mejor. Para saber cuánto aporta algo, cambiá una sola cosa por vez.')
-              : t('Menos daño es mejor. Para saber cuánto aporta algo, cambiá una sola cosa por vez.')}
+              ? t('Todas contra la de referencia. Más daño es mejor.')
+              : t('Todas contra la de referencia. Menos daño es mejor.')}
       </p>
 
       {verdict()}
 
       {unsaved && (
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <Button onClick={() => save(unsaved, defaultName)} disabled={full}>{t('Guardar para comparar')}</Button>
+          <Button onClick={saveIt} disabled={full}>{t('Guardar para comparar')}</Button>
           {full && <p className="text-base text-amber-300">{t('Ya tenés {n} guardadas: borrá una para guardar esta.', { n: MAX_SAVED })}</p>}
         </div>
+      )}
+
+      {deleted && (
+        <p className="mt-3 flex flex-wrap items-center gap-2 rounded border border-zinc-700 bg-zinc-800/60 px-3 py-1.5 text-base text-zinc-200" role="status">
+          {t('Eliminaste "{nombre}".', { nombre: deleted.nombre })}
+          <TextButton onClick={() => { undoRemove(deleted); setDeleted(null); }}>{t('Deshacer')}</TextButton>
+        </p>
       )}
 
       {saved.length > 0 && (
@@ -267,8 +343,8 @@ export function SimComparar({ side, sims, current, stale, defaultName }: {
                         key={r.id}
                         scope="col"
                         data-testid="sim-guardada"
-                        className={`min-w-40 border-l border-t-4 border-l-zinc-800 px-3 pb-3 pt-3 text-left align-top font-normal sm:min-w-52 ${rows.length === 1 ? '' : 'w-[1%]'}`}
-                        style={{ borderTopColor: r.color, width: `${100 / rows.length}%` }}
+                        className={`min-w-40 border-l border-t-4 border-l-zinc-800 px-3 pb-3 pt-3 text-left align-top font-normal sm:min-w-52 ${r.guardada ? '' : '[border-top-style:dashed]'}`}
+                        style={{ borderTopColor: r.color, backgroundColor: `${r.color}1a`, width: `${100 / rows.length}%` }}
                       >
                         <div className="flex items-start gap-2">
                           <Letter row={r} />
@@ -284,16 +360,22 @@ export function SimComparar({ side, sims, current, stale, defaultName }: {
                             />
                           ) : <span className="flex-1 font-semibold leading-snug text-zinc-50">{r.nombre}</span>}
                         </div>
+                        <p className="mt-2 flex flex-wrap items-center gap-x-1.5 text-sm text-zinc-300">
+                          <SubclassIcon subclase={r.atacante} className="h-5 w-5 shrink-0" /> {t(r.atacante)}
+                          <span aria-hidden className="text-zinc-400">→</span><span className="sr-only">{t('le pega a')}</span>
+                          <SubclassIcon subclase={r.defensor} className="h-5 w-5 shrink-0" /> {t(r.defensor)}
+                        </p>
                         <div className="mt-2 flex min-h-8 flex-wrap items-center gap-2">
-                          <SubclassIcon subclase={side === 'ofensiva' ? r.atacante : r.defensor} className="h-6 w-6 shrink-0" />
                           {isRef
                             ? <span className="rounded-full border border-zinc-500 bg-zinc-800 px-2.5 py-0.5 text-sm text-zinc-100">{t('Referencia')}</span>
-                            : r.guardada && <TextButton onClick={() => setReference(r.id)}>{t('Usar como referencia')}</TextButton>}
+                            : r.guardada
+                              ? <span className="-ml-2 [&_button]:text-left"><TextButton onClick={() => setReference(r.id)}>{t('Usar como referencia')}</TextButton></span>
+                              : <span className="rounded-full border border-dashed border-zinc-500 px-2.5 py-0.5 text-sm text-zinc-300">{t('Sin guardar')}</span>}
                         </div>
                         {r.guardada && (
                           <div className="-mx-2 flex flex-wrap">
                             {r.datos && <TextButton onClick={() => setRestoring(r)}>{t('Volver a este build')}</TextButton>}
-                            <TextButton danger onClick={() => remove(r.id)}>{t('Eliminar')}</TextButton>
+                            <TextButton danger onClick={() => { setDeleted(saved.find((s) => s.id === r.id) ?? null); remove(r.id); }}>{t('Eliminar')}</TextButton>
                           </div>
                         )}
                       </th>
@@ -306,23 +388,23 @@ export function SimComparar({ side, sims, current, stale, defaultName }: {
                 {METRICS.map((m, i) => {
                   const best = bestOf(m.id);
                   const max = Math.max(...rows.map((r) => r[m.id]), 1);
-                  const tie = rows.every((r) => isSame(diffPct(r[m.id], best) ?? 0));
+                  const tie = rows.every((r) => sameDamage(r[m.id], best));
                   return (
                     <tr key={m.id}>
                       <th scope="row" className={label}>{t(m.label)}</th>
                       {rows.map((r) => {
-                        const isBest = rows.length > 1 && !tie && r[m.id] === best;
+                        const isBest = rows.length > 1 && !tie && !rows.some((x) => noData(x, m.id)) && r[m.id] === best;
                         return (
                           <td key={r.id} className={`${cell} ${isBest ? 'bg-emerald-500/10' : ''}`}>
                             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                              <span className={`font-bold tabular-nums text-zinc-50 ${i === 0 ? 'text-3xl' : 'text-xl'}`}>{r[m.id] || '–'}</span>
-                              {ref && r.id !== ref.id && r[m.id] > 0 && <DiffBadge value={r[m.id]} reference={ref[m.id]} side={side} small={i > 0} />}
-                              {isBest && <span className="text-sm font-semibold text-emerald-300"><span aria-hidden>★ </span>{t('Mejor')}</span>}
+                              <span className={`font-bold tabular-nums text-zinc-50 ${i === 0 ? 'text-3xl' : 'text-xl'}`}>{noData(r, m.id) ? '–' : r[m.id].toFixed(1)}</span>
+                              {ref && r.id !== ref.id && !noData(r, m.id) && <DiffBadge value={r[m.id]} reference={ref[m.id]} side={side} small={i > 0} />}
+                              {isBest && <span className="text-sm font-semibold text-emerald-300"><span aria-hidden>★ </span><span className={i > 0 ? 'sr-only' : ''}>{t('Mejor')}</span></span>}
                             </div>
                             <div className={`mt-1.5 overflow-hidden rounded bg-zinc-800 ${i === 0 ? 'h-3' : 'h-1.5'}`} aria-hidden>
                               <div className="h-full rounded" style={{ width: `${(r[m.id] / max) * 100}%`, backgroundColor: r.color }} />
                             </div>
-                            {m.id === 'critico' && <p className="mt-1 text-sm text-zinc-400">{t('sale el {pct}% de las veces', { pct: r.critPct })}</p>}
+                            {m.id === 'critico' && <p className="mt-1 text-sm text-zinc-400">{t('{pct}% de las veces', { pct: r.critPct })}</p>}
                           </td>
                         );
                       })}
@@ -332,24 +414,32 @@ export function SimComparar({ side, sims, current, stale, defaultName }: {
                 <tr>
                   <th scope="row" className={label}>
                     {t('Los 10 golpes')}
+                    <span className="block text-sm font-normal text-zinc-400">{t('al azar')}</span>
                     <span className="mt-1 flex items-center gap-1.5 text-sm font-normal text-zinc-400"><span aria-hidden className="h-2.5 w-2.5 rounded-sm bg-red-600" />{t('crítico')}</span>
                   </th>
-                  {rows.map((r) => <td key={r.id} className={cell}><HitBars row={r} max={maxHit} /></td>)}
+                  {rows.map((r) => <td key={r.id} className={cell}><div className="@container"><HitBars row={r} max={maxHit} /></div></td>)}
                 </tr>
 
                 {rows.length > 1 && group(t('Qué cambió'), different.length ? undefined : t('nada: todas usan lo mismo'))}
+                {manyChanges && (
+                  <tr>
+                    <td colSpan={rows.length + 1} className="pb-1">
+                      <span className="sticky left-0 inline-block max-w-[80vw] text-sm text-zinc-300">{t('Hay columnas con más de un cambio: el resultado es de todos juntos. Para saber cuánto aporta uno, cambiá solo ese.')}</span>
+                    </td>
+                  </tr>
+                )}
                 {rows.length > 1 && different.map((p) => (
                   <tr key={p}>
                     <th scope="row" className={label}>{t(PART_LABELS[p][side === 'ofensiva' ? 0 : 1])}</th>
                     {rows.map((r) => {
-                      const changed = ref && r.id !== ref.id && (r.partes[p] ?? '') !== (ref.partes[p] ?? '');
+                      const changed = ref && r.id !== ref.id && partKey(r, p) !== partKey(ref, p);
                       const mine = partContent(r, p, side, t, lang);
                       const theirs = ref && partContent(ref, p, side, t, lang);
                       return (
                         <td key={r.id} className={`${cell} ${changed ? 'bg-amber-500/10 text-amber-100' : r.id === ref?.id ? 'text-zinc-100' : 'text-zinc-400'}`}>
                           {content(mine, changed ? theirs : undefined)}
                           {/* Mismo nombre pero editada: si no se aclara, parece que no cambió nada */}
-                          {changed && typeof mine === 'string' && mine === theirs && <span className="block text-sm text-amber-300">{t('mismo nombre, con otros datos')}</span>}
+                          {changed && JSON.stringify(mine) === JSON.stringify(theirs) && <span className="block text-sm text-amber-300">{t('se ve igual, pero cambiaron sus datos')}</span>}
                           {!changed && r.id !== ref?.id && <span className="block text-sm">{t('igual que {letra}', { letra: ref?.letra ?? '' })}</span>}
                         </td>
                       );
@@ -372,7 +462,7 @@ export function SimComparar({ side, sims, current, stale, defaultName }: {
               </tbody>
             </table>
           </div>
-          <p className="mt-3 text-sm text-zinc-400">{t('Se compara el promedio de 5000 golpes con el mismo sorteo para todas, así la suerte de los críticos no cambia el resultado. Los 10 golpes son los que viste al simular.')}</p>
+          <p className="mt-3 text-sm text-zinc-400">{t('Los promedios salen de 5000 golpes con el mismo sorteo para todas, así la suerte no decide. Los 10 golpes son los que viste al simular.')}</p>
         </>
       )}
 
