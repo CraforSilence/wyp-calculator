@@ -71,7 +71,7 @@ test.describe('Búsqueda y filtros de Armaduras y Armas', () => {
 
   test('Crafteo: los sets de superjefes se eligen por subclase y el escudo es solo del Caballero', async ({ page }) => {
     await page.goto('/crafteo/armas-y-armaduras');
-    await page.getByRole('button', { name: 'Sets de superjefes' }).click();
+    await page.getByRole('navigation', { name: 'Qué querés craftear' }).getByRole('button', { name: 'Armaduras' }).click();
     const filter = page.getByRole('group', { name: 'Subclase' });
     const shield = page.getByRole('heading', { name: /^Escudo de/ });
     await expect(page.getByRole('heading', { name: /^Set .* de Caballero$/ })).toBeVisible();

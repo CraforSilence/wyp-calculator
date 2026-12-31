@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 import { Card } from '@/components/ui/Card';
 import type { TFunction } from '@/i18n/I18nProvider';
 import { DAMAGE_TYPE_LABELS } from '@/lib/engine/constants';
@@ -37,9 +37,10 @@ export const REALM: Record<Realm, Tone> = {
 export const NEUTRAL_TONE: Tone = { pill: 'bg-amber-900/30 text-amber-300', dot: 'bg-zinc-500', card: '', bar: 'bg-zinc-600/80', icon: 'border-zinc-700 bg-zinc-800' };
 const tone = (b: Boss) => (b.realm ? REALM[b.realm] : NEUTRAL_TONE);
 
-type Category = { id: string; label: string; bosses: Boss[]; intro: (t: TFunction) => React.ReactNode };
+export type WeaponCategory = { id: string; label: string; bosses: Boss[]; intro: (t: TFunction) => React.ReactNode };
 
-const CATEGORIES: Category[] = [
+/** Jefes con armas, por tipo. El índice de la página (GearGuide) se arma con esta lista. */
+export const WEAPON_CATEGORIES: WeaponCategory[] = [
   {
     id: 'superjefes',
     label: 'Superjefes',
@@ -81,37 +82,9 @@ const CATEGORIES: Category[] = [
   },
 ];
 
-export function BossWeapons({ t }: { t: TFunction }) {
-  const [catId, setCatId] = useState(CATEGORIES[0].id);
-  const cat = CATEGORIES.find((c) => c.id === catId)!;
-
-  return (
-    <>
-      <nav className="inline-flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5" aria-label={t('Tipo de jefe')}>
-        {CATEGORIES.map((c) => (
-          <button
-            key={c.id}
-            onClick={() => setCatId(c.id)}
-            aria-pressed={c.id === catId}
-            className={`px-3 py-1 rounded text-sm font-medium transition-colors cursor-pointer ${
-              c.id === catId ? 'bg-amber-900/30 text-amber-300' : 'text-zinc-300 hover:text-zinc-100'
-            }`}
-          >
-            {t(c.label)}
-          </button>
-        ))}
-      </nav>
-
-      {/* key: al cambiar de categoría vuelve al primer jefe */}
-      <BossGroup key={cat.id} cat={cat} t={t} />
-    </>
-  );
-}
-
-function BossGroup({ cat, t }: { cat: Category; t: TFunction }) {
-  const [bossId, setBossId] = useState(cat.bosses[0].id);
+export function BossWeapons({ bossId, t }: { bossId: string; t: TFunction }) {
+  const cat = WEAPON_CATEGORIES.find((c) => c.bosses.some((b) => b.id === bossId))!;
   const boss = cat.bosses.find((b) => b.id === bossId)!;
-  const groups = [...new Set(cat.bosses.map((b) => b.group))];
 
   return (
     <>
@@ -122,33 +95,7 @@ function BossGroup({ cat, t }: { cat: Category; t: TFunction }) {
         </p>
       </Card>
 
-      <nav className="flex flex-wrap items-center gap-2" aria-label={t('Jefe')}>
-        {groups.map((g) => (
-          <div key={g ?? '-'} className="flex items-center gap-1.5">
-            {g && <span className="text-xs text-zinc-400">{t(g)}</span>}
-            <div className="inline-flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5">
-              {cat.bosses.filter((b) => b.group === g).map((b) => {
-                const active = b.id === bossId;
-                return (
-                  <button
-                    key={b.id}
-                    onClick={() => setBossId(b.id)}
-                    aria-pressed={active}
-                    className={`flex items-center gap-1.5 px-3 py-1 rounded text-sm font-medium transition-colors cursor-pointer ${
-                      active ? tone(b).pill : 'text-zinc-300 hover:text-zinc-100'
-                    }`}
-                  >
-                    {b.realm && <span className={`h-2 w-2 rounded-full ${tone(b).dot}`} aria-hidden />}
-                    {b.name}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ))}
-      </nav>
-
-      <div key={boss.id} className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         {boss.weapons.map((w) => (
           <WeaponCard key={w.name} boss={boss} weapon={w} t={t} />
         ))}

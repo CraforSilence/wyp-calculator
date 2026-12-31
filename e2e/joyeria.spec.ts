@@ -64,10 +64,11 @@ test.describe('Joyería', () => {
     await expect(page.getByText('Fragmento de escudo de Daen Rha').first()).toBeVisible();
     await expect(page.getByText('×300').first()).toBeVisible();
 
-    await page.getByRole('button', { name: 'Supremus' }).click();
+    const indice = page.getByRole('navigation', { name: 'De dónde sale' });
+    await indice.getByRole('button', { name: 'Supremus' }).click();
     await expect(page.getByRole('heading', { name: 'Amuleto Supremus' })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Mercader' }).click();
+    await indice.getByRole('button', { name: 'Fuerte' }).click();
     await expect(page.getByText('Ver crafteo')).toHaveCount(0);
     await expect(page.getByText('6.000.000 oro')).toHaveCount(3);
   });

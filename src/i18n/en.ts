@@ -1764,4 +1764,11 @@ export const EN: Record<string, string> = {
   "Épicos": "Epic",
   "Fuerte": "Fort",
   "Campeonato de Fútbol 2026": "2026 Football Championship",
+  "Qué querés craftear": "What do you want to craft",
+  "De dónde sale": "Where it comes from",
+  "Armas de {origen}": "{origen} weapons",
+  "Armadura de {origen}": "{origen} armor",
+  "Joyas de {origen}": "{origen} jewelry",
+  "Jefes y eventos": "Bosses and events",
+  "Se compran": "Bought",
 };

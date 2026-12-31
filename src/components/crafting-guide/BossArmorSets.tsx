@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { Card } from '@/components/ui/Card';
 import type { TFunction } from '@/i18n/I18nProvider';
 import type { Clase, Subclase } from '@/types/character';
@@ -58,9 +57,9 @@ function pieceBonus(b: ArmorBonus): [string, string] {
 const piecesFor = (boss: BossArmorBoss, sub: Subclase) =>
   bossArmorPieces(boss, claseDe(sub)).filter((p) => p.slot !== 'escudo' || sub === 'Caballero');
 
-export function BossArmorSets({ t }: { t: TFunction }) {
-  const [bossId, setBossId] = useState(BOSS_ARMOR[0].id);
-  const [sub, setSub] = useState<Subclase>('Caballero');
+type Props = { bossId: string; sub: Subclase; onSub: (sub: Subclase) => void; t: TFunction };
+
+export function BossArmorSets({ bossId, sub, onSub, t }: Props) {
   const clase = claseDe(sub);
   const boss = BOSS_ARMOR.find((b) => b.id === bossId)!;
 
@@ -80,28 +79,7 @@ export function BossArmorSets({ t }: { t: TFunction }) {
         </p>
       </Card>
 
-      <div className="space-y-2">
-        <nav className="inline-flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5" aria-label={t('Jefe')}>
-          {BOSS_ARMOR.map((b) => {
-            const active = b.id === bossId;
-            const tn = toneOf(b.id);
-            return (
-              <button
-                key={b.id}
-                onClick={() => setBossId(b.id)}
-                aria-pressed={active}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded text-sm font-medium transition-colors cursor-pointer ${
-                  active ? tn.pill : 'text-zinc-300 hover:text-zinc-100'
-                }`}
-              >
-                <span className={`h-2 w-2 rounded-full ${tn.dot}`} aria-hidden />
-                {nameOf(b.id)}
-              </button>
-            );
-          })}
-        </nav>
-        <SubclassFilter value={sub} onChange={setSub} />
-      </div>
+      <SubclassFilter value={sub} onChange={onSub} />
 
       <SetSummary key={`${boss.id}-${sub}`} boss={boss} sub={sub} t={t} />
 

@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { Card } from '@/components/ui/Card';
 import type { TFunction } from '@/i18n/I18nProvider';
 import {
@@ -27,8 +26,7 @@ const twinsOf = (set: MagnaniteSet) =>
       s.pieces.every((pc, i) => pc.slot === set.pieces[i].slot && pc.ingots === set.pieces[i].ingots && pc.cost === set.pieces[i].cost),
   ).map((s) => s.subclase);
 
-export function MagnaniteSets({ t }: { t: TFunction }) {
-  const [sub, setSub] = useState<Subclase>('Caballero');
+export function MagnaniteSets({ sub, onSub, t }: { sub: Subclase; onSub: (sub: Subclase) => void; t: TFunction }) {
   const set = MAGNANITE_SETS.find((s) => s.subclase === sub)!;
   return (
     <>
@@ -43,7 +41,7 @@ export function MagnaniteSets({ t }: { t: TFunction }) {
         </dl>
       </Card>
 
-      <SubclassFilter value={sub} onChange={setSub} />
+      <SubclassFilter value={sub} onChange={onSub} />
 
       <SetCard key={set.subclase} set={set} t={t} />
 

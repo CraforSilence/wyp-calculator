@@ -5,19 +5,26 @@ El menú **Crafteo** tiene cuatro páginas:
 | Ruta | Pestañas | Qué muestra |
 |---|---|---|
 | `/crafteo` | Armas · Arcos · Báculos | Tabla de daño (+X) por material, calidad y rareza ([CRAFTEO.md](CRAFTEO.md)) |
-| `/crafteo/armas-y-armaduras` | Armas de jefes · Sets de superjefes · Sets de Magnanita · Joyería | Equipo que se craftea, con stats y receta |
+| `/crafteo/armas-y-armaduras` | Armas · Armaduras · Joyería, con índice por jefe | Equipo que se craftea, con stats y receta |
 | `/crafteo/materiales` | Materiales · Mapa de materiales │ Mejoras · Simular mejora | Recetas de materiales, dónde se recolectan, mejoras de material y simulador |
 | `/crafteo/items` | Artefacto de Transmutación | Ítems especiales que modifican el equipo; una pestaña por ítem |
 
-Las tres últimas usan el mismo componente de página con pestañas, `src/components/crafting-guide/GuidePage.tsx`.
-Cada pestaña es una entrada de `GEAR_TOPICS`, `MATERIAL_TOPICS` o `ITEM_TOPICS` en `src/components/crafting-guide/topics.tsx`.
+`/crafteo/armas-y-armaduras` tiene su propia navegación (abajo). Las otras dos usan el mismo componente de página con pestañas, `src/components/crafting-guide/GuidePage.tsx`.
+Cada pestaña es una entrada de `MATERIAL_TOPICS` o `ITEM_TOPICS` en `src/components/crafting-guide/topics.tsx`.
 
 - El `id` de cada pestaña va en la URL (`/crafteo/materiales#mapa`) para compartirla.
 - `newGroup: true` dibuja una línea separadora antes de esa pestaña.
 - Para sumar una pestaña: un componente en `src/components/crafting-guide/`, una línea en la lista que corresponda y
   sus textos en `src/i18n/en.ts`.
 
-## Armas y armaduras
+## Armas, armaduras y joyería
+
+`GearGuide.tsx`. Se navega en dos pasos que se ven distintos a propósito (antes eran tres filas de botones iguales y
+mareaba): **qué craftear** (pestañas de arriba) y **de dónde sale** (índice al costado, agrupado; en pantallas chicas,
+un desplegable). No sumar una tercera fila: un jefe o conjunto nuevo es otra entrada en `GEAR`.
+
+- La URL guarda los dos: `#armaduras/thorkul`. Los links viejos (`#jefes`, `#superjefes`, `#magnanita`) siguen andando.
+- Al cambiar de tipo sigue en el mismo jefe si tiene algo de ese tipo. La subclase también se mantiene.
 
 ### Armas de jefes
 

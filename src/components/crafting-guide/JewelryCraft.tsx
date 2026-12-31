@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
 import { Card } from '@/components/ui/Card';
 import type { TFunction } from '@/i18n/I18nProvider';
 import { rich } from '@/i18n/I18nProvider';
@@ -17,28 +16,11 @@ const row = 'flex justify-between gap-3 text-sm';
 const toneOf = (s: JewelSource) => (s.realm ? REALM[s.realm] : NEUTRAL_TONE);
 
 /** Joyas de jefes, eventos y mercader. Los datos salen de craft-jewelry.ts, igual que las precargadas de /joyeria. */
-export function JewelryCraft({ t }: { t: TFunction }) {
-  const [id, setId] = useState(JEWEL_SOURCES[0].id);
-  const source = JEWEL_SOURCES.find((s) => s.id === id)!;
+export function JewelryCraft({ sourceId, t }: { sourceId: string; t: TFunction }) {
+  const source = JEWEL_SOURCES.find((s) => s.id === sourceId)!;
 
   return (
     <>
-      <nav className="flex flex-wrap gap-0.5 rounded-md border border-zinc-800 bg-zinc-900 p-0.5 sm:w-fit" aria-label={t('Dónde se consigue')}>
-        {JEWEL_SOURCES.map((s) => (
-          <button
-            key={s.id}
-            onClick={() => setId(s.id)}
-            aria-pressed={s.id === id}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded text-sm font-medium transition-colors cursor-pointer ${
-              s.id === id ? toneOf(s).pill : 'text-zinc-300 hover:text-zinc-100'
-            }`}
-          >
-            {s.realm && <span className={`h-2 w-2 rounded-full ${toneOf(s).dot}`} aria-hidden />}
-            {t(s.name)}
-          </button>
-        ))}
-      </nav>
-
       <Card>
         <p className="text-base text-zinc-200">{t(source.intro)}</p>
         <p className="mt-1.5 text-sm text-zinc-400">
@@ -48,7 +30,7 @@ export function JewelryCraft({ t }: { t: TFunction }) {
         </p>
       </Card>
 
-      <div key={source.id} className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         {source.jewels.map((j) => <JewelCard key={j.id} source={source} jewel={j} t={t} />)}
       </div>
 
