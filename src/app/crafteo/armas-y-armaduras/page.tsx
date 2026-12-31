@@ -7,7 +7,7 @@ export default function GearPage() {
   return (
     <GuidePage
       title="Armas y armaduras"
-      description="Qué pide cada arma y armadura que se craftea, con sus stats."
+      description="Qué pide cada arma y armadura que se craftea, con sus datos."
       topics={GEAR_TOPICS}
     />
   );

@@ -134,7 +134,7 @@ export function ArmorComparison({ sets, armorClass }: ArmorComparisonProps) {
                   <tr className="border-b border-zinc-800 text-sm text-zinc-400 text-left">
                     <th className="py-1 px-2">{t("Set")}</th>
                     {allBonusTypes.map((dt) => (
-                      <th key={dt} className="py-1 px-2 text-right">{ARMOR_BONUS_LABELS[dt as keyof typeof ARMOR_BONUS_LABELS] ?? dt}</th>
+                      <th key={dt} className="py-1 px-2 text-right">{t(ARMOR_BONUS_LABELS[dt as keyof typeof ARMOR_BONUS_LABELS] ?? dt)}</th>
                     ))}
                   </tr>
                 </thead>

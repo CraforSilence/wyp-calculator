@@ -7,7 +7,7 @@ import { ArmorSetIcon } from '@/components/icons/ArmorSetIcon';
 import type { ArmorBonus, CatalogArmorSet } from '@/types/armor';
 import type { Subclase } from '@/types/character';
 import { useT } from '@/i18n/I18nProvider';
-import { signedValue } from '@/lib/bonusDisplay';
+import { bonusName, bonusValue } from '@/lib/bonusDisplay';
 
 export interface ArmorBestFlags {
   received: boolean;
@@ -110,7 +110,7 @@ export function ArmorCompareCard({
       <div className="mt-3 pt-2 border-t border-zinc-800 flex flex-wrap gap-x-3 gap-y-1">
         {sorted.map((b) => (
           <span key={b.type} className={`text-sm ${DEFENSIVE.has(b.type) ? 'text-zinc-200' : 'text-zinc-400'}`}>
-            <BonusIcon bonus={b.type} /> {t(ARMOR_BONUS_LABELS[b.type])}: <span className="font-medium text-amber-300">{signedValue(b.value)}</span>
+            <BonusIcon bonus={b.type} /> {bonusName(t(ARMOR_BONUS_LABELS[b.type]))} <span className="font-medium text-amber-300">{bonusValue(ARMOR_BONUS_LABELS[b.type], b.value)}</span>
           </span>
         ))}
         {sorted.length === 0 && <span className="text-sm text-zinc-500">{t('Sin bonus')}</span>}

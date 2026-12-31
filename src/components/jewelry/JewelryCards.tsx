@@ -1,7 +1,7 @@
 'use client';
 
 import { JEWELRY_BONUS_LABELS } from '@/lib/engine/constants';
-import { signedValue } from '@/lib/bonusDisplay';
+import { bonusName, bonusValue } from '@/lib/bonusDisplay';
 import { Badge } from '@/components/ui/Badge';
 import { CardActions } from '@/components/ui/CardActions';
 import { BonusIcon } from '@/components/icons/StatIcons';
@@ -41,11 +41,11 @@ export function JewelryCards({ items, onEdit, onDelete, onDuplicate, onShare, on
             <ul className="my-3 space-y-1.5 border-t border-zinc-800 pt-3">
               {item.bonuses.map((b, i) => (
                 <li key={i} className="flex items-center justify-between gap-3 text-base">
-                  <span className="min-w-0 text-zinc-300"><BonusIcon bonus={b.type} /> {t(JEWELRY_BONUS_LABELS[b.type])}</span>
-                  <span className="shrink-0 font-semibold tabular-nums text-amber-300">{signedValue(b.value)}</span>
+                  <span className="min-w-0 text-zinc-300"><BonusIcon bonus={b.type} /> {bonusName(t(JEWELRY_BONUS_LABELS[b.type]))}</span>
+                  <span className="shrink-0 font-semibold tabular-nums text-amber-300">{bonusValue(JEWELRY_BONUS_LABELS[b.type], b.value)}</span>
                 </li>
               ))}
-              {item.bonuses.length === 0 && <li className="text-sm text-zinc-500">{t('Sin bonuses')}</li>}
+              {item.bonuses.length === 0 && <li className="text-sm text-zinc-500">{t('Sin bonus')}</li>}
             </ul>
 
             <div className="mt-auto flex justify-end">

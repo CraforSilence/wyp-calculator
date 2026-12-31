@@ -248,7 +248,7 @@ export const JEWELRY_BONUS_LABELS: Record<JewelryBonusType, string> = {
   dano_hielo: 'Daño Hielo',
   dano_fuego: 'Daño Fuego',
   vida: 'Vida',
-  mana: 'Mana',
+  mana: 'Maná',
   STR: 'Fuerza',
   DXT: 'Destreza',
   INT: 'Inteligencia',
@@ -267,7 +267,7 @@ export const JEWELRY_BONUS_LABELS: Record<JewelryBonusType, string> = {
 // Categorías de bonus de joyería para el resumen
 export const JEWELRY_BONUS_CATEGORIES: Record<string, JewelryBonusType[]> = {
   'Daño': ['dano_punzante', 'dano_aplastante', 'dano_cortante', 'dano_electrico', 'dano_hielo', 'dano_fuego'],
-  'Stats': ['STR', 'DXT', 'INT', 'CON', 'classAttribute'],
+  'Atributos': ['STR', 'DXT', 'INT', 'CON', 'classAttribute'],
   'Velocidad': ['attackSpeed', 'castSpeed'],
   'Combate': ['critChance'],
   'Defensa': ['reduccionMelee', 'reduccionRango'],
@@ -294,7 +294,7 @@ export const SHIELD_ONLY_BONUS_TYPES: ArmorBonusType[] = ['bloqueo'];
 // Labels para bonus de armadura
 export const ARMOR_BONUS_LABELS: Record<ArmorBonusType, string> = {
   vida: 'Vida',
-  mana: 'Mana',
+  mana: 'Maná',
   constitucion: 'Constitución',
   fuerza: 'Fuerza',
   concentracion: 'Concentración',

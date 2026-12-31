@@ -1,5 +1,6 @@
 'use client';
 
+import { bonusName, bonusValue } from '@/lib/bonusDisplay';
 import { useBuildDamage } from '@/hooks/useBuildDamage';
 import { useCharacter } from '@/hooks/useCharacter';
 import { aggregateJewelryBonuses } from '@/hooks/useJewelry';
@@ -126,7 +127,7 @@ export function DamagePanel({ calc: c, subclase, jewelry = null, title }: {
             <div className="flex flex-wrap gap-1">
               {jewelryEntries.map((dt) => (
                 <span key={dt} className="rounded border border-zinc-700 bg-zinc-800/60 px-1.5 py-0.5 text-sm text-zinc-200">
-                  {t(JEWELRY_BONUS_LABELS[dt])} <span className="text-amber-300 font-semibold">+{jBonus[dt]}</span>
+                  {bonusName(t(JEWELRY_BONUS_LABELS[dt]))} <span className="text-amber-300 font-semibold">{bonusValue(JEWELRY_BONUS_LABELS[dt], jBonus[dt] ?? 0)}</span>
                 </span>
               ))}
             </div>

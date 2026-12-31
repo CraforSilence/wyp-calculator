@@ -7,7 +7,7 @@ import { useToast } from '@/components/ui/Toast';
 import { SubclassIcon } from '@/components/icons/CharacterIcons';
 import { JEWELRY_BONUS_LABELS } from '@/lib/engine/constants';
 import { ATTR_LABELS } from '@/lib/character';
-import { bonusText } from '@/lib/bonusDisplay';
+import { bonusName, bonusValue } from '@/lib/bonusDisplay';
 import {
   MAX_SAVED, RESTORE_KEYS, SIM_PARTS, diffPct, freeSlot, type SavedSim, type SimPart, type SimSide, type SimSnapshot,
 } from '@/lib/simCompare';
@@ -138,8 +138,8 @@ function HitBars({ row, max }: { row: Row; max: number }) {
 interface Item { id: string; name: string; value: string }
 
 const jewelryItems = (list: SimSnapshot['joyeria'], t: TFunction): Item[] => Object.entries(list).map(([k, v]) => {
-  const [name, value] = bonusText(t(JEWELRY_BONUS_LABELS[k as JewelryBonusType] ?? k), v);
-  return { id: k, name, value };
+  const label = JEWELRY_BONUS_LABELS[k as JewelryBonusType] ?? k;
+  return { id: k, name: bonusName(t(label)), value: bonusValue(label, v) };
 });
 
 /** Lo que se muestra en cada parte: un texto o una lista. */

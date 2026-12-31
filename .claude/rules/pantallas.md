@@ -17,3 +17,6 @@ paths:
 - Para elegir o filtrar por subclase, `SubclassFilter` (o `SubclassCards` en Personaje): las seis directo, sin pasar por la clase. La clase sale de `claseDe()`. Las armas sí se filtran por clase.
 - Cada parte de un paso del Build va en un `GuideStep`: número, qué hacer en una o dos frases y estado (Listo, Falta, Opcional, Se calcula solo).
 - El resultado de una simulación guarda con qué se hizo (`regnum-sim-*-meta`): si entra un dato nuevo al cálculo, sumarlo a `signature()` para que avise cuando queda viejo. Si además se compara, va en `partes` de la foto (`src/lib/simCompare.ts`).
+- Un bonus se muestra con `bonusName` y `bonusValue` ("Chance de Crítico +15%"); la etiqueta con "%" queda solo para los selectores.
+- Borrar algo del usuario ofrece Deshacer (`toast` con acción) o pide confirmación diciendo qué se pierde.
+- Una página nueva lleva su `layout.tsx` con título y descripción.

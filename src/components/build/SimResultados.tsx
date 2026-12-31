@@ -237,7 +237,7 @@ export function SimResultados({ result, weaponStats, defensive = false }: SimRes
         const critObservedPct = Math.round((result.critsLanded / result.hits.length) * 100);
         const ability = hasWeaponAbility(weaponStats) ? <WeaponAbility result={weaponStats} /> : null;
         return (
-          <Card title={<span>{t('Estadísticas del arma')}<HelpTip text={t('Base = stats del arma con tu joyería, sin defensas (Comparar muestra el arma sola, sin joyería). Vs enemigo = daño final de la simulación; el DPS vs enemigo es el DPS efectivo escalado por el % de daño que pasa las defensas.')} /></span>}>
+          <Card title={<span>{t('Estadísticas del arma')}<HelpTip text={t('Base = datos del arma con tu joyería, sin defensas (Comparar muestra el arma sola, sin joyería). Vs enemigo = daño final de la simulación; el DPS vs enemigo es el DPS efectivo escalado por el % de daño que pasa las defensas.')} /></span>}>
             <div className="overflow-x-auto">
               <table className="w-full text-base">
                 <thead>

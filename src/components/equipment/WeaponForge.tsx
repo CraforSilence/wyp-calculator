@@ -225,8 +225,8 @@ export function WeaponForge({ forge }: { forge: ForgeBox }) {
 
       <p className="text-sm text-zinc-400 mt-3">
         {isOwnClass
-          ? t('El resumen usa los stats de tu personaje.')
-          : t('El resumen usa los stats de tu personaje, que no es {clase}: los números no van a servir de mucho.', { clase: t(forge.claseRequerida) })}
+          ? t('El resumen usa los atributos de tu personaje.')
+          : t('El resumen usa los atributos de tu personaje, que no es {clase}: los números no van a servir de mucho.', { clase: t(forge.claseRequerida) })}
       </p>
     </Card>
   );

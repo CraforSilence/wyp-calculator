@@ -95,7 +95,7 @@ export function ExtraPieceEditor({ slot, piece, onChange, onReset }: ExtraPieceE
         </div>
       </div>
       <div>
-        <span className="text-sm text-zinc-400 mb-1 block">{t("Bonuses")}</span>
+        <span className="text-sm text-zinc-400 mb-1 block">{t('Bonus')}</span>
         <ArmorBonusSlots
           bonuses={piece.bonuses}
           slot={slot}

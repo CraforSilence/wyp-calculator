@@ -19,7 +19,7 @@ import { formatHms } from '@/data/upgrades';
 import { QUALITY_STYLES } from '@/components/armor/ArmorPieceSummary';
 import { BonusIcon, DamageIcon } from '@/components/icons/StatIcons';
 import { LabelWithIcon, DAMAGE_TEXT_COLOR } from '@/components/ui/LabelWithIcon';
-import { signedValue } from '@/lib/bonusDisplay';
+import { bonusName, bonusValue } from '@/lib/bonusDisplay';
 import { armorPieceIcon } from '@/lib/armorIcons';
 import { SubclassFilter } from '@/components/character/SubclassFilter';
 import { claseDe } from '@/lib/engine/constants';
@@ -50,7 +50,7 @@ function pieceBonus(b: ArmorBonus): [string, string] {
     case 'velocidadIncantacion': return ['Velocidad de invocación', `+${b.value}%`];
     case 'reduccionMelee': return ['Daño melee recibido', `-${b.value}%`];
     case 'bloqueo': return ['Bloqueo', `+${b.value}`];
-    default: return [ARMOR_BONUS_LABELS[b.type], signedValue(b.value)];
+    default: return [bonusName(ARMOR_BONUS_LABELS[b.type]), bonusValue(ARMOR_BONUS_LABELS[b.type], b.value)];
   }
 }
 
@@ -178,8 +178,8 @@ function SetSummary({ boss, sub, t }: { boss: BossArmorBoss; sub: Subclase; t: T
             <ul className="mt-1 space-y-0.5">
               {main.bonusConjunto.map((b) => (
                 <li key={b.type} className={row}>
-                  <span className="text-sky-200"><BonusIcon bonus={b.type} /> {t(ARMOR_BONUS_LABELS[b.type])}</span>
-                  <span className="font-semibold text-sky-200 tabular-nums">{signedValue(b.value)}</span>
+                  <span className="text-sky-200"><BonusIcon bonus={b.type} /> {bonusName(t(ARMOR_BONUS_LABELS[b.type]))}</span>
+                  <span className="font-semibold text-sky-200 tabular-nums">{bonusValue(ARMOR_BONUS_LABELS[b.type], b.value)}</span>
                 </li>
               ))}
             </ul>

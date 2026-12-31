@@ -1,6 +1,6 @@
 'use client';
 
-import { bonusSelectOptions } from '@/lib/bonusDisplay';
+import { bonusSelectOptions, bonusName, bonusValue } from '@/lib/bonusDisplay';
 import { BonusIcon } from '@/components/icons/StatIcons';
 import { IconSelect } from '@/components/ui/IconSelect';
 import { Card } from '@/components/ui/Card';
@@ -171,8 +171,8 @@ export function EnemyJewelryEditor({ jewelry, onUpdate }: EnemyJewelryEditorProp
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-base">
                     {catEntries.map((dt) => (
                       <div key={dt}>
-                        <span className="text-zinc-300">{t(JEWELRY_BONUS_LABELS[dt])}:</span>{' '}
-                        <span className="text-red-400 font-semibold">+{totals[dt]}</span>
+                        <span className="text-zinc-300">{bonusName(t(JEWELRY_BONUS_LABELS[dt]))}</span>{' '}
+                        <span className="text-red-400 font-semibold">{bonusValue(JEWELRY_BONUS_LABELS[dt], totals[dt] ?? 0)}</span>
                       </div>
                     ))}
                   </div>

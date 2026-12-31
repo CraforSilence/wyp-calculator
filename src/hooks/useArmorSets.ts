@@ -3,7 +3,7 @@
 import { useCallback, useMemo } from 'react';
 import { useLocalStorage } from './useLocalStorage';
 import { CATALOG_ARMOR_SETS } from '@/data/catalog-armor';
-import { generateId } from '@/lib/utils';
+import { generateId, insertAt } from '@/lib/utils';
 import type { CatalogArmorSet } from '@/types/armor';
 
 /** Sets de armadura personalizados creados por el usuario */
@@ -56,14 +56,18 @@ export function useArmorSets() {
     }
   }, [setOverrides, setCustomSets]);
 
-  const deleteSet = useCallback((id: string) => {
+  /** Borra uno propio y devuelve cómo deshacerlo. Los precargados no se borran: se ocultan. */
+  const deleteSet = useCallback((id: string): (() => void) => {
     const isDefault = CATALOG_ARMOR_SETS.some((s) => s.id === id);
     if (isDefault) {
-      setHiddenIds((prev) => [...prev, id]);
-    } else {
-      setCustomSets((prev) => prev.filter((s) => s.id !== id));
+      setHiddenIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+      return () => setHiddenIds((prev) => prev.filter((x) => x !== id));
     }
-  }, [setHiddenIds, setCustomSets]);
+    const index = customSets.findIndex((s) => s.id === id);
+    const removed = customSets[index];
+    setCustomSets((prev) => prev.filter((s) => s.id !== id));
+    return () => { if (removed) setCustomSets((prev) => (prev.some((s) => s.id === id) ? prev : insertAt(prev, index, removed))); };
+  }, [customSets, setHiddenIds, setCustomSets]);
 
   const hideSet = useCallback((id: string) => {
     setHiddenIds((prev) => prev.includes(id) ? prev : [...prev, id]);
@@ -73,13 +77,19 @@ export function useArmorSets() {
     setHiddenIds((prev) => prev.filter((x) => x !== id));
   }, [setHiddenIds]);
 
-  const resetSet = useCallback((id: string) => {
+  /** Vuelve un precargado a su versión original y devuelve cómo deshacerlo. */
+  const resetSet = useCallback((id: string): (() => void) => {
+    const edited = overrides[id];
     setOverrides((prev) => {
       const next = { ...prev };
       delete next[id];
       return next;
     });
-  }, [setOverrides]);
+    return () => { if (edited) setOverrides((prev) => ({ ...prev, [id]: edited })); };
+  }, [overrides, setOverrides]);
+
+  /** Muestra los ocultos sin tocar lo editado ni lo propio. */
+  const showAll = useCallback(() => setHiddenIds([]), [setHiddenIds]);
 
   const resetAll = useCallback(() => {
     setCustomSets([]);
@@ -105,6 +115,8 @@ export function useArmorSets() {
   }, [overrides]);
 
   const hiddenCount = hiddenIds.length;
+  /** Qué se pierde al volver a los de fábrica */
+  const changes = { propios: customSets.length, editados: Object.keys(overrides).length, ocultos: hiddenCount };
 
   return {
     sets,
@@ -116,6 +128,8 @@ export function useArmorSets() {
     showSet,
     resetSet,
     resetAll,
+    showAll,
+    changes,
     duplicateAsCustom,
     isModified,
     hiddenIds,

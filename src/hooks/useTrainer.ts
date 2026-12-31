@@ -2,7 +2,7 @@
 
 import { useCallback } from 'react';
 import { useLocalStorage } from './useLocalStorage';
-import { generateId } from '@/lib/utils';
+import { generateId, insertAt } from '@/lib/utils';
 import { emptySetup, normalizeSetup, type SavedTrainerSetup, type TrainerSetup } from '@/lib/trainer';
 
 /** Lo que está abierto en el entrenador */
@@ -43,10 +43,16 @@ export function useTrainer() {
     setLoadedId(id);
   }, [saved, setCurrentRaw, setLoadedId]);
 
-  const remove = useCallback((id: string) => {
+  /** Borra un setup guardado y devuelve cómo deshacerlo */
+  const remove = useCallback((id: string): (() => void) => {
+    const index = saved.findIndex((s) => s.id === id);
+    const removed = saved[index];
     setSaved((prev) => prev.filter((s) => s.id !== id));
     if (loadedId === id) setLoadedId(null);
-  }, [loadedId, setSaved, setLoadedId]);
+    return () => {
+      if (removed) setSaved((prev) => (prev.some((s) => s.id === id) ? prev : insertAt(prev, index, removed)));
+    };
+  }, [saved, loadedId, setSaved, setLoadedId]);
 
   /** Setup nuevo en blanco: deja de estar atado al guardado que estaba abierto */
   const reset = useCallback((setup: TrainerSetup) => {

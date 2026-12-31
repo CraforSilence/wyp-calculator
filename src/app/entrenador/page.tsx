@@ -325,7 +325,7 @@ export default function EntrenadorPage() {
                         <div className="text-xs text-zinc-400">{t(s.setup.subclase)} · {t('nivel')} {s.setup.nivel}</div>
                       </button>
                       <Button size="sm" variant="ghost" onClick={() => share('trainer', toSharePayload(s.setup, s.nombre))}>{t('Compartir')}</Button>
-                      <Button size="sm" variant="danger-ghost" onClick={() => { remove(s.id); toast(t('Setup borrado'), 'info'); }} aria-label={t('Borrar {nombre}', { nombre: s.nombre })}>✕</Button>
+                      <Button size="sm" variant="danger-ghost" onClick={() => { const undo = remove(s.id); toast(t('Setup borrado'), 'info', { label: t('Deshacer'), onClick: undo }); }} aria-label={t('Borrar {nombre}', { nombre: s.nombre })}>✕</Button>
                     </li>
                   ))}
                 </ul>

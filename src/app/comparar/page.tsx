@@ -183,7 +183,7 @@ export default function CompararPage() {
         <div className="grid gap-3 sm:grid-cols-3">
           <HowToStep n={1} done={selected.length >= 2} title={t("Elegí 2 o más armas")} text={t("Buscalas en la lista de abajo y tocá +.")} />
           <HowToStep n={2} done={false} title={t("Mirá el veredicto")} text={t("Te dice cuál rinde más por segundo, cuál pega más fuerte y cuál es más rápida.")} />
-          <HowToStep n={3} done={false} title={t("Revisá el detalle")} text={t("Cada card y el cuadro muestran de dónde sale cada número. En verde, el mejor.")} />
+          <HowToStep n={3} done={false} title={t("Revisá el detalle")} text={t("Cada tarjeta y el cuadro muestran de dónde sale cada número. En verde, el mejor.")} />
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pt-3 border-t border-amber-500/20">
           <span className="text-sm text-zinc-300">{t("Calcular con:")}</span>
@@ -207,8 +207,8 @@ export default function CompararPage() {
             {t(applyJewelry
               ? t('Incluye los bonus de tu joyería del Build.')
               : hasJewelry
-                ? t('Arma contra arma con los stats de tu personaje, sin joyería.')
-                : 'Arma contra arma con los stats de tu personaje. No tenés joyería cargada en el Build.')}
+                ? t('Arma contra arma con los atributos de tu personaje, sin joyería.')
+                : 'Arma contra arma con los atributos de tu personaje. No tenés joyería cargada en el Build.')}
           </span>
         </div>
         {showArrows && (

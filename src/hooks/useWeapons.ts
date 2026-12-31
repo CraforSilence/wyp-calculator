@@ -3,7 +3,7 @@
 import { useCallback, useMemo } from 'react';
 import { useLocalStorage } from './useLocalStorage';
 import { DEFAULT_WEAPONS } from '@/data/default-weapons';
-import { generateId } from '@/lib/utils';
+import { generateId, insertAt } from '@/lib/utils';
 import type { Weapon } from '@/types/weapon';
 
 /** Armas personalizadas creadas por el usuario */
@@ -65,15 +65,19 @@ export function useWeapons() {
     }
   }, [setOverrides, setTempWeapons]);
 
-  const deleteWeapon = useCallback((id: string) => {
+  /** Borra uno propio y devuelve cómo deshacerlo. Los precargados no se borran: se ocultan. */
+  const deleteWeapon = useCallback((id: string): (() => void) => {
     const isDefault = DEFAULT_WEAPONS.some((w) => w.id === id);
     if (isDefault) {
       // Can't delete defaults, only hide
-      setHiddenIds((prev) => [...prev, id]);
-    } else {
-      setTempWeapons((prev) => prev.filter((w) => w.id !== id));
+      setHiddenIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+      return () => setHiddenIds((prev) => prev.filter((x) => x !== id));
     }
-  }, [setHiddenIds, setTempWeapons]);
+    const index = tempWeapons.findIndex((w) => w.id === id);
+    const removed = tempWeapons[index];
+    setTempWeapons((prev) => prev.filter((w) => w.id !== id));
+    return () => { if (removed) setTempWeapons((prev) => (prev.some((w) => w.id === id) ? prev : insertAt(prev, index, removed))); };
+  }, [tempWeapons, setHiddenIds, setTempWeapons]);
 
   const hideWeapon = useCallback((id: string) => {
     setHiddenIds((prev) => prev.includes(id) ? prev : [...prev, id]);
@@ -83,13 +87,19 @@ export function useWeapons() {
     setHiddenIds((prev) => prev.filter((x) => x !== id));
   }, [setHiddenIds]);
 
-  const resetWeapon = useCallback((id: string) => {
+  /** Vuelve un precargado a su versión original y devuelve cómo deshacerlo. */
+  const resetWeapon = useCallback((id: string): (() => void) => {
+    const edited = overrides[id];
     setOverrides((prev) => {
       const next = { ...prev };
       delete next[id];
       return next;
     });
-  }, [setOverrides]);
+    return () => { if (edited) setOverrides((prev) => ({ ...prev, [id]: edited })); };
+  }, [overrides, setOverrides]);
+
+  /** Muestra los ocultos sin tocar lo editado ni lo propio. */
+  const showAll = useCallback(() => setHiddenIds([]), [setHiddenIds]);
 
   const resetAll = useCallback(() => {
     setTempWeapons([]);
@@ -115,6 +125,8 @@ export function useWeapons() {
   }, [overrides]);
 
   const hiddenCount = hiddenIds.length;
+  /** Qué se pierde al volver a los de fábrica */
+  const changes = { propios: tempWeapons.length, editados: Object.keys(overrides).length, ocultos: hiddenCount };
   const customCount = tempWeapons.length;
 
   return {
@@ -127,6 +139,8 @@ export function useWeapons() {
     showWeapon,
     resetWeapon,
     resetAll,
+    showAll,
+    changes,
     duplicateAsTemp,
     isModified,
     hiddenIds,

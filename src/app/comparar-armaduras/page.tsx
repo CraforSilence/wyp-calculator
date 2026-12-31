@@ -233,7 +233,7 @@ export default function CompararArmadurasPage() {
       />
       <p className="text-sm text-zinc-300">
         {attacker
-          ? t('{n} golpes de {arma} (promedio {prom} por golpe) con los stats y la joyería de tu Build. Cada set recibe exactamente los mismos golpes, así que la diferencia es solo la armadura.', { n: NUM_HITS, arma: attacker.weapon.nombre, prom: attacker.calc.danoPromedio })
+          ? t('{n} golpes de {arma} (promedio {prom} por golpe) con los atributos y la joyería de tu Build. Cada set recibe exactamente los mismos golpes, así que la diferencia es solo la armadura.', { n: NUM_HITS, arma: attacker.weapon.nombre, prom: attacker.calc.danoPromedio })
           : t('Cargá un arma en el Build o elegí una de la lista para ver los golpes contra cada set.')}
         {attacker?.withArrows && <> {t('Incluye tus flechas del Build ({flechas}).', { flechas: arrows.nombre })}</>}
         {attacker && !attacker.withArrows && isBow(attacker.weapon) && (

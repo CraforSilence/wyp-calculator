@@ -31,7 +31,7 @@ import { DamageIcon } from '@/components/icons/StatIcons';
 import { ArmorSetIcon } from '@/components/icons/ArmorSetIcon';
 import { armorSetOptions } from '@/components/armor/armorSetOptions';
 import { IconSelect } from '@/components/ui/IconSelect';
-import { signedValue } from '@/lib/bonusDisplay';
+import { bonusName, bonusValue } from '@/lib/bonusDisplay';
 import { armorPieceIcon } from '@/lib/armorIcons';
 
 // Orden intercalado: físicos a la izquierda, mágicos a la derecha en grid-cols-2
@@ -495,8 +495,8 @@ export function BuildArmadura() {
           <div className="flex flex-wrap gap-x-5 gap-y-1 text-base">
             {ARMOR_BONUS_TYPES.filter((dt) => bonusTotals[dt]).map((dt) => (
               <div key={dt}>
-                <span className="text-zinc-300">{t(ARMOR_BONUS_LABELS[dt])}:</span>{' '}
-                <span className="text-amber-300 font-semibold">{signedValue(bonusTotals[dt] ?? 0)}</span>
+                <span className="text-zinc-300">{bonusName(t(ARMOR_BONUS_LABELS[dt]))}</span>{' '}
+                <span className="text-amber-300 font-semibold">{bonusValue(ARMOR_BONUS_LABELS[dt], bonusTotals[dt] ?? 0)}</span>
               </div>
             ))}
           </div>

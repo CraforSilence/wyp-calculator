@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/Badge';
 import { useToast } from '@/components/ui/Toast';
 import { CATALOG_ARMOR_SETS } from '@/data/catalog-armor';
 import { ALL_SUBCLASES, ARMOR_CLASSES } from '@/lib/engine/constants';
+import { FactoryReset } from '@/components/ui/FactoryReset';
 import { ImportModal } from '@/components/ui/ImportModal';
 import { Modal } from '@/components/ui/Modal';
 import { useShare } from '@/components/ui/ShareProvider';
@@ -31,7 +32,7 @@ export default function ArmaduraPage() {
   const t = useT();
   const {
     sets, addSet, updateSet, deleteSet,
-    hideSet, showSet, resetSet, resetAll,
+    hideSet, showSet, resetSet, resetAll, showAll, changes,
     duplicateAsCustom, isModified, hiddenIds, hiddenCount,
   } = useArmorSets();
   const { toast } = useToast();
@@ -85,10 +86,10 @@ export default function ArmaduraPage() {
   const handleDelete = (set: CatalogArmorSet) => {
     if (set.isDefault) {
       hideSet(set.id);
-      toast(t("Set oculto"), 'info');
+      toast(t("Set oculto"), 'info', { label: t('Deshacer'), onClick: () => showSet(set.id) });
     } else {
-      deleteSet(set.id);
-      toast(t("Set eliminado"), 'info');
+      const undo = deleteSet(set.id);
+      toast(t("Set eliminado"), 'info', { label: t('Deshacer'), onClick: undo });
     }
     setSelectedKeys((prev) => prev.filter((x) => !x.startsWith(`${set.id}|`)));
   };
@@ -135,15 +136,14 @@ export default function ArmaduraPage() {
           <div className="flex gap-2">
             {hiddenCount > 0 && (
               <Button variant="ghost" size="sm" onClick={() => setShowHidden(!showHidden)}>
-                {showHidden ? t("Cerrar ocultas") : `Ocultas (${hiddenCount})`}
+                {showHidden ? t("Cerrar ocultas") : t('Ocultas ({n})', { n: hiddenCount })}
               </Button>
             )}
             {selectedKeys.length > 0 && (
               <Button variant="secondary" size="sm" onClick={() => setSelectedKeys([])}>
-                Deseleccionar ({selectedKeys.length})
+                {t('Deseleccionar ({n})', { n: selectedKeys.length })}
               </Button>
             )}
-            <Button variant="secondary" size="sm" onClick={resetAll}>{t("Reset todo")}</Button>
             <Button variant="secondary" size="sm" onClick={() => setShowImport(true)}>{t("Importar")}</Button>
             <Button size="sm" onClick={() => { setEditingSet(null); if (showForm) back(); else toForm(); setShowForm(!showForm); }}>
               {showForm ? t("Cerrar") : t("+ Nuevo set")}
@@ -191,7 +191,7 @@ export default function ArmaduraPage() {
                   onClick={() => showSet(id)}
                   className="px-3 py-1 rounded text-sm bg-zinc-800 text-zinc-300 border border-zinc-700 hover:border-amber-600 hover:text-amber-300 transition-colors cursor-pointer"
                 >
-                  {s.nombre} (mostrar)
+                  {s.nombre} ({t('mostrar')})
                 </button>
               );
             })}
@@ -253,7 +253,7 @@ export default function ArmaduraPage() {
               onDelete={handleDelete}
               onDuplicate={handleDuplicate}
               onShare={handleShare}
-              onReset={(set) => { resetSet(set.id); toast(t("Set reseteado"), 'info'); }}
+              onReset={(set) => { const undo = resetSet(set.id); toast(t("El set volvió a su versión original"), 'info', { label: t('Deshacer'), onClick: undo }); }}
               isModified={isModified}
               selectedKeys={selectedKeys}
               onToggleSelect={toggleSelect}
@@ -270,7 +270,7 @@ export default function ArmaduraPage() {
         {sets.length === 0 && (
           <div className="text-center py-12 text-zinc-400">
             <p>{t('Todos los sets están ocultos.')}</p>
-            <Button className="mt-4" onClick={resetAll}>{t("Mostrar todo")}</Button>
+            <Button className="mt-4" onClick={showAll}>{t("Mostrar todo")}</Button>
           </div>
         )}
       </div>
@@ -285,6 +285,8 @@ export default function ArmaduraPage() {
           />
         )}
       </Modal>
+
+      <FactoryReset changes={changes} onReset={resetAll} />
 
       <ImportModal
         open={showImport}

@@ -10,6 +10,7 @@ import { ViewToggle } from '@/components/ui/ViewToggle';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { useToast } from '@/components/ui/Toast';
+import { FactoryReset } from '@/components/ui/FactoryReset';
 import { ImportModal } from '@/components/ui/ImportModal';
 import { useShare } from '@/components/ui/ShareProvider';
 import { useShareImport } from '@/hooks/useShareImport';
@@ -25,7 +26,7 @@ export default function JoyeriaPage() {
   const t = useT();
   const {
     items, addItem, updateItem, deleteItem,
-    hideItem, showItem, resetItem, resetAll,
+    hideItem, showItem, resetItem, resetAll, changes,
     duplicateAsCustom, isModified, hiddenIds, hiddenCount,
   } = useJewelryItems();
   const { toast } = useToast();
@@ -76,10 +77,10 @@ export default function JoyeriaPage() {
   const handleDelete = (item: JewelryItem) => {
     if (item.isDefault) {
       hideItem(item.id);
-      toast(t("Joya oculta"), 'info');
+      toast(t("Joya oculta"), 'info', { label: t('Deshacer'), onClick: () => showItem(item.id) });
     } else {
-      deleteItem(item.id);
-      toast(t("Joya eliminada"), 'info');
+      const undo = deleteItem(item.id);
+      toast(t("Joya eliminada"), 'info', { label: t('Deshacer'), onClick: undo });
     }
   };
 
@@ -92,11 +93,8 @@ export default function JoyeriaPage() {
           <div className="flex gap-2">
             {hiddenCount > 0 && (
               <Button variant="ghost" size="sm" onClick={() => setShowHidden(!showHidden)}>
-                {showHidden ? t("Cerrar ocultas") : `Ocultas (${hiddenCount})`}
+                {showHidden ? t("Cerrar ocultas") : t('Ocultas ({n})', { n: hiddenCount })}
               </Button>
-            )}
-            {(customCount > 0 || hiddenCount > 0) && (
-              <Button variant="secondary" size="sm" onClick={resetAll}>{t("Reset todo")}</Button>
             )}
             <Button variant="secondary" size="sm" onClick={() => setShowImport(true)}>{t("Importar")}</Button>
             <Button size="sm" onClick={() => { setEditingItem(null); if (showForm) back(); else toForm(); setShowForm(!showForm); }}>
@@ -120,7 +118,7 @@ export default function JoyeriaPage() {
                   onClick={() => showItem(id)}
                   className="px-3 py-1 rounded text-sm bg-zinc-800 text-zinc-300 border border-zinc-700 hover:border-amber-600 hover:text-amber-300 transition-colors cursor-pointer"
                 >
-                  {j.nombre} (mostrar)
+                  {j.nombre} ({t('mostrar')})
                 </button>
               );
             })}
@@ -178,7 +176,7 @@ export default function JoyeriaPage() {
               onDelete={handleDelete}
               onDuplicate={(item) => { duplicateAsCustom(item.id); toast(t("Joya duplicada"), 'success'); }}
               onShare={handleShare}
-              onReset={(item) => { resetItem(item.id); toast(t("Joya reseteada"), 'info'); }}
+              onReset={(item) => { const undo = resetItem(item.id); toast(t("La joya volvió a su versión original"), 'info', { label: t('Deshacer'), onClick: undo }); }}
               isModified={isModified}
             />
           </section>
@@ -211,6 +209,8 @@ export default function JoyeriaPage() {
           </div>
         )}
       </div>
+
+      <FactoryReset changes={changes} onReset={resetAll} />
 
       <ImportModal
         open={showImport}

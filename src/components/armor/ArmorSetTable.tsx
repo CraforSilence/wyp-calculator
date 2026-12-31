@@ -6,7 +6,7 @@ import type { Subclase } from '@/types/character';
 import type { CatalogArmorSet, ArmorBonus, ArmorBonusType } from '@/types/armor';
 import type { DamageTypeName } from '@/types/weapon';
 import { useT } from '@/i18n/I18nProvider';
-import { signedValue } from '@/lib/bonusDisplay';
+import { bonusName, bonusValue } from '@/lib/bonusDisplay';
 import { armorSetIcon } from '@/lib/armorIcons';
 
 /**
@@ -167,8 +167,8 @@ export function ArmorSetTable({
                       <div className="flex flex-wrap gap-x-3 gap-y-0.5">
                         {allBonuses.map((b, i) => (
                           <span key={i} className="text-sm">
-                            <span className="text-zinc-300">{t(ARMOR_BONUS_LABELS[b.type])}:</span>{' '}
-                            <span className="font-medium text-amber-300">{signedValue(b.value)}</span>
+                            <span className="text-zinc-300">{bonusName(t(ARMOR_BONUS_LABELS[b.type]))}</span>{' '}
+                            <span className="font-medium text-amber-300">{bonusValue(ARMOR_BONUS_LABELS[b.type], b.value)}</span>
                           </span>
                         ))}
                         {allBonuses.length === 0 && hasMultipleSubclases && (
@@ -206,7 +206,7 @@ export function ArmorSetTable({
                       </svg>
                     </button>
                     {onReset && modified && (
-                      <button onClick={() => onReset(set)} className="p-1 text-zinc-400 hover:text-yellow-400 transition-colors" title={t("Resetear")}>
+                      <button onClick={() => onReset(set)} className="p-1 text-zinc-400 hover:text-yellow-400 transition-colors" title={t('Volver a la original')}>
                         <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                         </svg>

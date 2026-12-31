@@ -12,7 +12,7 @@ import type { Subclase } from '@/types/character';
 import { DEFAULT_ARMOR_SETS } from '@/data/default-armor';
 import { QUALITY_STYLES } from '@/components/armor/ArmorPieceSummary';
 import { BonusIcon, DamageIcon } from '@/components/icons/StatIcons';
-import { signedValue } from '@/lib/bonusDisplay';
+import { bonusName, bonusValue } from '@/lib/bonusDisplay';
 import { magnaniteIconBySubclase } from '@/lib/armorIcons';
 import {
   MAGNANITE_FACTS, MAGNANITE_ITEM, MAGNANITE_SETS, formatCraftTime, type MagnaniteSet,
@@ -119,8 +119,8 @@ function SetCard({ set, t }: { set: MagnaniteSet; t: TFunction }) {
           <ul className="mt-1 space-y-0.5">
             {armor.bonusConjunto.map((b) => (
               <li key={b.type} className={row}>
-                <span className="text-sky-200"><BonusIcon bonus={b.type} /> {t(ARMOR_BONUS_LABELS[b.type])}</span>
-                <span className="font-semibold text-sky-200 tabular-nums">{signedValue(b.value)}</span>
+                <span className="text-sky-200"><BonusIcon bonus={b.type} /> {bonusName(t(ARMOR_BONUS_LABELS[b.type]))}</span>
+                <span className="font-semibold text-sky-200 tabular-nums">{bonusValue(ARMOR_BONUS_LABELS[b.type], b.value)}</span>
               </li>
             ))}
           </ul>

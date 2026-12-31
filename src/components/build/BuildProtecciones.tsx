@@ -14,7 +14,7 @@ import type { ArmorSlot, ArmorBonusType } from '@/types/armor';
 import type { Clase } from '@/types/character';
 import { useT } from '@/i18n/I18nProvider';
 import { DamageIcon } from '@/components/icons/StatIcons';
-import { signedValue } from '@/lib/bonusDisplay';
+import { bonusName, bonusValue } from '@/lib/bonusDisplay';
 import { allArmorBonuses } from '@/lib/engine/armor';
 
 function getClase(subclase: string): Clase {
@@ -62,7 +62,7 @@ export function BuildProtecciones() {
   if (pieceCount === 0) {
     return (
       <p className="text-base text-zinc-400">
-        Configura piezas de armadura en la seccion &quot;Armadura&quot; para ver las protecciones.
+        {t('Cargá tu armadura para ver las protecciones.')}
       </p>
     );
   }
@@ -125,7 +125,7 @@ export function BuildProtecciones() {
             <tbody>
               {Object.entries(protection.perPiece).map(([slot, values]) => (
                 <tr key={slot} className="border-b border-zinc-800/50">
-                  <td className="py-1.5 pr-2 text-zinc-200">{ARMOR_SLOT_LABEL_OVERRIDES[clase]?.[slot as ArmorSlot] ?? ARMOR_SLOT_LABELS[slot as ArmorSlot] ?? slot}</td>
+                  <td className="py-1.5 pr-2 text-zinc-200">{t(ARMOR_SLOT_LABEL_OVERRIDES[clase]?.[slot as ArmorSlot] ?? ARMOR_SLOT_LABELS[slot as ArmorSlot] ?? slot)}</td>
                   {ALL_DAMAGE_TYPES.map((dt) => {
                     const v = values[dt] || 0;
                     const isPhysical = PHYSICAL_DAMAGE_TYPES.includes(dt);
@@ -244,8 +244,8 @@ export function BuildProtecciones() {
           <div className="flex flex-wrap gap-x-5 gap-y-1 text-base">
             {ARMOR_BONUS_TYPES.filter((dt) => bonusTotals[dt]).map((dt) => (
               <div key={dt}>
-                <span className="text-zinc-300">{t(ARMOR_BONUS_LABELS[dt])}:</span>{' '}
-                <span className="text-amber-300 font-semibold">{signedValue(bonusTotals[dt] ?? 0)}</span>
+                <span className="text-zinc-300">{bonusName(t(ARMOR_BONUS_LABELS[dt]))}</span>{' '}
+                <span className="text-amber-300 font-semibold">{bonusValue(ARMOR_BONUS_LABELS[dt], bonusTotals[dt] ?? 0)}</span>
               </div>
             ))}
           </div>

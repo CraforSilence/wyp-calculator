@@ -10,7 +10,7 @@ import { CardActions } from '@/components/ui/CardActions';
 import { BonusIcon, DamageIcon } from '@/components/icons/StatIcons';
 import { getTotalBonuses, setForSubclass, setProtection, type ArmorSetTableProps } from './ArmorSetTable';
 import { useT } from '@/i18n/I18nProvider';
-import { signedValue } from '@/lib/bonusDisplay';
+import { bonusName, bonusValue } from '@/lib/bonusDisplay';
 import { armorPieceIcon, armorSetIcon } from '@/lib/armorIcons';
 
 /** Los mismos sets que ArmorSetTable, en tarjetas como las de Armas. */
@@ -109,7 +109,7 @@ export function ArmorSetCards({
             <div className="mt-2 pt-2 border-t border-zinc-800 flex flex-wrap items-center gap-x-3 gap-y-1">
               {bonuses.map((b) => (
                 <span key={b.type} className="text-sm text-zinc-300">
-                  <BonusIcon bonus={b.type} /> {t(ARMOR_BONUS_LABELS[b.type])}: <span className="font-medium text-amber-300">{signedValue(b.value)}</span>
+                  <BonusIcon bonus={b.type} /> {bonusName(t(ARMOR_BONUS_LABELS[b.type]))} <span className="font-medium text-amber-300">{bonusValue(ARMOR_BONUS_LABELS[b.type], b.value)}</span>
                 </span>
               ))}
               {needsSubclase && <span className="text-sm text-zinc-400 italic">{t('Seleccioná la subclase')}</span>}
