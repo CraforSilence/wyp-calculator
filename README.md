@@ -13,14 +13,14 @@ Todo corre en el navegador: no hay cuentas ni servidor. Lo que cargás queda gua
 | `/` | Home: qué es la herramienta y acceso a cada sección |
 | `/build` | Build guiado en 4 pasos: personaje, arma y joyería, armadura y simulación contra un enemigo, con Escenario de poderes ([docs/ESCENARIO-PODERES.md](docs/ESCENARIO-PODERES.md)). Paneles fijos de "Daño por golpe" y "Estado de armadura". Acepta cualquier arma de la clase (ver abajo) |
 | `/armas` | Mis armas: precargadas y personalizadas, con bonus, gemas y muescas según la rareza. Filtro por clase, subclase y tipo ([docs/PRECARGADOS.md](docs/PRECARGADOS.md)) |
-| `/joyeria` | Mis joyas (anillos y amuleto, hasta 4 bonus) para precargar en el Build, con la joyería Warmaster precargada. Separadas en amuletos y anillos, en tarjetas o lista ([docs/LISTAS.md](docs/LISTAS.md)) |
+| `/joyeria` | Mis joyas (anillos y amuleto, hasta 4 bonus) para precargar en el Build, con 43 joyas precargadas y filtro por categoría (Warmaster, Épicos, Halloween, Fuerte, Momo, Aquantis, Supremus). Separadas en amuletos y anillos, en tarjetas o lista ([docs/LISTAS.md](docs/LISTAS.md)) |
 | `/armadura` | Sets de armadura separados por subclase, en tarjetas o lista, con comparación. Cada subclase usa su clase de armadura ([docs/LISTAS.md](docs/LISTAS.md), [docs/ARMADURA.md](docs/ARMADURA.md)) |
 | `/rankings` | Armas ordenadas por DPS, promedio, crítico o velocidad con tu personaje, con ficha de detalle |
 | `/comparar` | Hasta 5 armas lado a lado, con veredicto y cuadro comparativo (incluye el golpe crítico promedio). Con o sin la joyería y las flechas del Build |
 | `/comparar-armaduras` | Hasta 5 sets de armadura lado a lado contra los mismos golpes, con editor de escudo y brazalete. Los arcos pegan con las flechas del Build ([docs/ARMADURA.md](docs/ARMADURA.md)) |
 | `/entrenador` | Entrenador de poderes de las 6 subclases: puntos de disciplina y de poder como en el juego, setups guardados y compartibles (`WYP-T:`) |
 | `/crafteo` | Tabla de daño: (+X) de armas, arcos y báculos crafteados por material, calidad y rareza ([docs/CRAFTEO.md](docs/CRAFTEO.md)) |
-| `/crafteo/armas-y-armaduras` | Armas de superjefes, dragones y jefes de reino, y sets de Magnanita, con stats y receta ([docs/GUIA-CRAFTEO.md](docs/GUIA-CRAFTEO.md)) |
+| `/crafteo/armas-y-armaduras` | Armas, armaduras y joyería de jefes, eventos y mercader, con datos y receta. Se elige qué craftear y de dónde sale ([docs/GUIA-CRAFTEO.md](docs/GUIA-CRAFTEO.md)) |
 | `/crafteo/materiales` | Recetas de materiales con buscador, mapa de recolección, mejoras de material con desglose y simulador de mejora ([docs/GUIA-CRAFTEO.md](docs/GUIA-CRAFTEO.md)) |
 | `/crafteo/items` | Ítems de crafteo: Artefacto de Transmutación, con qué modificadores se cambian entre sí ([docs/GUIA-CRAFTEO.md](docs/GUIA-CRAFTEO.md)) |
 | `/guerra` | Estado de guerra de RA en vivo: fuertes, castillos, murallas, gemas y reliquias, con mapa propio |

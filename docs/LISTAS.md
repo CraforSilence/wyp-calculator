@@ -49,5 +49,5 @@ El cálculo está en [ARMADURA.md](ARMADURA.md).
 
 ## Pruebas
 
-- `e2e/joyeria.spec.ts`: vista principal, grupos, vista recordada, compartir y duplicar.
+- `e2e/joyeria.spec.ts`: vista principal, grupos, vista recordada, compartir, duplicar y filtro por categoría.
 - `e2e/search-filters.spec.ts`: búsqueda, filtros por subclase, sets de toda la clase y clase de armadura al comparar.

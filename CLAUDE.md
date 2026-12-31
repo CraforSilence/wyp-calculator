@@ -40,6 +40,9 @@ git config user.email "CraforSilence@users.noreply.github.com"
 - `dev`: se trabaja y se prueba acá.
 - `master`: producción. Recibe `dev` por PR, solo cuando el usuario lo pide.
 
+## Para retomar
+Lo que falta y lo próximo a hacer está en `docs/PENDIENTES.md`. Actualizarlo al cerrar una sesión.
+
 ## Al terminar una tarea
 Apenas una función o arreglo está terminado y probado, **se sube enseguida a `dev` en GitHub, sin pedir permiso**, con la skill `terminar`. Vale también si se trabajó en otra rama: tiene que quedar en `dev`. Solo se pide permiso si no se pudo probar. Los hooks de `.claude/` lo controlan: no saltearlos con `git push` directo.
 
