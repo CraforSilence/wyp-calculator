@@ -13,6 +13,7 @@ El menú **Crafteo** tiene cuatro páginas:
 `GuidePage.tsx`, y cada pestaña es una entrada de `ITEM_TOPICS` en `topics.tsx`.
 
 - Lo elegido va en la URL (`/crafteo/materiales#mapa/iron`) para compartirlo. Los links viejos (`#mapa`) siguen andando.
+- El menú de arriba y el inicio llevan directo al mapa (`/crafteo/materiales#mapa`, "Mapa de materiales").
 - La navegación de `materiales` y `armas-y-armaduras` es la misma: `CraftNav` (pestañas arriba, índice al costado, desplegable en
   celular). Los grupos de recetas están en `MATERIAL_GROUPS` (`src/data/materials.ts`).
 - Para sumar una pestaña: un componente en esa carpeta, una entrada en `KINDS`, `GEAR` o `ITEM_TOPICS` y

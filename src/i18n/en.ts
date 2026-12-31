@@ -1185,6 +1185,8 @@ export const EN: Record<string, string> = {
   'Resistencia a hielo': 'Cold resistance',
   'Apariencia: {arma}': 'Appearance: {arma}',
   'Materiales y mejoras': 'Materials and upgrades',
+  'Mapa de materiales': 'Materials map',
+  'En qué zonas de Regnum aparece cada material para recolectar.': 'Which zones of Regnum each material can be gathered in.',
   'Recetas de materiales del Craftmaster. Buscá un material o un ingrediente entre todas: por ejemplo "savia" muestra todo lo que lleva Savia de árbol. Tocá un ingrediente que también se craftea para ir a su receta.': 'Every material recipe from the Craftmaster. Search a material or an ingredient: for example "sap" shows everything that uses Tree sap. Tap an ingredient that is also crafted to jump to its recipe.',
   'Buscar material o ingrediente…': 'Search material or ingredient…',
   'Buscar material o ingrediente': 'Search material or ingredient',

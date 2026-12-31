@@ -41,6 +41,49 @@ test.describe('Crafteo: materiales y mejoras', () => {
     await expect(page).toHaveURL(/#mapa\/iron$/);
   });
 
+  test('el menú de arriba lleva directo al mapa, también estando en la misma página', async ({ page }) => {
+    const tab = (name: string) => page.getByRole('navigation', { name: 'Qué querés ver' }).getByRole('button', { name });
+    const menu = async (name: string) => {
+      await page.mouse.move(0, 600);
+      await page.locator('#main-nav').getByRole('button', { name: 'Crafteo' }).hover();
+      return page.getByRole('menuitem', { name });
+    };
+    await page.goto('/rankings');
+    await (await menu('Mapa de materiales')).click();
+    await expect(tab('Mapa')).toHaveAttribute('aria-pressed', 'true');
+    await expect(await menu('Mapa de materiales')).toHaveClass(/text-amber-300/);
+    await expect(page.getByRole('menuitem', { name: 'Materiales y mejoras' })).not.toHaveClass(/text-amber-300/);
+    await page.getByRole('menuitem', { name: 'Materiales y mejoras' }).click();
+    await expect(tab('Materiales')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('menuitem')).toHaveCount(0);
+    await (await menu('Mapa de materiales')).click();
+    await expect(tab('Mapa')).toHaveAttribute('aria-pressed', 'true');
+    await page.goBack();
+    await expect(tab('Materiales')).toHaveAttribute('aria-pressed', 'true');
+    // Las pestañas también cambian lo que marca el menú
+    await tab('Mapa').click();
+    await expect(await menu('Mapa de materiales')).toHaveClass(/text-amber-300/);
+  });
+
+  test('en celular el menú lleva al mapa y se cierra', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto(URL);
+    const button = page.getByRole('button', { name: 'Menú' });
+    // El primer toque puede caer antes de que la página responda
+    await expect(async () => {
+      if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
+      await expect(button).toHaveAttribute('aria-expanded', 'true', { timeout: 500 });
+    }).toPass();
+    // El menú entra en la pantalla: lo último se alcanza deslizando adentro
+    const last = page.locator('#main-nav').getByRole('button', { name: 'English' });
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await page.locator('#main-nav').getByRole('link', { name: 'Mapa de materiales' }).click();
+    await expect(page.getByRole('navigation', { name: 'Qué querés ver' }).getByRole('button', { name: 'Mapa' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#main-nav').getByRole('link', { name: 'Mapa de materiales' })).toHaveCount(0);
+  });
+
   test('los links viejos siguen llevando a lo mismo', async ({ page }) => {
     for (const [hash, tab] of [['materiales', 'Materiales'], ['mapa', 'Mapa'], ['mejoras', 'Mejoras'], ['simulador', 'Simular']]) {
       await page.goto('/');
