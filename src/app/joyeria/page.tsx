@@ -4,6 +4,8 @@ import { useState, useMemo } from 'react';
 import { useJewelryItems } from '@/hooks/useJewelryItems';
 import { useListView } from '@/hooks/useListView';
 import { JewelryForm } from '@/components/jewelry/JewelryForm';
+import { JewelryCategoryFilter } from '@/components/jewelry/JewelryCategory';
+import { jewelCategory, type JewelCategoryId } from '@/data/craft-jewelry';
 import { JewelryBySlot } from '@/components/jewelry/JewelryBySlot';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { ViewToggle } from '@/components/ui/ViewToggle';
@@ -37,9 +39,15 @@ export default function JoyeriaPage() {
   const [editingItem, setEditingItem] = useState<JewelryItem | null>(null);
   const [showHidden, setShowHidden] = useState(false);
   const [showImport, setShowImport] = useState(false);
+  const [category, setCategory] = useState<JewelCategoryId | null>(null);
 
   const allBaseItems = useMemo(() => items.filter((j) => j.isDefault), [items]);
   const allCustomItems = useMemo(() => items.filter((j) => !j.isDefault), [items]);
+
+  // Si se ocultan todas las de la categoría elegida, vuelve a mostrar todas
+  const inCategory = allBaseItems.filter((j) => jewelCategory(j.id)?.id === category);
+  const activeCategory = inCategory.length > 0 ? category : null;
+  const shownBase = activeCategory ? inCategory : allBaseItems;
 
   const { view, changeView } = useListView('regnum-jewelry-view');
 
@@ -169,9 +177,10 @@ export default function JoyeriaPage() {
               <h2 className="text-lg font-bold text-zinc-300">{t("Joyas base")}</h2>
               <Badge variant="info">{baseCount}</Badge>
             </div>
+            <JewelryCategoryFilter items={allBaseItems} value={activeCategory} onChange={setCategory} />
             <JewelryBySlot
               view={view}
-              items={allBaseItems}
+              items={shownBase}
               onEdit={handleEdit}
               onDelete={handleDelete}
               onDuplicate={(item) => { duplicateAsCustom(item.id); toast(t("Joya duplicada"), 'success'); }}

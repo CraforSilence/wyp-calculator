@@ -26,8 +26,22 @@ export type SourceJewel = {
   gold?: number;
 };
 
+export type JewelCategoryId = 'warmaster' | 'epicos' | 'halloween' | 'fuerte' | 'momo' | 'aquantis' | 'supremus';
+
+/** Categorías de las joyas precargadas, en el orden de los filtros de /joyeria (las definió el usuario). */
+export const JEWEL_CATEGORIES: { id: JewelCategoryId; label: string; detail?: string }[] = [
+  { id: 'warmaster', label: 'Warmaster' },
+  { id: 'epicos', label: 'Épicos', detail: 'Daen-Rha - Evendim - Thorkul' },
+  { id: 'halloween', label: 'Halloween', detail: 'Vare Eidahan' },
+  { id: 'fuerte', label: 'Fuerte', detail: 'Trelleborg - Algaros - Menirah' },
+  { id: 'momo', label: 'Momo' },
+  { id: 'aquantis', label: 'Aquantis' },
+  { id: 'supremus', label: 'Supremus', detail: 'Campeonato de Fútbol 2026' },
+];
+
 export type JewelSource = {
   id: string;
+  category: JewelCategoryId;
   name: string;
   /** Pinta la tarjeta con el color del reino del jefe */
   realm?: Realm;
@@ -52,7 +66,7 @@ function superboss(id: SuperbossId, jewels: Jewel[]): JewelSource {
     common('Lingote de acero fino', 5), loot(l.x60, 100), loot(l.raro, 6),
   ];
   return {
-    id, name, realm,
+    id, name, realm, category: 'epicos',
     intro: 'Dos anillos y un amuleto épicos por superjefe. Las tres joyas piden lo mismo.',
     nota: `${name}. Se craftea.`,
     jewels: jewels.map((j) => ({
@@ -132,7 +146,7 @@ export const JEWEL_SOURCES: JewelSource[] = [
     },
   ]),
   {
-    id: 'vare', name: 'Vare Eidahan', nota: 'Vare Eidahan. Se craftea.', namesCut: true,
+    id: 'vare', category: 'halloween', name: 'Vare Eidahan', nota: 'Vare Eidahan. Se craftea.', namesCut: true,
     intro: 'Dos amuletos con la misma receta: uno protege del daño a distancia y el otro del cuerpo a cuerpo.',
     jewels: [
       {
@@ -150,7 +164,7 @@ export const JEWEL_SOURCES: JewelSource[] = [
     ],
   },
   {
-    id: 'aquantis', name: 'Aquantis', nota: 'Aquantis. Se craftea.',
+    id: 'aquantis', category: 'aquantis', name: 'Aquantis', nota: 'Aquantis. Se craftea.',
     intro: 'Un anillo con el botín del Aquantis Soberano.',
     jewels: [
       {
@@ -163,7 +177,7 @@ export const JEWEL_SOURCES: JewelSource[] = [
     ],
   },
   {
-    id: 'momo', name: 'Rey Momo', nota: 'Rey Momo. Se craftea.',
+    id: 'momo', category: 'momo', name: 'Rey Momo', nota: 'Rey Momo. Se craftea.',
     intro: 'Dos anillos con la misma receta. Se craftean desde el nivel de crafting 8.',
     jewels: [
       {
@@ -181,7 +195,7 @@ export const JEWEL_SOURCES: JewelSource[] = [
     ],
   },
   {
-    id: 'supremus', name: 'Supremus', nota: 'Supremus (Campeonato de Fútbol 2026). Se craftea.',
+    id: 'supremus', category: 'supremus', name: 'Supremus', nota: 'Supremus (Campeonato de Fútbol 2026). Se craftea.',
     intro: 'Un anillo y un amuleto de nivel 60 del Campeonato de Fútbol 2026. Los emblemas salen de ese evento.',
     jewels: [
       {
@@ -199,7 +213,7 @@ export const JEWEL_SOURCES: JewelSource[] = [
     ],
   },
   {
-    id: 'mercader', name: 'Mercader', nota: 'Mercader (Trelleborg, Algaros, Menirah).',
+    id: 'mercader', category: 'fuerte', name: 'Mercader', nota: 'Mercader (Trelleborg, Algaros, Menirah).',
     intro: 'No se craftean: se compran con oro al mercader de Trelleborg, Algaros o Menirah.',
     jewels: [
       merchant('energetico', 'Anillo Energético', 'anillo', [{ type: 'castSpeed', value: 3 }, { type: 'mana', value: 75 }]),
@@ -231,6 +245,12 @@ export const SOURCE_JEWELRY: JewelryItem[] = JEWEL_SOURCES.flatMap((s) => s.jewe
 
 export function jewelIcon(id: string): string {
   return `/joyeria/${id}.webp?v=1`;
+}
+
+/** Categoría de una joya precargada, por su id. Las propias no tienen. */
+export function jewelCategory(id: string) {
+  const cat = id.startsWith('warmaster-') ? 'warmaster' : JEWEL_SOURCES.find((s) => s.jewels.some((j) => j.id === id))?.category;
+  return JEWEL_CATEGORIES.find((c) => c.id === cat);
 }
 
 /** De dónde sale una joya precargada, por su id (las notas las puede editar el usuario). */

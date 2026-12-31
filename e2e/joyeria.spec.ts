@@ -37,6 +37,26 @@ test.describe('Joyería', () => {
     for (const s of srcs) expect((await page.request.get(s)).status(), s).toBe(200);
   });
 
+  test('las joyas base se filtran por categoría, en tarjetas y en lista', async ({ page }) => {
+    await page.goto('/joyeria');
+    const filtro = page.getByRole('group', { name: 'Categoría' });
+    for (const [name, n] of [['Warmaster', 18], ['Épicos', 9], ['Halloween', 2], ['Fuerte', 9], ['Momo', 2], ['Aquantis', 1], ['Supremus', 2]] as const) {
+      await filtro.getByRole('button', { name }).click();
+      await expect(page.locator('main h4')).toHaveCount(n);
+      await expect(page.locator('main h4 + span')).toHaveText(Array(n).fill(name));
+    }
+    await filtro.getByRole('button', { name: 'Aquantis' }).click();
+    await page.getByRole('button', { name: 'Lista' }).click();
+    await expect(page.getByRole('cell', { name: 'Aquantis', exact: true })).toBeVisible();
+    await expect(page.locator('tbody tr')).toHaveCount(1);
+
+    // Al ocultar la única de la categoría vuelven a verse todas
+    await page.getByTitle('Ocultar').click();
+    await expect(filtro.getByRole('button', { name: 'Todas' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(filtro.getByRole('button', { name: 'Aquantis' })).toHaveCount(0);
+    await expect(page.locator('tbody tr')).toHaveCount(42);
+  });
+
   test('Crafteo muestra la receta de cada joya y el precio de las del mercader', async ({ page }) => {
     await page.goto('/crafteo/armas-y-armaduras#joyeria');
     await expect(page.getByRole('heading', { name: 'Anillo de furia ígnea' })).toBeVisible();

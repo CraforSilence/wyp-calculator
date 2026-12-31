@@ -5,6 +5,7 @@ import { JEWELRY_BONUS_LABELS } from '@/lib/engine/constants';
 import { BonusIcon } from '@/components/icons/StatIcons';
 import type { JewelryItem } from '@/types/jewelry';
 import { useT } from '@/i18n/I18nProvider';
+import { JewelryCategoryTag } from './JewelryCategory';
 import { JewelryIcon } from './JewelryIcon';
 
 const SLOT_LABELS: Record<string, string> = {
@@ -25,6 +26,8 @@ export interface JewelryTableProps {
 export function JewelryTable({ items, onEdit, onDelete, onDuplicate, onShare, onReset, isModified }: JewelryTableProps) {
   const t = useT();
   if (items.length === 0) return null;
+  // Las propias no tienen categoría: sin ninguna precargada, la columna no va
+  const withCategory = items.some((it) => it.isDefault);
 
   return (
     <div className="overflow-x-auto">
@@ -33,6 +36,7 @@ export function JewelryTable({ items, onEdit, onDelete, onDuplicate, onShare, on
           <tr className="border-b border-zinc-800 text-left">
             <th className="py-2 px-3 text-sm font-semibold text-zinc-400">{t("Nombre")}</th>
             <th className="py-2 px-3 text-sm font-semibold text-zinc-400">{t("Tipo")}</th>
+            {withCategory && <th className="py-2 px-3 text-sm font-semibold text-zinc-400">{t('Categoría')}</th>}
             <th className="py-2 px-3 text-sm font-semibold text-zinc-400">{t('Bonus')}</th>
             <th className="py-2 px-3 text-sm font-semibold text-zinc-400 w-10"></th>
           </tr>
@@ -59,6 +63,7 @@ export function JewelryTable({ items, onEdit, onDelete, onDuplicate, onShare, on
                   </div>
                 </td>
                 <td className="py-2 px-3 text-zinc-300">{t(SLOT_LABELS[item.slot])}</td>
+                {withCategory && <td className="py-2 px-3"><JewelryCategoryTag id={item.id} /></td>}
                 <td className="py-2 px-3">
                   <div className="flex flex-wrap gap-x-3 gap-y-0.5">
                     {item.bonuses.map((b, i) => (

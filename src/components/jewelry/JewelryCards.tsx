@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/Badge';
 import { CardActions } from '@/components/ui/CardActions';
 import { BonusIcon } from '@/components/icons/StatIcons';
 import { useT } from '@/i18n/I18nProvider';
+import { JewelryCategoryTag } from './JewelryCategory';
 import { JewelryIcon } from './JewelryIcon';
 import type { JewelryTableProps } from './JewelryTable';
 
@@ -31,7 +32,8 @@ export function JewelryCards({ items, onEdit, onDelete, onDuplicate, onShare, on
               <JewelryIcon item={item} size="lg" />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h4 className="min-w-0 break-words text-base font-semibold leading-tight text-zinc-100">{item.nombre}</h4>
+                  <h4 className="min-w-0 basis-full break-words text-base font-semibold leading-tight text-zinc-100">{item.nombre}</h4>
+                  <JewelryCategoryTag id={item.id} />
                   {modified && <Badge variant="damage">{t('Modificado')}</Badge>}
                 </div>
                 {item.notas && <p className="mt-1 break-words text-pretty text-sm text-zinc-400">{item.notas}</p>}

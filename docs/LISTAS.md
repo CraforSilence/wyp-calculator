@@ -25,6 +25,10 @@ const { view, changeView } = useListView('regnum-jewelry-view');
 `JewelryBySlot` separa en **Amuletos** y **Anillos** y dibuja cada grupo con `JewelryCards` o `JewelryTable`, que reciben
 las mismas props. Se usa igual en "Mis joyas" y en "Joyas base". Un grupo vacío no se muestra.
 
+**Categorías** (Warmaster, Épicos, Halloween, Fuerte, Momo, Aquantis, Supremus): salen del `id` con `jewelCategory()`
+(`src/data/craft-jewelry.ts`), así que editar una precargada no la cambia. Las propias no tienen. El filtro está en
+"Joyas base" y solo muestra las categorías con joyas visibles. Un origen nuevo en `JEWEL_SOURCES` lleva su `category`.
+
 `JewelryIcon` es la miniatura de las dos vistas. Solo carga imágenes de `/joyeria/`; con cualquier otra usa el ícono genérico.
 
 ## Armaduras

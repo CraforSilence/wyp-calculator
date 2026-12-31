@@ -1761,4 +1761,7 @@ export const EN: Record<string, string> = {
   "Ojo de Aquantis Soberano": "Sovereign Aquantis Eye",
   "Armas, armaduras y joyería": "Weapons, armor and jewelry",
   "Qué pide cada arma, armadura y joya que se craftea, con sus datos.": "What every craftable weapon, armor and jewel needs, with its stats.",
+  "Épicos": "Epic",
+  "Fuerte": "Fort",
+  "Campeonato de Fútbol 2026": "2026 Football Championship",
 };
