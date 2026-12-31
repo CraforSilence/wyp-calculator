@@ -48,6 +48,7 @@ test('un setup del Entrenador borrado se recupera con Deshacer', async ({ page }
   await expect(page.getByRole('button', { name: /^Borrar / })).toHaveCount(0);
   await page.getByRole('button', { name: 'Deshacer' }).click();
   await expect(page.getByRole('button', { name: /^Borrar / })).toHaveCount(1);
+  await expect(page.getByText('Abierto:')).toBeVisible(); // y sigue abierto
 });
 
 test('"Mostrar todo" muestra lo oculto sin borrar lo editado', async ({ page }) => {
@@ -95,4 +96,18 @@ test('cada página tiene su título, también al navegar y en inglés', async ({
   await expect(en).toHaveURL(/3000\/$|\/$/);
   await expect(en).toHaveTitle('WypForge - Calculadora de Regnum Online');
   await en.context().close();
+});
+
+test('un bonus desconocido, de otra versión, no rompe la página ni entra por un código', async ({ page }) => {
+  const joya = { id: 'z', nombre: 'Anillo raro', slot: 'anillo', notas: '', bonuses: [{ type: 'otro', value: 5 }, { type: 'vida', value: 75 }], isDefault: false, createdAt: '' };
+  await seed(page, '/joyeria', { 'regnum-jewelry-custom': [joya] });
+  await expect(page.getByRole('heading', { name: 'Anillo raro' })).toBeVisible();
+
+  const { encodeShareCode, decodeShareCode } = await import('../src/lib/share');
+  const joyaImportada = decodeShareCode(encodeShareCode('jewelry', joya))!.data as typeof joya;
+  expect(joyaImportada.bonuses).toEqual([{ type: 'vida', value: 75 }]);
+  const set = { nombre: 'Set raro', clase: 'Guerrero', pieces: { casco: { bonuses: [{ type: 'otro', value: 1 }, { type: 'vida', value: 20 }] } }, bonusConjunto: [{ type: 'otro', value: 1 }] };
+  const setImportado = decodeShareCode(encodeShareCode('armor', set))!.data as typeof set;
+  expect(setImportado.pieces.casco.bonuses).toEqual([{ type: 'vida', value: 20 }]);
+  expect(setImportado.bonusConjunto).toEqual([]);
 });

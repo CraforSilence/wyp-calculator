@@ -43,4 +43,13 @@ test.describe('Crafteo: armas, armaduras y joyería', () => {
     await expect(page.getByRole('heading', { name: 'Armas de Krontaron' })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   });
+
+  test('en inglés, el desplegable del celular traduce también los grupos', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(() => localStorage.setItem('regnum-lang', JSON.stringify('en')));
+    await page.goto('/crafteo/armas-y-armaduras');
+    await page.getByRole('combobox', { name: 'Where it comes from' }).click();
+    await expect(page.getByRole('listbox')).toContainText('Realm bosses · Level 45');
+    await expect(page.getByRole('listbox')).not.toContainText('Jefes');
+  });
 });

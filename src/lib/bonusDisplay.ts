@@ -85,10 +85,12 @@ export function signedValue(n: number): string {
 /**
  * Las etiquetas de los bonus llevan el "%" (o "-%" si resta), porque así se eligen en los formularios. Para
  * leerlos, el signo va con el número: "Daño Melee recibido -%" y 10 se muestran "Daño Melee recibido" "-10%".
+ * Sin etiqueta (un tipo que esta versión no conoce, ya guardado de un código) no tiene que romper la página.
  */
-export const bonusName = (label: string) => label.replace(/\s*-?%/, '').trim();
+export const bonusName = (label: string | undefined) => (label ?? '').replace(/\s*-?%/, '').trim();
 
 /** `label` en español, sin traducir: de ahí sale si es un porcentaje y si resta. */
-export function bonusValue(label: string, value: number): string {
+export function bonusValue(label: string | undefined, value: number): string {
+  if (!label) return signedValue(value);
   return signedValue(label.includes('-%') ? -value : value) + (label.includes('%') ? '%' : '');
 }

@@ -95,6 +95,9 @@ export function GearGuide() {
     if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView();
   };
 
+  // "Jefes de reino · Nivel 45" se traduce por partes
+  const groupLabel = (g: Group) => g.label.split(' · ').map((x) => t(x)).join(' · ');
+
   return (
     <div>
       <PageHeader
@@ -127,7 +130,7 @@ export function GearGuide() {
             label={t('De dónde sale')}
             value={source.id}
             onChange={(id) => go(kind.id, id)}
-            options={kind.groups.flatMap((g) => g.sources.map((s) => ({ value: s.id, label: s.detail ? `${t(s.name)} (${t(s.detail)})` : s.name, group: g.label })))}
+            options={kind.groups.flatMap((g) => g.sources.map((s) => ({ value: s.id, label: s.detail ? `${t(s.name)} (${t(s.detail)})` : s.name, group: groupLabel(g) })))}
             renderIcon={(id) => { const s = sourcesOf(kind).find((x) => x.id === id); return s ? <span className="flex items-center">{dot(s)}</span> : null; }}
             className="w-full"
           />
@@ -136,7 +139,7 @@ export function GearGuide() {
         <nav className="sticky top-20 hidden space-y-4 lg:block" aria-label={t('De dónde sale')}>
           {kind.groups.map((g) => (
             <div key={g.label}>
-              <h2 className="mb-1 px-3 text-sm font-medium text-zinc-400">{g.label.split(' · ').map((x) => t(x)).join(' · ')}</h2>
+              <h2 className="mb-1 px-3 text-sm font-medium text-zinc-400">{groupLabel(g)}</h2>
               <ul>
                 {g.sources.map((s) => {
                   const active = s.id === source.id;

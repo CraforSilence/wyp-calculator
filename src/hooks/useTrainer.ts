@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import { useLocalStorage } from './useLocalStorage';
 import { generateId, insertAt } from '@/lib/utils';
 import { emptySetup, normalizeSetup, type SavedTrainerSetup, type TrainerSetup } from '@/lib/trainer';
@@ -18,6 +18,9 @@ export function useTrainer() {
   });
   const [loadedId, setLoadedId] = useLocalStorage<string | null>(LOADED_KEY, null);
   const [saved, setSaved] = useLocalStorage<SavedTrainerSetup[]>(SAVED_KEY, []);
+
+  /** Cuántas veces se empezó un setup en blanco: deshacer un borrado no puede atarlo al que se borró */
+  const resets = useRef(0);
 
   const setCurrent = useCallback((setup: TrainerSetup) => setCurrentRaw(setup), [setCurrentRaw]);
 
@@ -48,14 +51,19 @@ export function useTrainer() {
     const index = saved.findIndex((s) => s.id === id);
     const removed = saved[index];
     setSaved((prev) => prev.filter((s) => s.id !== id));
-    if (loadedId === id) setLoadedId(null);
+    const wasOpen = loadedId === id;
+    const resetsBefore = resets.current;
+    if (wasOpen) setLoadedId(null);
     return () => {
       if (removed) setSaved((prev) => (prev.some((s) => s.id === id) ? prev : insertAt(prev, index, removed)));
+      // Vuelve a quedar abierto, salvo que mientras tanto se haya abierto o empezado otro
+      if (removed && wasOpen && resets.current === resetsBefore) setLoadedId((prev) => prev ?? id);
     };
   }, [saved, loadedId, setSaved, setLoadedId]);
 
   /** Setup nuevo en blanco: deja de estar atado al guardado que estaba abierto */
   const reset = useCallback((setup: TrainerSetup) => {
+    resets.current += 1;
     setCurrentRaw(setup);
     setLoadedId(null);
   }, [setCurrentRaw, setLoadedId]);
