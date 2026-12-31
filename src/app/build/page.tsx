@@ -17,9 +17,10 @@ import { GuideStep } from '@/components/build/GuideStep';
 import { WeaponDamagePanel } from '@/components/build/WeaponDamagePanel';
 import { ArmorStatusPanel } from '@/components/build/ArmorStatusPanel';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { usesRaceBase } from '@/lib/character';
+import { ATTR_LABELS, missingMainStat } from '@/lib/character';
 import { useCharacter } from '@/hooks/useCharacter';
 import { useBuildWeapon } from '@/hooks/useBuildWeapon';
+import { useBuildDamage } from '@/hooks/useBuildDamage';
 import { useArmor } from '@/hooks/useArmor';
 import { useJewelry } from '@/hooks/useJewelry';
 import { useActiveArmorPreset } from '@/hooks/useActiveArmorPreset';
@@ -47,15 +48,16 @@ export default function BuildPage() {
   const { toast } = useToast();
   const { share } = useShare();
   const { importShare } = useShareImport();
-  const { character, updateCharacter } = useCharacter();
+  const { character } = useCharacter();
   const {
     weapon, setWeapon, hasWeapon,
     weaponMode, setWeaponMode,
     secondaryWeapon, setSecondaryWeapon,
     arrows, setArrows,
   } = useBuildWeapon();
-  const { armorSet, loadPieces, updateSet } = useArmor();
-  const { jewelry, updatePiece } = useJewelry();
+  const { weaponFits } = useBuildDamage();
+  const { armorSet } = useArmor();
+  const { jewelry } = useJewelry();
   // Mantiene los bonus del set precargado en la armadura aunque no se abra el paso 3
   useActiveArmorPreset();
 
@@ -92,17 +94,19 @@ export default function BuildPage() {
     toast(importShare(result).message, 'success');
   };
 
+  const missingAttr = missingMainStat(character);
+  const weaponOk = hasWeapon && weaponFits;
   const tabDone: Record<TabId, boolean> = {
-    build: !usesRaceBase(character),
-    armas: hasWeapon,
+    build: !missingAttr,
+    armas: weaponOk,
     armadura: hasArmorData,
     simulacion: false,
   };
 
   // Avisos al pie del paso; ningun paso bloquea el avance. La armadura es opcional, asi que no avisa.
   const nextHint: Partial<Record<TabId, string>> = {
-    build: usesRaceBase(character) ? 'Todavía tenés los atributos iniciales: el daño no va a ser el tuyo hasta que los cambies.' : undefined,
-    armas: hasWeapon ? undefined : 'Sin arma no vas a poder simular tu daño. Podés seguir igual y volver después.',
+    build: missingAttr ? t('Tu {atributo} sigue en el valor inicial: cargá el tuyo para ver tu daño real.', { atributo: t(ATTR_LABELS[missingAttr]) }) : undefined,
+    armas: hasWeapon ? undefined : t('Sin arma no vas a poder simular tu daño. Podés seguir igual y volver después.'),
   };
 
   return (
@@ -173,7 +177,7 @@ export default function BuildPage() {
             hint={character.clase === 'Arquero'
               ? t('Buscala en "Precargar arma existente" y se completa todo. Si no está, copiá los datos que muestra el juego. Más abajo cargá también tus flechas: suman daño.')
               : t('Buscala en "Precargar arma existente" y se completa todo. Si no está, copiá los datos que muestra el juego.')}
-            status={hasWeapon ? 'done' : 'todo'}
+            status={weaponOk ? 'done' : 'todo'}
             collapsible
           >
             <BuildArma />
@@ -237,7 +241,7 @@ export default function BuildPage() {
       <StepNav
         prev={prevTab && { label: t(prevTab.label), onClick: () => goTo(prevTab.id) }}
         next={nextTab && { label: t(nextTab.label), onClick: () => goTo(nextTab.id) }}
-        hint={nextHint[activeTab] && t(nextHint[activeTab])}
+        hint={nextHint[activeTab]}
       />
 
       <ImportModal

@@ -5,6 +5,7 @@ import { SubclassIcon } from '@/components/icons/CharacterIcons';
 import { ALL_DAMAGE_TYPES, ARMOR_CLASSES, MAGICAL_DAMAGE_TYPES, PHYSICAL_DAMAGE_TYPES } from '@/lib/engine/constants';
 import { calcTotalProtection, filterArmorForSubclase } from '@/lib/engine/armor';
 import { buildEffectiveArmorSet } from '@/lib/engine/simulation';
+import type { SimSnapshot } from '@/lib/simCompare';
 import { EnemyJewelryEditor } from './EnemyJewelryEditor';
 import { GuideStep, type GuideStatus } from './GuideStep';
 import { SimEscenario, type Scenario } from './SimEscenario';
@@ -42,13 +43,8 @@ export interface SimMeta {
   firma: string;
   subclase: Subclase;
   arma: string;
-}
-
-/** Huella corta de los datos de una simulación. */
-export function signature(...inputs: unknown[]): string {
-  let h = 5381;
-  for (const c of JSON.stringify(inputs)) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0;
-  return h.toString(36);
+  /** Lo que se guarda para comparar. Falta en los resultados de antes de que existiera. */
+  foto?: SimSnapshot;
 }
 
 export function scrollToId(id: string) {
@@ -179,7 +175,7 @@ interface Fighter {
 }
 
 /** Panel fijo de la Simulación: quién le pega a quién, qué falta y el botón para simular. */
-export function SimPanel({ attacker, defender, steps, next, ready, button, onSimulate, result, stale }: {
+export function SimPanel({ attacker, defender, steps, next, ready, button, onSimulate, result, stale, comparison }: {
   attacker: Fighter;
   defender: Fighter;
   steps: { id: string; label: string; status: GuideStatus }[];
@@ -190,6 +186,8 @@ export function SimPanel({ attacker, defender, steps, next, ready, button, onSim
   onSimulate: () => void;
   result: SimulationResult | null;
   stale: boolean;
+  /** Diferencia de la última simulación con la de referencia. */
+  comparison?: React.ReactNode;
 }) {
   const t = useT();
   const fighter = (f: Fighter) => (
@@ -238,10 +236,21 @@ export function SimPanel({ attacker, defender, steps, next, ready, button, onSim
             <span className={`text-3xl font-bold tabular-nums ${stale ? 'text-zinc-400' : 'text-amber-300'}`}>{result.averageDamage}</span>{' '}
             {t('por golpe en promedio')}
           </p>
+          {comparison}
           <TextButton onClick={() => scrollToId('sim-resultado')}>{t('Ver el resultado completo ↓')}</TextButton>
         </div>
       )}
     </div>
+  );
+}
+
+/** Una línea en el panel: cuánto cambió contra la referencia, sin tener que bajar. */
+export function PanelComparison({ name, children }: { name: string; children: React.ReactNode }) {
+  const t = useT();
+  return (
+    <p className="my-1 flex flex-wrap items-center gap-2 text-base text-zinc-300">
+      {children} <span className="min-w-0">{t('contra "{nombre}"', { nombre: name })}</span>
+    </p>
   );
 }
 
@@ -258,13 +267,12 @@ export function MissingStep({ text, why, button, onClick }: { text: string; why:
   );
 }
 
-/** Con los atributos de fábrica los números no son los del jugador: se avisa y se lleva al paso Personaje. */
-export function BaseStatsWarning({ text, onClick }: { text: string; onClick?: () => void }) {
-  const t = useT();
+/** Aviso dentro de un punto, con el botón que lleva a arreglarlo. */
+export function Warning({ text, button, onClick }: { text: string; button: string; onClick?: () => void }) {
   return (
     <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border border-amber-600/40 bg-amber-500/10 px-3 py-2 text-base text-amber-200">
       <span className="min-w-60 flex-1">{text}</span>
-      {onClick && <Button size="sm" variant="secondary" onClick={onClick}>{t('Cargar mis atributos')}</Button>}
+      {onClick && <Button size="sm" variant="secondary" onClick={onClick}>{button}</Button>}
     </div>
   );
 }

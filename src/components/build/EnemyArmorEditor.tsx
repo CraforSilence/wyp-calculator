@@ -44,14 +44,14 @@ export function EnemyArmorEditor({ armorSet, enemySubclase, onUpdateSlot, onUpda
   });
 
   return (
-    <div className="space-y-3">
+    <div className="@container space-y-3">
       {/* Piezas de armadura */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @5xl:grid-cols-3">
         {slots.map((slot) => {
           const piece = armorSet.pieces[slot] || makeEmptyPiece(slot);
           const isEmpty = piece.pba === 0;
           const isEditing = editing.has(slot);
-          const slotLabel = ARMOR_SLOT_LABEL_OVERRIDES[enemyClase]?.[slot] ?? ARMOR_SLOT_LABELS[slot];
+          const slotLabel = t(ARMOR_SLOT_LABEL_OVERRIDES[enemyClase]?.[slot] ?? ARMOR_SLOT_LABELS[slot]);
 
           return (
             <Card key={slot} title={
@@ -171,7 +171,7 @@ export function EnemyArmorEditor({ armorSet, enemySubclase, onUpdateSlot, onUpda
               {t("Resistencia por tipo %")}
               <HelpTip text={t('Resistencia específica por tipo de daño. Se aplica después de la resistencia general.')} />
             </p>
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+            <div className="grid grid-cols-2 @md:grid-cols-3 @3xl:grid-cols-6 gap-2">
               {ALL_DAMAGE_TYPES.map((dt) => (
                 <Input
                   key={dt}
@@ -192,7 +192,7 @@ export function EnemyArmorEditor({ armorSet, enemySubclase, onUpdateSlot, onUpda
               {t('Barrera mágica (puntos)')}
               <HelpTip text={t('Puntos de barrera que absorben daño directamente. Se resta del daño final por tipo.')} />
             </p>
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+            <div className="grid grid-cols-2 @md:grid-cols-3 @3xl:grid-cols-6 gap-2">
               {ALL_DAMAGE_TYPES.map((dt) => (
                 <Input
                   key={dt}

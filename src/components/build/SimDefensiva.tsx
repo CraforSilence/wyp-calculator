@@ -5,10 +5,14 @@ import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { useArmor } from '@/hooks/useArmor';
 import { useActiveArmorPreset } from '@/hooks/useActiveArmorPreset';
 import { useBuildDamage } from '@/hooks/useBuildDamage';
+import { useSavedSims } from '@/hooks/useSavedSims';
+import { aggregateJewelryBonuses } from '@/hooks/useJewelry';
+import { COMPARE_HITS, COMPARE_SEED, compareStats, signature, type SimSnapshot } from '@/lib/simCompare';
+import { generateId } from '@/lib/utils';
 import { useWeapons } from '@/hooks/useWeapons';
-import { calcWeaponDamage } from '@/lib/engine/damage';
+import { calcWeaponDamage, canUseWeapon } from '@/lib/engine/damage';
 import { simulateHits, seededRng } from '@/lib/engine/simulation';
-import { claseDe, CRIT_BASE, SUBCATEGORIAS_POR_CLASE, SUBCLASE_MAIN_STAT } from '@/lib/engine/constants';
+import { claseDe, CRIT_BASE, SUBCLASE_MAIN_STAT } from '@/lib/engine/constants';
 import { applyDefenderMods, hasMods } from '@/lib/powers';
 import { ATTR_LABELS } from '@/lib/character';
 import { SubclassFilter } from '@/components/character/SubclassFilter';
@@ -18,10 +22,11 @@ import { Input } from '@/components/ui/Input';
 import { WithSidePanel } from './BuildSteps';
 import { GuideStep } from './GuideStep';
 import { useScenario } from './SimEscenario';
+import { DiffBadge, SimComparar } from './SimComparar';
 import { SimResultados } from './SimResultados';
 import {
   ArmorSummary, EMPTY_JEWELRY, MissingStep, OptionalSteps, ResultSection, ScenarioComparison, SimPanel, TextButton, WeaponSummary,
-  loadedPieces, showResult, signature, type SimMeta,
+  loadedPieces, PanelComparison, showResult, type SimMeta,
 } from './SimShared';
 import type { JewelrySet } from '@/types/jewelry';
 import type { DamageTypeName, WeaponCalcResult } from '@/types/weapon';
@@ -50,8 +55,7 @@ export function SimDefensiva({ onGoTo }: { onGoTo?: (step: 'armadura') => void }
   const attr = SUBCLASE_MAIN_STAT[enemySubclase];
 
   // Solo las armas que puede usar esa subclase. Si la elegida no le sirve, vuelve a aparecer al cambiar de enemigo.
-  const usable = useMemo(() => weapons.filter((w) =>
-    SUBCATEGORIAS_POR_CLASE[enemyClase].includes(w.subcategoria) && (!w.subclase || w.subclase === enemySubclase)), [weapons, enemyClase, enemySubclase]);
+  const usable = useMemo(() => weapons.filter((w) => canUseWeapon(w, enemySubclase)), [weapons, enemySubclase]);
   const weaponOptions = useMemo(() => [
     ...usable.filter((w) => !w.isDefault).map((w) => ({ value: w.id, label: w.nombre, group: 'Mis armas' })),
     ...usable.filter((w) => w.isDefault)
@@ -90,14 +94,45 @@ export function SimDefensiva({ onGoTo }: { onGoTo?: (step: 'armadura') => void }
   const firma = signature(finalCalc, enemyProfile, enemyJewelry, finalArmor, character.subclase, jewelry);
   const stale = !!result && !!meta && meta.firma !== firma;
 
+  const sims = useSavedSims('defensiva');
+  const pieces = loadedPieces(myArmor, character.subclase);
+  const armorName = activePreset?.nombre ?? t('{n} piezas de armadura', { n: pieces });
+
   const simulate = () => {
-    if (!enemyWeapon) return;
+    if (!enemyWeapon || !finalCalc) return;
     // Misma semilla con y sin poderes, como en la ofensiva
     const seed = Math.floor(Math.random() * 2 ** 31);
-    setResult(simulateHits(enemyWeapon, enemyProfile, enemyJewelry, finalArmor, 10, character.subclase, jewelry, finalCalc, seededRng(seed)));
+    const shown = simulateHits(enemyWeapon, enemyProfile, enemyJewelry, finalArmor, 10, character.subclase, jewelry, finalCalc, seededRng(seed));
+    setResult(shown);
     setBase(withPowers ? simulateHits(enemyWeapon, enemyProfile, enemyJewelry, myArmor, 10, character.subclase, jewelry, calc, seededRng(seed)) : null);
     setStats(finalCalc);
-    setMeta({ firma, subclase: enemySubclase, arma: enemyWeapon.nombre });
+    // La misma pelea con muchos golpes: es la que se compara
+    const long = simulateHits(enemyWeapon, enemyProfile, enemyJewelry, finalArmor, COMPARE_HITS, character.subclase, jewelry, finalCalc, seededRng(COMPARE_SEED));
+    const foto: SimSnapshot = {
+      id: generateId(),
+      partes: {
+        subclase: character.subclase,
+        arma: signature({ ...enemyWeapon, id: '', createdAt: '' }),
+        joyeria: signature(aggregateJewelryBonuses(jewelry)),
+        armadura: signature(myArmor),
+        enemigo: enemySubclase,
+        atributoEnemigo: String(mainStat),
+        joyeriaEnemiga: signature(aggregateJewelryBonuses(enemyJewelry)),
+        poderes: signature(scenario.active.map((p) => [p.group, p.entry.key, p.level])),
+      },
+      atacante: enemySubclase,
+      defensor: character.subclase,
+      arma: enemyWeapon.nombre,
+      armadura: armorName,
+      atributo: { stat: attr, valor: mainStat },
+      joyeria: aggregateJewelryBonuses(jewelry),
+      joyeriaEnemiga: aggregateJewelryBonuses(enemyJewelry),
+      poderes: scenario.active.map((p) => ({ ...p.entry.power.nombre, nivel: p.level })),
+      ...compareStats(long, finalCalc.golpesPorSeg),
+      critPct: finalCalc.critTotalPct,
+      golpes: shown.hits.map((h) => (h.isCrit ? { d: h.finalDamage, c: 1 } : { d: h.finalDamage })),
+    };
+    setMeta({ firma, subclase: enemySubclase, arma: enemyWeapon.nombre, foto });
     showResult();
   };
 
@@ -109,7 +144,6 @@ export function SimDefensiva({ onGoTo }: { onGoTo?: (step: 'armadura') => void }
     setMeta(null);
   };
 
-  const pieces = loadedPieces(myArmor, character.subclase);
   if (pieces === 0) {
     return (
       <MissingStep
@@ -122,6 +156,16 @@ export function SimDefensiva({ onGoTo }: { onGoTo?: (step: 'armadura') => void }
   }
 
   const bonusCount = Object.values(enemyJewelry).reduce((s, p) => s + p.bonuses.length, 0);
+  const current = result ? meta?.foto ?? null : null;
+  const compare = (
+    <SimComparar
+      side="defensiva"
+      sims={sims}
+      current={current}
+      stale={stale}
+      defaultName={current ? t('{arma} contra {rival}', { arma: current.arma, rival: current.armadura }) : ''}
+    />
+  );
   const resultWeapon = meta?.arma ?? enemyWeapon?.nombre;
 
   return (
@@ -137,7 +181,7 @@ export function SimDefensiva({ onGoTo }: { onGoTo?: (step: 'armadura') => void }
             defender={{
               subclase: character.subclase,
               who: t('Vos ({subclase})', { subclase: t(character.subclase) }),
-              detail: activePreset?.nombre ?? t('{n} piezas de armadura', { n: pieces }),
+              detail: armorName,
             }}
             steps={[
               { id: 'sim-1', label: t('Tu armadura'), status: 'done' },
@@ -154,6 +198,9 @@ export function SimDefensiva({ onGoTo }: { onGoTo?: (step: 'armadura') => void }
             onSimulate={simulate}
             result={result}
             stale={stale}
+            comparison={current && sims.reference && sims.reference.id !== current.id && (
+              <PanelComparison name={sims.reference.nombre}><DiffBadge value={current.promedio} reference={sims.reference.promedio} side="defensiva" /></PanelComparison>
+            )}
           />
         )}
       >
@@ -239,9 +286,11 @@ export function SimDefensiva({ onGoTo }: { onGoTo?: (step: 'armadura') => void }
           onSimulate={enemyWeapon ? simulate : undefined}
         >
           {base && <ScenarioComparison result={result} base={base} defensive />}
+          {compare}
           <SimResultados result={result} weaponStats={stats ?? calc} defensive />
         </ResultSection>
       )}
+      {!result && compare}
     </div>
   );
 }

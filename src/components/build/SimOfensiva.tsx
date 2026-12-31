@@ -3,13 +3,19 @@
 import { useMemo } from 'react';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { useBuildDamage } from '@/hooks/useBuildDamage';
+import { useSavedSims } from '@/hooks/useSavedSims';
+import { aggregateJewelryBonuses } from '@/hooks/useJewelry';
+import { COMPARE_HITS, COMPARE_SEED, compareStats, signature, type SimSnapshot } from '@/lib/simCompare';
+import { generateId } from '@/lib/utils';
 import { useCharacter } from '@/hooks/useCharacter';
-import { usesRaceBase } from '@/lib/character';
+import { ATTR_LABELS, missingMainStat } from '@/lib/character';
 import { simulateHits, seededRng } from '@/lib/engine/simulation';
 import { filterArmorForSubclase, setBonusesFor } from '@/lib/engine/armor';
-import { claseDe } from '@/lib/engine/constants';
+import { SUBCLASE_MAIN_STAT } from '@/lib/engine/constants';
+import { baseSetsFor as setsFor } from '@/lib/armorPreset';
 import { applyDefenderMods, hasMods } from '@/lib/powers';
 import { DEFAULT_ARMOR_SETS } from '@/data/default-armor';
+import { countActiveModifiers } from '@/components/armor/ArmorModifiersSection';
 import { armorSetOptions } from '@/components/armor/armorSetOptions';
 import { ArmorSetIcon } from '@/components/icons/ArmorSetIcon';
 import { SubclassFilter } from '@/components/character/SubclassFilter';
@@ -19,10 +25,11 @@ import { WithSidePanel } from './BuildSteps';
 import { EnemyArmorEditor } from './EnemyArmorEditor';
 import { GuideStep } from './GuideStep';
 import { useScenario } from './SimEscenario';
+import { DiffBadge, SimComparar } from './SimComparar';
 import { SimResultados } from './SimResultados';
 import {
-  ArmorSummary, BaseStatsWarning, EMPTY_ARMOR, EMPTY_JEWELRY, MissingStep, OptionalSteps, ResultSection, ScenarioComparison, SimPanel, TextButton,
-  WeaponSummary, loadedPieces, makeEmptyPiece, showResult, signature, type SimMeta,
+  ArmorSummary, EMPTY_ARMOR, EMPTY_JEWELRY, MissingStep, OptionalSteps, ResultSection, ScenarioComparison, SimPanel, TextButton,
+  Warning, WeaponSummary, loadedPieces, makeEmptyPiece, PanelComparison, showResult, type SimMeta,
 } from './SimShared';
 import type { ArmorSet } from '@/types/armor';
 import type { JewelrySet } from '@/types/jewelry';
@@ -32,9 +39,6 @@ import type { SimulationResult } from '@/types/simulation';
 import { useT } from '@/i18n/I18nProvider';
 
 type BaseSet = (typeof DEFAULT_ARMOR_SETS)[number];
-
-const setsFor = (subclase: Subclase) =>
-  DEFAULT_ARMOR_SETS.filter((s) => s.clase === claseDe(subclase) && (!s.subclase || s.subclase === subclase));
 
 const armorFromSet = (set: BaseSet, subclase: Subclase): ArmorSet => filterArmorForSubclase({
   ...EMPTY_ARMOR,
@@ -53,7 +57,7 @@ export function SimOfensiva({ onGoTo }: { onGoTo?: (step: 'build' | 'armas') => 
   const t = useT();
   // Personaje (con los atributos de la armadura), joyería y daño del arma tal como los calcula el Build:
   // con flechas o en duales si corresponde
-  const { character, jewelry, weapon, hasWeapon, mainCalc, calcWith, isArquero, hasArrows } = useBuildDamage();
+  const { character, jewelry, weapon, hasWeapon, weaponFits, mainCalc, calcWith, isArquero, hasArrows, arrows, isDualMode, hasSecondaryWeapon, secondaryWeapon } = useBuildDamage();
 
   const { character: ownCharacter } = useCharacter();
 
@@ -87,6 +91,11 @@ export function SimOfensiva({ onGoTo }: { onGoTo?: (step: 'build' | 'armas') => 
   const loadedSet = useMemo(() => (pieces ? findLoadedSet(enemyArmor, enemySubclase) : undefined), [pieces, enemyArmor, enemySubclase]);
   const setOptions = useMemo(() => armorSetOptions(setsFor(enemySubclase).map((s) => ({ ...s, isDefault: true }))), [enemySubclase]);
 
+  // Los modificadores valen aunque no haya piezas: se muestran y se pueden limpiar
+  const modifiers = countActiveModifiers(enemyArmor);
+
+  const armorName = !pieces ? (modifiers ? t('sin piezas, con modificadores') : t('sin armadura')) : loadedSet?.nombre ?? t('{n} piezas a mano', { n: pieces });
+
   const changeSubclase = (next: Subclase) => {
     // Un set base sin editar sigue a la subclase: se vuelve a cargar si la nueva lo usa y, si no, se saca.
     // Las piezas editadas a mano no se tocan.
@@ -100,14 +109,49 @@ export function SimOfensiva({ onGoTo }: { onGoTo?: (step: 'build' | 'armas') => 
   const firma = signature(powerCalc, character, jewelry, finalArmor, enemySubclase, enemyJewelry);
   const stale = !!result && !!meta && meta.firma !== firma;
 
+  const sims = useSavedSims('ofensiva');
+
   const simulate = () => {
-    if (!hasWeapon) return;
+    if (!hasWeapon || !mainCalc || !powerCalc) return;
     // Misma semilla con y sin poderes: los mismos golpes y críticos, así se ve solo lo que cambian los poderes
     const seed = Math.floor(Math.random() * 2 ** 31);
-    setResult(simulateHits(weapon, character, jewelry, finalArmor, 10, enemySubclase, enemyJewelry, powerCalc, seededRng(seed)));
+    const shown = simulateHits(weapon, character, jewelry, finalArmor, 10, enemySubclase, enemyJewelry, powerCalc, seededRng(seed));
+    setResult(shown);
     setStats(powerCalc);
     setBase(withPowers ? simulateHits(weapon, character, jewelry, enemyArmor, 10, enemySubclase, enemyJewelry, mainCalc, seededRng(seed)) : null);
-    setMeta({ firma, subclase: enemySubclase, arma: weapon.nombre });
+    // La misma pelea con muchos golpes: es la que se compara
+    const long = simulateHits(weapon, character, jewelry, finalArmor, COMPARE_HITS, enemySubclase, enemyJewelry, powerCalc, seededRng(COMPARE_SEED));
+    const second = isDualMode && hasSecondaryWeapon ? secondaryWeapon : null;
+    const usedArrows = isArquero && hasArrows ? arrows : null;
+    const stat = SUBCLASE_MAIN_STAT[character.subclase];
+    const foto: SimSnapshot = {
+      id: generateId(),
+      partes: {
+        subclase: character.subclase,
+        arma: signature({ ...weapon, id: '', createdAt: '' }, second && { ...second, id: '', createdAt: '' }),
+        flechas: usedArrows ? signature(usedArrows) : '',
+        // Los que trae la armadura propia también cuentan: suben el daño
+        atributos: signature(character.stats[stat], character.equipStats, character.critMult),
+        joyeria: signature(aggregateJewelryBonuses(jewelry)),
+        armadura: signature(enemyArmor),
+        enemigo: enemySubclase,
+        joyeriaEnemiga: signature(aggregateJewelryBonuses(enemyJewelry)),
+        poderes: signature(scenario.active.map((p) => [p.group, p.entry.key, p.level])),
+      },
+      atacante: character.subclase,
+      defensor: enemySubclase,
+      arma: [weapon.nombre, second?.nombre].filter(Boolean).join(' + '),
+      armadura: pieces || modifiers ? armorName : '',
+      flechas: usedArrows?.nombre,
+      atributo: { stat, valor: character.stats[stat] },
+      joyeria: aggregateJewelryBonuses(jewelry),
+      joyeriaEnemiga: aggregateJewelryBonuses(enemyJewelry),
+      poderes: scenario.active.map((p) => ({ ...p.entry.power.nombre, nivel: p.level })),
+      ...compareStats(long, powerCalc.golpesPorSeg),
+      critPct: powerCalc.critTotalPct,
+      golpes: shown.hits.map((h) => (h.isCrit ? { d: h.finalDamage, c: 1 } : { d: h.finalDamage })),
+    };
+    setMeta({ firma, subclase: enemySubclase, arma: weapon.nombre, foto });
     showResult();
   };
 
@@ -122,8 +166,18 @@ export function SimOfensiva({ onGoTo }: { onGoTo?: (step: 'build' | 'armas') => 
     );
   }
 
+  const current = result ? meta?.foto ?? null : null;
+  const compare = (
+    <SimComparar
+      side="ofensiva"
+      sims={sims}
+      current={current}
+      stale={stale}
+      defaultName={current ? t('{arma} contra {rival}', { arma: current.arma || t('Tu arma'), rival: t(current.defensor) }) : ''}
+    />
+  );
+  const missingAttr = missingMainStat(ownCharacter);
   const enemyName = t('{subclase} enemigo', { subclase: t(enemySubclase) });
-  const armorName = !pieces ? t('sin armadura') : loadedSet?.nombre ?? t('{n} piezas a mano', { n: pieces });
   const bonusCount = Object.values(enemyJewelry).reduce((s, p) => s + p.bonuses.length, 0);
 
   return (
@@ -134,13 +188,15 @@ export function SimOfensiva({ onGoTo }: { onGoTo?: (step: 'build' | 'armas') => 
             attacker={{ subclase: character.subclase, who: t('Vos ({subclase})', { subclase: t(character.subclase) }), detail: weapon.nombre || t('Tu arma') }}
             defender={{ subclase: enemySubclase, who: enemyName, detail: armorName }}
             steps={[
-              { id: 'sim-1', label: t('Tu arma'), status: 'done' },
+              { id: 'sim-1', label: t('Tu arma'), status: weaponFits ? 'done' : 'todo' },
               { id: 'sim-2', label: t('El enemigo'), status: 'done' },
               { id: 'sim-3', label: t('Su armadura'), status: pieces ? 'done' : 'todo' },
               { id: 'sim-joyeria', label: t('Su joyería'), status: bonusCount ? 'done' : 'optional' },
               { id: 'sim-escenario', label: t('Poderes y buffs'), status: scenario.onCount ? 'done' : 'optional' },
             ]}
-            next={pieces
+            next={!weaponFits
+              ? t('Tu arma no es para un {subclase}: cambiala en el paso 2.', { subclase: t(character.subclase) })
+              : pieces
               ? t('Todo listo. Tocá el botón para ver cuánto le sacás.')
               : t('Elegí la armadura del enemigo en el punto 3. Si simulás sin ella, el daño sale más alto que en un combate real.')}
             ready
@@ -148,6 +204,9 @@ export function SimOfensiva({ onGoTo }: { onGoTo?: (step: 'build' | 'armas') => 
             onSimulate={simulate}
             result={result}
             stale={stale}
+            comparison={current && sims.reference && sims.reference.id !== current.id && (
+              <PanelComparison name={sims.reference.nombre}><DiffBadge value={current.promedio} reference={sims.reference.promedio} side="ofensiva" /></PanelComparison>
+            )}
           />
         )}
       >
@@ -156,14 +215,22 @@ export function SimOfensiva({ onGoTo }: { onGoTo?: (step: 'build' | 'armas') => 
           n={1}
           title={t('Tu arma')}
           hint={t('Es la que cargaste en el paso 2, ya con tus atributos y tu joyería. Este daño es antes de la armadura del enemigo.')}
-          status="done"
+          status={weaponFits ? 'done' : 'todo'}
           action={onGoTo && <TextButton onClick={() => onGoTo('armas')}>{t('Cambiar arma')}</TextButton>}
         >
           <p className="mb-2 text-base font-semibold text-amber-300">{weapon.nombre || t('Tu arma')}</p>
           <WeaponSummary calc={mainCalc} powerCalc={withPowers ? powerCalc : null} />
-          {usesRaceBase(ownCharacter) && (
-            <BaseStatsWarning
-              text={t('Este daño usa los atributos iniciales, no los tuyos: con los tuyos vas a pegar distinto.')}
+          {!weaponFits && (
+            <Warning
+              text={t('Un {subclase} no puede usar esta arma, así que este daño no es real.', { subclase: t(character.subclase) })}
+              button={t('Cambiar arma')}
+              onClick={onGoTo && (() => onGoTo('armas'))}
+            />
+          )}
+          {missingAttr && (
+            <Warning
+              text={t('Tu {atributo} sigue en el valor inicial: cargá el tuyo para ver tu daño real.', { atributo: t(ATTR_LABELS[missingAttr]) })}
+              button={t('Cargar mis atributos')}
               onClick={onGoTo && (() => onGoTo('build'))}
             />
           )}
@@ -188,7 +255,7 @@ export function SimOfensiva({ onGoTo }: { onGoTo?: (step: 'build' | 'armas') => 
           title={t('¿Qué armadura lleva?')}
           hint={t('Elegí un set de la lista y se cargan todas sus piezas. Si no sabés cuál usa, probá con el que más ves en la guerra.')}
           status={pieces ? 'done' : 'todo'}
-          action={pieces > 0 && (
+          action={(pieces > 0 || modifiers > 0) && (
             <TextButton danger onClick={() => { setEnemyArmor(EMPTY_ARMOR); setResult(null); setBase(null); setStats(null); setMeta(null); }}>
               {t('Limpiar')}
             </TextButton>
@@ -210,6 +277,7 @@ export function SimOfensiva({ onGoTo }: { onGoTo?: (step: 'build' | 'armas') => 
               className={`w-full ${pieces ? '' : 'border-amber-500/60'}`}
             />
             {pieces > 0 && <ArmorSummary armor={enemyArmor} subclase={enemySubclase} />}
+            {modifiers > 0 && <p className="text-base text-amber-300">{t('Tiene modificadores cargados a mano, que también cuentan. Están abajo, en "Modificadores enemigo".')}</p>}
             <Collapsible title={t('Ver o editar pieza por pieza (avanzado)')}>
               <EnemyArmorEditor
                 armorSet={enemyArmor}
@@ -244,9 +312,11 @@ export function SimOfensiva({ onGoTo }: { onGoTo?: (step: 'build' | 'armas') => 
           onSimulate={simulate}
         >
           {base && <ScenarioComparison result={result} base={base} />}
+          {compare}
           <SimResultados result={result} weaponStats={stats ?? mainCalc} />
         </ResultSection>
       )}
+      {!result && compare}
     </div>
   );
 }

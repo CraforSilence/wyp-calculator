@@ -1,5 +1,6 @@
 import type { CharacterProfile, Clase } from '@/types/character';
 import type { ArmorSet } from '@/types/armor';
+import { SUBCLASE_MAIN_STAT } from '@/lib/engine/constants';
 import { RAZAS_POR_REINO, firstRaceFor, raceBase, type Raza, type Reino } from '@/data/races';
 
 export type AttrKey = 'STR' | 'DXT' | 'INT' | 'CON' | 'CONC';
@@ -27,6 +28,16 @@ export function usesRaceBase(c: CharacterProfile): boolean {
   const base = raceBase(c.raza, c.clase);
   if (!base) return false;
   return (Object.keys(base) as AttrKey[]).every((k) => (c.stats[k] ?? base[k]) === base[k]);
+}
+
+/**
+ * ¿Falta cargar el atributo principal? Es el que define el daño: al cambiar de clase pasa a ser otro, que puede
+ * seguir en el valor inicial aunque los demás ya estén cargados.
+ */
+export function missingMainStat(c: CharacterProfile): AttrKey | null {
+  const main = SUBCLASE_MAIN_STAT[c.subclase];
+  const base = raceBase(c.raza, c.clase);
+  return base && (c.stats[main] ?? 0) <= base[main] ? main : null;
 }
 
 /** Atributos iniciales de la raza para esa clase, como stats del personaje */

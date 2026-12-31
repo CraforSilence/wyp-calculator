@@ -79,7 +79,8 @@ export function SimResultados({ result, weaponStats, defensive = false }: SimRes
   const normals = result.hits.filter((h) => !h.isCrit);
   const rawAvg = avg(result.hits, 'totalRawDamage');
   const stopped = rawAvg > 0 ? Math.round((1 - result.averageDamage / rawAvg) * 100) : 0;
-  const minimums = result.hits.filter((h) => h.minimumDamageEnforced).length;
+  // El motor marca el mínimo si un solo tipo de daño llega a él: acá cuentan los golpes en que llegaron todos (4 a 8%)
+  const minimums = result.hits.filter((h) => h.minimumDamageEnforced && h.finalDamage <= Math.ceil(h.totalRawDamage * 0.08)).length;
 
   return (
     <div className="space-y-4">
