@@ -3,11 +3,14 @@
 import { useCharacter } from '@/hooks/useCharacter';
 import { SubclassCards } from '@/components/character/SubclassCards';
 import { StatsPanel } from '@/components/character/StatsPanel';
+import { GuideStep } from './GuideStep';
 import { claseDe } from '@/lib/engine/constants';
-import { onClassChange } from '@/lib/character';
+import { onClassChange, usesRaceBase } from '@/lib/character';
 import type { Subclase } from '@/types/character';
+import { useT } from '@/i18n/I18nProvider';
 
 export function BuildPersonaje() {
+  const t = useT();
   const { character, updateCharacter } = useCharacter();
 
   const handleChange = (subclase: Subclase) => {
@@ -17,9 +20,18 @@ export function BuildPersonaje() {
   };
 
   return (
-    <div className="space-y-6">
-      <SubclassCards value={character.subclase} onChange={handleChange} />
-      <StatsPanel character={character} onUpdate={updateCharacter} />
+    <div className="space-y-4">
+      <GuideStep n={1} title={t('Tu subclase')} hint={t('Tocá la que jugás. Define qué armas y armaduras podés usar.')} status="done">
+        <SubclassCards value={character.subclase} onChange={handleChange} />
+      </GuideStep>
+      <GuideStep
+        n={2}
+        title={t('Tus atributos')}
+        hint={t('Copialos de la ventana Atributos del juego. El que más importa es el Principal: sube el daño de tu arma.')}
+        status={usesRaceBase(character) ? 'todo' : 'done'}
+      >
+        <StatsPanel character={character} onUpdate={updateCharacter} />
+      </GuideStep>
     </div>
   );
 }

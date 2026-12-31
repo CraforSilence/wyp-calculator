@@ -15,3 +15,5 @@ paths:
 - Next.js es una versión nueva: ante la duda, `node_modules/next/dist/docs/`.
 - Una página con tarjetas y lista usa `useListView` y `ViewToggle`. Antes de tocar `/joyeria` o `/armadura`, leer `docs/LISTAS.md`.
 - Para elegir o filtrar por subclase, `SubclassFilter` (o `SubclassCards` en Personaje): las seis directo, sin pasar por la clase. La clase sale de `claseDe()`. Las armas sí se filtran por clase.
+- Cada parte de un paso del Build va en un `GuideStep`: número, qué hacer en una o dos frases y estado (Listo, Falta, Opcional, Se calcula solo).
+- El resultado de una simulación guarda con qué se hizo (`regnum-sim-*-meta`): si entra un dato nuevo al cálculo, sumarlo a `signature()` para que avise cuando queda viejo.

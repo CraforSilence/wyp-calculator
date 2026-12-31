@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { STEPS, selectByPlaceholder, comboboxByPlaceholder, chooseInCombobox, continueTo, sidePanel, addJewelryBonus } from './helpers';
+import { STEPS, comboboxByPlaceholder, chooseInCombobox, continueTo, sidePanel, addJewelryBonus } from './helpers';
 
 // Flujo principal del Build: Personaje → Arma y Joyería → Armadura → Simulación.
 // Cada test arranca con el navegador limpio (sin localStorage), así que parte del personaje por defecto.
@@ -56,16 +56,36 @@ test.describe('Build', () => {
 
     // 4. Simulación ofensiva contra un enemigo con armadura
     await continueTo(page, STEPS.simulacion);
-    const presets = page.getByLabel('Cargar set');
-    await presets.selectOption({ index: 1 });
-    await expect(page.getByText(/Armadura Enemiga \([1-9]\d* piezas\)/)).toBeVisible();
+    const fight = sidePanel(page);
+    // Sin tocar los atributos, avisa que el daño todavía no es el tuyo
+    await expect(page.getByRole('button', { name: 'Cargar mis atributos' })).toBeVisible();
+    await expect(fight).toContainText('Elegí la armadura del enemigo en el punto 3');
+    await chooseInCombobox(page.getByLabel('Set del enemigo'), 'Set de Magnanitas de Bárbaro');
+    await expect(fight).toContainText('Set de Magnanitas de Bárbaro');
+    await expect(fight).toContainText('Todo listo');
     await page.getByRole('button', { name: /Simular 10 golpes tuyos/ }).click();
     await expect(page.getByRole('heading', { name: /Resultado: daño que le hacés a un .* con tu Martillo ancestral de Magnanita \(Nv 55\)/ })).toBeVisible();
     await expect(page.getByTestId('sim-hit')).toHaveCount(10);
+    await expect(page.getByText(/En promedio le sacás/)).toBeVisible();
+
+    // Si cambia el enemigo, el resultado avisa que quedó viejo y conserva su título hasta volver a simular
+    const old = page.getByText('Cambiaste algo después de esta simulación');
+    await expect(old).toHaveCount(0);
+    await page.getByRole('group', { name: 'Subclase' }).getByRole('button', { name: 'Brujo' }).click();
+    await expect(old).toBeVisible();
+    await expect(page.getByRole('heading', { name: /daño que le hacés a un Bárbaro/ })).toBeVisible();
+    // El set de Bárbaro no le sirve a un Brujo: hay que elegir otro
+    await expect(fight).toContainText('sin armadura');
+    await page.getByRole('button', { name: 'Volver a simular' }).click();
+    await expect(old).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: /daño que le hacés a un Brujo/ })).toBeVisible();
 
     // Simulación defensiva: un arma enemiga contra tu armadura
     await page.getByRole('button', { name: /¿Cuánto daño te hacen\?/ }).click();
-    await selectByPlaceholder(page, 'Elegir arma...').selectOption({ index: 1 });
+    await expect(page.getByRole('button', { name: /Simular 10 golpes del enemigo/ })).toBeDisabled();
+    await expect(fight).toContainText('Falta elegir con qué arma te ataca');
+    await page.getByLabel('Arma del enemigo').click();
+    await page.getByRole('option').nth(1).click();
     await page.getByRole('button', { name: /Simular 10 golpes del enemigo/ }).click();
     await expect(page.getByRole('heading', { name: /Resultado: daño que recibís/ })).toBeVisible();
     await expect(page.getByTestId('sim-hit')).toHaveCount(10);

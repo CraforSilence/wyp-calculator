@@ -2,18 +2,15 @@
 
 import { useState } from 'react';
 import { Input } from '@/components/ui/Input';
-import { Select } from '@/components/ui/Select';
 import { Card } from '@/components/ui/Card';
 import { HelpTip } from '@/components/ui/HelpTip';
-import { SubclassFilter } from '@/components/character/SubclassFilter';
 import {
   ALL_DAMAGE_TYPES, DAMAGE_TYPE_LABELS, ARMOR_SLOT_LABELS,
   armorSlotsFor, ARMOR_SLOT_ICONS, claseDe,
   PHYSICAL_DAMAGE_TYPES, MAGICAL_DAMAGE_TYPES, ARMOR_SLOT_LABEL_OVERRIDES,
   PROTECTION_QUALITY_OPTIONS,
 } from '@/lib/engine/constants';
-import { filterArmorForSubclase, setBonusesFor } from '@/lib/engine/armor';
-import { DEFAULT_ARMOR_SETS } from '@/data/default-armor';
+import { makeEmptyPiece } from './SimShared';
 import { ArmorPieceSummary, QUALITY_STYLES } from '@/components/armor/ArmorPieceSummary';
 import { ArmorModifiersSection } from '@/components/armor/ArmorModifiersSection';
 import type { ArmorSet, ArmorSlot, ArmorPiece, ProtectionQuality } from '@/types/armor';
@@ -30,19 +27,11 @@ const DAMAGE_TYPES_PAIRED = PHYSICAL_DAMAGE_TYPES.flatMap((p, i) => [p, MAGICAL_
 interface EnemyArmorEditorProps {
   armorSet: ArmorSet;
   enemySubclase: Subclase;
-  onChangeSubclase: (subclase: Subclase) => void;
   onUpdateSlot: (slot: ArmorSlot, updates: Partial<ArmorPiece>) => void;
   onUpdateSet: (updates: Partial<Omit<ArmorSet, 'pieces'>>) => void;
-  onLoadPreset?: (armorSet: ArmorSet, subclase: Subclase) => void;
 }
 
-function makeEmptyPiece(slot: ArmorSlot): ArmorPiece {
-  const protectionFactors: Record<string, string> = {};
-  for (const dt of ALL_DAMAGE_TYPES) protectionFactors[dt] = 'Normal';
-  return { slot, pba: 0, bcmt: 0, protectionFactors, bonusProteccionPct: {}, bonuses: [], upgrades: [] };
-}
-
-export function EnemyArmorEditor({ armorSet, enemySubclase, onChangeSubclase, onUpdateSlot, onUpdateSet, onLoadPreset }: EnemyArmorEditorProps) {
+export function EnemyArmorEditor({ armorSet, enemySubclase, onUpdateSlot, onUpdateSet }: EnemyArmorEditorProps) {
   const t = useT();
   const enemyClase = claseDe(enemySubclase);
   const slots = armorSlotsFor(enemyClase, enemySubclase);
@@ -56,50 +45,6 @@ export function EnemyArmorEditor({ armorSet, enemySubclase, onChangeSubclase, on
 
   return (
     <div className="space-y-3">
-      {/* Subclase + Preset */}
-      <div className="space-y-3">
-        <div>
-          <span className="mb-1 block text-sm text-zinc-300 font-medium">
-            {t('Subclase')}<HelpTip text={t('Subclase del enemigo. Define qué piezas lleva y su Clase de Armadura (CA).')} />
-          </span>
-          <SubclassFilter value={enemySubclase} onChange={onChangeSubclase} />
-        </div>
-        {onLoadPreset && (() => {
-          const filteredSets = DEFAULT_ARMOR_SETS.filter((s) =>
-            s.clase === enemyClase && (!s.subclase || s.subclase === enemySubclase)
-          );
-          return filteredSets.length > 0 ? (
-            <div className="sm:max-w-md">
-              <Select
-                label={t("Cargar set")}
-                tooltip={t("Carga un set de armadura predefinido para esta subclase.")}
-                value=""
-                onChange={(e) => {
-                  const set = DEFAULT_ARMOR_SETS.find((s) => s.id === e.target.value);
-                  if (!set) return;
-                  const subclase = (set.subclase || enemySubclase) as Subclase;
-                  const armorSet: ArmorSet = filterArmorForSubclase({
-                    pieces: { ...set.pieces },
-                    bonusArmaduraPct: 0,
-                    generalResistance: { fisico: 0, magico: 0 },
-                    typeResistance: {},
-                    barrierPoints: {},
-                    meleeDmgReductionPct: 0,
-                    rangedDmgReductionPct: 0,
-                    bonusConjunto: setBonusesFor(set, subclase),
-                  }, subclase);
-                  onLoadPreset(armorSet, subclase);
-                }}
-                options={[
-                  { value: '', label: 'Seleccionar set...' },
-                  ...filteredSets.map((s) => ({ value: s.id, label: s.nombre })),
-                ]}
-              />
-            </div>
-          ) : null;
-        })()}
-      </div>
-
       {/* Piezas de armadura */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {slots.map((slot) => {

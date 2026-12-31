@@ -36,17 +36,22 @@ test('Simulación: el enemigo se elige directo por subclase en las dos pestañas
   const filter = page.getByRole('group', { name: 'Subclase' });
   await expect(filter.getByRole('button')).toHaveText(SUBS);
   await expect(filter.getByRole('button', { name: 'Tirador' })).toHaveAttribute('aria-pressed', 'true');
-  const presets = page.getByLabel('Cargar set');
+  const presets = page.getByLabel('Set del enemigo');
   // Los sets de toda la clase se ofrecen en las dos subclases
   for (const sub of ['Caballero', 'Bárbaro']) {
     await filter.getByRole('button', { name: sub }).click();
-    await expect(presets.locator('option', { hasText: 'Set Dragon de Guerrero' })).toHaveCount(1);
-    await expect(presets.locator('option', { hasText: 'Set Dragon de Arquero' })).toHaveCount(0);
+    await presets.click();
+    await expect(page.getByRole('option', { name: 'Set Dragon de Guerrero' })).toHaveCount(1);
+    await expect(page.getByRole('option', { name: 'Set Dragon de Arquero' })).toHaveCount(0);
+    await presets.press('Escape');
   }
   await page.getByRole('button', { name: /Cuánto daño te hacen/ }).first().click();
   await expect(filter.getByRole('button')).toHaveText(SUBS);
   await filter.getByRole('button', { name: 'Brujo' }).click();
-  await expect(page.getByLabel(/^INT/)).toBeVisible();
+  await expect(page.getByLabel('Inteligencia del enemigo')).toBeVisible();
+  // El enemigo solo puede usar armas de su subclase
+  await page.getByLabel('Arma del enemigo').click();
+  await expect(page.getByRole('option', { name: 'Martillo ancestral de Magnanita (Nv 55)' })).toHaveCount(0);
 });
 
 test('Entrenador: botones de subclase', async ({ page }) => {

@@ -7,13 +7,15 @@ import { HelpTip } from '@/components/ui/HelpTip';
 import { DAMAGE_TYPE_LABELS } from '@/lib/engine/constants';
 import type { SimulationResult, SimulationHit } from '@/types/simulation';
 import type { DamageTypeName, WeaponCalcResult } from '@/types/weapon';
-import { useT } from '@/i18n/I18nProvider';
+import { rich, useT } from '@/i18n/I18nProvider';
 import { BonusIcon } from '@/components/icons/StatIcons';
 
 interface SimResultadosProps {
   result: SimulationResult;
   /** Stats del arma atacante (calcWeaponDamage) para el recuadro de estadisticas */
   weaponStats?: WeaponCalcResult | null;
+  /** El golpe lo recibís vos: cambian los textos. */
+  defensive?: boolean;
 }
 
 /** Renders per-type damage bars for a given finalDamagePerType record */
@@ -26,7 +28,7 @@ function DamagePerTypeBars({ perType, maxReference }: { perType: Record<string, 
       {types.map((type) => {
         const val = perType[type];
         const pct = maxReference > 0 ? (val / maxReference) * 100 : 0;
-        const label = DAMAGE_TYPE_LABELS[type as DamageTypeName] || type;
+        const label = t(DAMAGE_TYPE_LABELS[type as DamageTypeName] || type);
         return (
           <div key={type} className="flex items-center gap-2">
             <div className="w-24 text-sm text-zinc-300 flex items-center gap-1 shrink-0">
@@ -44,7 +46,7 @@ function DamagePerTypeBars({ perType, maxReference }: { perType: Record<string, 
   );
 }
 
-export function SimResultados({ result, weaponStats }: SimResultadosProps) {
+export function SimResultados({ result, weaponStats, defensive = false }: SimResultadosProps) {
   const t = useT();
   const maxDmg = Math.max(...result.hits.map((h) => h.totalRawDamage), 1);
   // Las barras no arrancan en 0: si no, todos los golpes llenan casi toda la barra y no se ve
@@ -71,8 +73,38 @@ export function SimResultados({ result, weaponStats }: SimResultadosProps) {
     1
   );
 
+  const avg = (hits: SimulationHit[], key: 'finalDamage' | 'totalRawDamage') =>
+    (hits.length ? Math.round(hits.reduce((s, h) => s + h[key], 0) / hits.length) : 0);
+  const crits = result.hits.filter((h) => h.isCrit);
+  const normals = result.hits.filter((h) => !h.isCrit);
+  const rawAvg = avg(result.hits, 'totalRawDamage');
+  const stopped = rawAvg > 0 ? Math.round((1 - result.averageDamage / rawAvg) * 100) : 0;
+  const minimums = result.hits.filter((h) => h.minimumDamageEnforced).length;
+
   return (
     <div className="space-y-4">
+      {/* Qué quiere decir el resultado, en palabras */}
+      <div className="space-y-1.5 rounded-lg border border-amber-700/40 bg-amber-500/5 px-4 py-3 text-base text-zinc-200">
+        <p className="text-lg">
+          {rich(t, defensive ? 'En promedio te saca {dano} de vida por golpe.' : 'En promedio le sacás {dano} de vida por golpe.', {
+            dano: <strong className="text-2xl text-amber-300">{result.averageDamage}</strong>,
+          })}
+        </p>
+        <p>
+          {t(defensive ? 'Su golpe sale con {bruto} de daño y tus defensas frenan el {pct}%.' : 'Tu golpe sale con {bruto} de daño y sus defensas frenan el {pct}%.', { bruto: rawAvg, pct: stopped })}
+          {crits.length > 0 && normals.length > 0 && (
+            <> {t('Un golpe normal hace unos {normal}; un crítico, unos {critico}.', { normal: avg(normals, 'finalDamage'), critico: avg(crits, 'finalDamage') })}</>
+          )}
+        </p>
+        {minimums > 0 && (
+          <p className={defensive ? 'text-emerald-300' : 'text-amber-300'}>
+            {t(defensive
+              ? '{n} de {total} golpes te hicieron solo el daño mínimo: tu armadura frena casi todo ese tipo de daño.'
+              : '{n} de {total} golpes hicieron solo el daño mínimo: su armadura frena casi todo tu tipo de daño.', { n: minimums, total: result.hits.length })}
+          </p>
+        )}
+      </div>
+
       {/* Summary */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 stagger-children">
         <Card className="border-amber-800/40">
@@ -143,8 +175,8 @@ export function SimResultados({ result, weaponStats }: SimResultadosProps) {
                       </div>
                     </div>
                   </div>
-                  <div className="w-20 text-right text-sm shrink-0">
-                    <span className="text-zinc-400">{'raw:'}</span>{' '}
+                  <div className="hidden w-20 shrink-0 text-right text-sm sm:block">
+                    <span className="text-zinc-400">{t('bruto')}</span>{' '}
                     <span className="text-zinc-300">{Math.round(hit.totalRawDamage)}</span>
                   </div>
                   <div className="w-14 text-right text-sm text-zinc-400 shrink-0">-{reducPct}%</div>
@@ -165,19 +197,6 @@ export function SimResultados({ result, weaponStats }: SimResultadosProps) {
           })}
         </div>
       </Card>
-
-      {/* Reduction summary */}
-      {(() => {
-        const avgRaw = result.hits.reduce((s, h) => s + h.totalRawDamage, 0) / result.hits.length;
-        const avgFinal = result.averageDamage;
-        const reductionPct = avgRaw > 0 ? ((avgRaw - avgFinal) / avgRaw * 100).toFixed(1) : '0';
-        return (
-          <div className="text-center text-base text-zinc-400 -mt-2">
-            {t('Reducción promedio:')} <span className="text-orange-400 font-semibold">{reductionPct}%</span>
-            {' '}({Math.round(avgRaw)} raw &rarr; {avgFinal} final)
-          </div>
-        );
-      })()}
 
       {/* Per-type damage breakdown (average) */}
       {(() => {
@@ -202,6 +221,12 @@ export function SimResultados({ result, weaponStats }: SimResultadosProps) {
         );
       })()}
 
+      <details className="group">
+        <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-3 text-base text-zinc-200 hover:bg-zinc-800/50">
+          <span><span className="font-semibold text-zinc-100">{t('Ver tablas completas')}</span> <span className="text-zinc-400">· {t('números del arma y cálculo de cada golpe')}</span></span>
+          <span aria-hidden className="transition-transform group-open:rotate-180">▾</span>
+        </summary>
+        <div className="mt-4 space-y-4">
       {/* Weapon stats: base vs after enemy defenses */}
       {weaponStats && (() => {
         const finals = result.hits.map((h) => h.finalDamage);
@@ -301,6 +326,8 @@ export function SimResultados({ result, weaponStats }: SimResultadosProps) {
           </table>
         </div>
       </Card>
+        </div>
+      </details>
     </div>
   );
 }

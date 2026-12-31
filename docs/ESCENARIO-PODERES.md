@@ -17,7 +17,8 @@ el caso que validó el paso 1b (Martillo de Cthulu) están en [PODERES-EN-EL-DAN
 | Armadura % negativa (los debuffs de protección) | `src/lib/engine/armor.ts` |
 | Daño del arma con modificadores (duales y flechas incluidas) | `calcWith(mods)` en `src/hooks/useBuildDamage.ts` |
 | Panel del Escenario: grupos, buscador, niveles, guardado | `src/components/build/SimEscenario.tsx` |
-| Las dos pestañas, la comparación con y sin poderes | `src/components/build/BuildSimulacion.tsx` |
+| Las dos simulaciones, con y sin poderes | `src/components/build/SimOfensiva.tsx` y `SimDefensiva.tsx` |
+| Lo común a las dos: panel "Tu combate", puntos opcionales, comparación | `src/components/build/SimShared.tsx` |
 | Datos de los poderes (efectos por nivel, tipo, alcance, área) | `src/data/trainer/` (los mismos del Entrenador) |
 
 ## 1. De poder a modificador
