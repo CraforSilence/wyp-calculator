@@ -2,8 +2,7 @@
 
 Lo que falta, para retomar. Al terminar algo se borra de acá. Última actualización: 2026-12-31.
 
-**Publicado en Vercel:** `02e34fb` (2026-12-31), igual que `master` (PR #2). Falta publicar lo de celular, anchos,
-tipografía y la navegación nueva de Materiales y mejoras, que está en `dev`.
+**Publicado en Vercel:** `caf7aca` (2026-12-31), igual que `master` (PR #3).
 
 ## Diseño
 
