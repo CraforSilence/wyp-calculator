@@ -5,7 +5,7 @@ El menú **Crafteo** tiene cuatro páginas:
 | Ruta | Pestañas | Qué muestra |
 |---|---|---|
 | `/crafteo` | Armas · Arcos · Báculos | Tabla de daño (+X) por material, calidad y rareza ([CRAFTEO.md](CRAFTEO.md)) |
-| `/crafteo/armas-y-armaduras` | Armas de jefes · Sets de Magnanita | Equipo que se craftea, con stats y receta |
+| `/crafteo/armas-y-armaduras` | Armas de jefes · Sets de superjefes · Sets de Magnanita · Joyería | Equipo que se craftea, con stats y receta |
 | `/crafteo/materiales` | Materiales · Mapa de materiales │ Mejoras · Simular mejora | Recetas de materiales, dónde se recolectan, mejoras de material y simulador |
 | `/crafteo/items` | Artefacto de Transmutación | Ítems especiales que modifican el equipo; una pestaña por ítem |
 
@@ -45,6 +45,12 @@ Cada pestaña es una entrada de `GEAR_TOPICS`, `MATERIAL_TOPICS` o `ITEM_TOPICS`
 `MagnaniteSets.tsx` + `src/data/magnanite-sets.ts`. Protecciones, armadura y bonus de set se leen de
 `DEFAULT_ARMOR_SETS` (los mismos datos que la calculadora de armaduras). La receta: 1 Kit de armadura básico + N
 Lingotes de magnanita por pieza; cada lingote suma 15.000 Monedas Warmaster y 100.000 s (1 d 03:46:40).
+
+### Joyería
+
+`JewelryCraft.tsx` + `src/data/craft-jewelry.ts`: joyas por jefe, evento o mercader, con sus bonus y receta
+(`RecipeBox`, el mismo de las armas de jefes). Las del mercader no se craftean: muestran el precio en oro. Las 9 de
+superjefes comparten cantidades. Son las mismas que se cargan en `/joyeria` ([PRECARGADOS.md](PRECARGADOS.md)).
 
 ## Materiales y mejoras
 

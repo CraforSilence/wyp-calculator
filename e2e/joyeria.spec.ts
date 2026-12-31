@@ -25,4 +25,41 @@ test.describe('Joyería', () => {
     await expect(page.getByRole('heading', { name: 'Mis joyas' })).toBeVisible();
     await expect(page.getByRole('heading', { name: /\(copia\)$/ })).toBeVisible();
   });
+
+  test('las joyas de jefes, eventos y mercader están precargadas, con su miniatura', async ({ page }) => {
+    await page.goto('/joyeria');
+    for (const name of ['Amuleto de hijo del sol', 'Anillo del nómade', 'Amuleto Radiante de Vare Eidahan', 'Anillo de la Profundidad del Mar', 'Anillo de coraje de Rey Momo', 'Anillo Supremus', 'Amuleto Cerúleo']) {
+      await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+    }
+    await expect(page.getByText('43 base')).toBeVisible();
+    const srcs = await page.locator('main img[src^="/joyeria/"]').evaluateAll((l) => l.map((i) => i.getAttribute('src')!));
+    expect(srcs).toHaveLength(43);
+    for (const s of srcs) expect((await page.request.get(s)).status(), s).toBe(200);
+  });
+
+  test('Crafteo muestra la receta de cada joya y el precio de las del mercader', async ({ page }) => {
+    await page.goto('/crafteo/armas-y-armaduras#joyeria');
+    await expect(page.getByRole('heading', { name: 'Anillo de furia ígnea' })).toBeVisible();
+    await page.getByText('Ver crafteo').first().click();
+    await expect(page.getByText('Fragmento de escudo de Daen Rha').first()).toBeVisible();
+    await expect(page.getByText('×300').first()).toBeVisible();
+
+    await page.getByRole('button', { name: 'Supremus' }).click();
+    await expect(page.getByRole('heading', { name: 'Amuleto Supremus' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Mercader' }).click();
+    await expect(page.getByText('Ver crafteo')).toHaveCount(0);
+    await expect(page.getByText('6.000.000 oro')).toHaveCount(3);
+  });
+
+  test('una joya con Concentración se puede poner en el Build', async ({ page }) => {
+    await page.goto('/build');
+    await page.evaluate(() => window.sessionStorage.setItem('regnum-build-tab', JSON.stringify('armas')));
+    await page.reload();
+    await page.getByTitle('Copia los bonus de una joya guardada en /joyeria').first().click();
+    await page.getByRole('option', { name: 'Anillo del nómade' }).click();
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('regnum-jewelry')!).anillo1.bonuses);
+    expect(saved).toEqual([{ type: 'CONC', value: 6 }, { type: 'critChance', value: 34 }]);
+    await expect(page.getByText('Concentración').first()).toBeVisible();
+  });
 });

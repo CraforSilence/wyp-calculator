@@ -31,7 +31,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'Crafteo',
     items: [
       { href: '/crafteo', label: 'Tabla de daño', icon: '/icons/crafteo.svg' },
-      { href: '/crafteo/armas-y-armaduras', label: 'Armas y armaduras', icon: '/icons/arma.svg' },
+      { href: '/crafteo/armas-y-armaduras', label: 'Armas, armaduras y joyería', icon: '/icons/arma.svg' },
       { href: '/crafteo/materiales', label: 'Materiales y mejoras', icon: '/icons/crafteo.svg' },
       { href: '/crafteo/items', label: 'Ítems de crafteo', icon: '/icons/crafteo.svg' },
     ],

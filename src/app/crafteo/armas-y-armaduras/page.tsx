@@ -6,8 +6,8 @@ import { GEAR_TOPICS } from '@/components/crafting-guide/topics';
 export default function GearPage() {
   return (
     <GuidePage
-      title="Armas y armaduras"
-      description="Qué pide cada arma y armadura que se craftea, con sus datos."
+      title="Armas, armaduras y joyería"
+      description="Qué pide cada arma, armadura y joya que se craftea, con sus datos."
       topics={GEAR_TOPICS}
     />
   );

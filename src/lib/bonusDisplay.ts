@@ -13,7 +13,7 @@ const ATTRIBUTE: Record<string, StatIconId> = {
   destreza: 'destreza', DXT: 'destreza', Destreza: 'destreza',
   inteligencia: 'inteligencia', INT: 'inteligencia', Inteligencia: 'inteligencia',
   constitucion: 'constitucion', CON: 'constitucion', Constitucion: 'constitucion',
-  concentracion: 'concentracion', FOC: 'concentracion', Concentracion: 'concentracion',
+  concentracion: 'concentracion', FOC: 'concentracion', CONC: 'concentracion', Concentracion: 'concentracion',
   classAttribute: 'atributoClase', 'Atributo de clase %': 'atributoClase',
 };
 

@@ -2,6 +2,7 @@
 
 import { IconSelect } from '@/components/ui/IconSelect';
 import { JEWELRY_ICONS } from '@/lib/engine/constants';
+import { jewelSourceName } from '@/data/craft-jewelry';
 import type { JewelryBonus, JewelryItem, JewelrySlot } from '@/types/jewelry';
 import { useT } from '@/i18n/I18nProvider';
 
@@ -11,9 +12,9 @@ export const sameBonuses = (a: JewelryBonus[], b: JewelryBonus[]) => {
   return a.length > 0 && key(a) === key(b);
 };
 
-/** Grupo del desplegable: las propias juntas y las precargadas por reino (sale de las notas). */
+/** Grupo del desplegable: las propias juntas las Warmaster por reino (sale de las notas) y el resto por jefe, evento o mercader. */
 const presetGroup = (it: JewelryItem) =>
-  !it.isDefault ? 'Mis joyas' : `Warmaster · ${it.notas.match(/\((Alsius|Syrtis|Ignis)\)/)?.[1] ?? 'Otras'}`;
+  !it.isDefault ? 'Mis joyas' : jewelSourceName(it.id) ?? `Warmaster · ${it.notas.match(/\((Alsius|Syrtis|Ignis)\)/)?.[1] ?? 'Otras'}`;
 
 /**
  * Joyas guardadas (las tuyas y las precargadas, de useJewelryItems) que van en una pieza, y cuál está puesta según sus bonus.

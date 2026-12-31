@@ -67,9 +67,9 @@ const CRAFT_SECTIONS = [
   },
   {
     href: '/crafteo/armas-y-armaduras',
-    title: 'Armas y armaduras',
+    title: 'Armas, armaduras y joyería',
     icon: '/icons/arma.svg',
-    description: 'Qué pide cada arma y armadura que se craftea, con sus datos.',
+    description: 'Qué pide cada arma, armadura y joya que se craftea, con sus datos.',
   },
   {
     href: '/crafteo/materiales',

@@ -227,7 +227,7 @@ export const JEWELRY_BONUS_TYPES: JewelryBonusType[] = [
   'dano_punzante', 'dano_aplastante', 'dano_cortante',
   'dano_electrico', 'dano_hielo', 'dano_fuego',
   'vida', 'mana',
-  'STR', 'DXT', 'INT', 'CON',
+  'STR', 'DXT', 'INT', 'CON', 'CONC',
   'classAttribute',
   'attackSpeed', 'castSpeed',
   'weaponDmgPct',
@@ -253,6 +253,7 @@ export const JEWELRY_BONUS_LABELS: Record<JewelryBonusType, string> = {
   DXT: 'Destreza',
   INT: 'Inteligencia',
   CON: 'Constitución',
+  CONC: 'Concentración',
   classAttribute: 'Atributo de Clase',
   attackSpeed: 'Vel. Ataque %',
   castSpeed: 'Vel. Invocación %',
@@ -267,7 +268,7 @@ export const JEWELRY_BONUS_LABELS: Record<JewelryBonusType, string> = {
 // Categorías de bonus de joyería para el resumen
 export const JEWELRY_BONUS_CATEGORIES: Record<string, JewelryBonusType[]> = {
   'Daño': ['dano_punzante', 'dano_aplastante', 'dano_cortante', 'dano_electrico', 'dano_hielo', 'dano_fuego'],
-  'Atributos': ['STR', 'DXT', 'INT', 'CON', 'classAttribute'],
+  'Atributos': ['STR', 'DXT', 'INT', 'CON', 'CONC', 'classAttribute'],
   'Velocidad': ['attackSpeed', 'castSpeed'],
   'Combate': ['critChance'],
   'Defensa': ['reduccionMelee', 'reduccionRango'],
