@@ -19,6 +19,10 @@ paths:
 - El resultado de una simulación guarda con qué se hizo (`regnum-sim-*-meta`): si entra un dato nuevo al cálculo, sumarlo a `signature()` para que avise cuando queda viejo. Si además se compara, va en `partes` de la foto (`src/lib/simCompare.ts`).
 - Un bonus se muestra con `bonusName` y `bonusValue` ("Chance de Crítico +15%"); la etiqueta con "%" queda solo para los selectores.
 - Borrar algo del usuario ofrece Deshacer (`toast` con acción) o pide confirmación diciendo qué se pierde.
-- No apilar filas de botones iguales para navegar. Con dos niveles, el segundo va distinto (índice al costado, como
-  `GearGuide`), y en celular es un desplegable.
+- No apilar filas de botones iguales para navegar. Con dos niveles, el segundo va distinto (índice al costado, con
+  `CraftNav`), y en celular es un desplegable.
+- Títulos: página 24px (`PageHeader`), sección `text-xl`, grupo `text-lg`, tarjeta o subgrupo `text-base`. Uno de adentro nunca
+  es más grande que el que lo contiene.
+- En celular (desde 360px) nada se desliza al costado ni corta nombres: `e2e/celular.spec.ts`. Las acciones secundarias de una
+  tarjeta van detrás de "⋯" (`CardActions`).
 - Una página nueva lleva su `layout.tsx` con título y descripción.

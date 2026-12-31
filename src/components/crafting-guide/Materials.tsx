@@ -1,9 +1,9 @@
 'use client';
 
-import { Fragment, useMemo, useRef, useState } from 'react';
+import { Fragment, useMemo, useRef } from 'react';
 import { Card } from '@/components/ui/Card';
 import type { TFunction } from '@/i18n/I18nProvider';
-import { MATERIAL_RECIPES, isCraftable, norm, usagesOf, type MaterialRecipe } from '@/data/materials';
+import { MATERIAL_GROUPS, MATERIAL_RECIPES, isCraftable, norm, usagesOf, type MaterialRecipe } from '@/data/materials';
 import { formatHms, type Price } from '@/data/upgrades';
 import { ItemIcon } from './ItemIcon';
 
@@ -18,34 +18,39 @@ function PriceTag({ price, t }: { price: Price; t: TFunction }) {
   );
 }
 
-export function Materials({ t }: { t: TFunction }) {
-  const [query, setQuery] = useState('');
+export function Materials({ group, query, onQuery, t }: {
+  /** Grupo elegido en el menú; null: todas. Con una búsqueda no cuenta */
+  group: string | null;
+  query: string;
+  onQuery: (q: string) => void;
+  t: TFunction;
+}) {
   const q = norm(query.trim());
   const inputRef = useRef<HTMLInputElement>(null);
   // Al tocar un ingrediente: buscarlo y volver al buscador para ver el resultado
   const pick = (name: string) => {
-    setQuery(name);
+    onQuery(name);
     inputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
   // Busca por el nombre del material o por lo que pide
   const list = useMemo(
-    () => (q ? MATERIAL_RECIPES.filter((r) => norm(r.name).includes(q) || r.inputs.some((i) => norm(i.name).includes(q))) : MATERIAL_RECIPES),
-    [q],
+    () => (q ? MATERIAL_RECIPES.filter((r) => norm(r.name).includes(q) || r.inputs.some((i) => norm(i.name).includes(q))) : MATERIAL_GROUPS.find((g) => g.id === group)?.recipes ?? MATERIAL_RECIPES),
+    [q, group],
   );
 
   return (
     <>
       <Card>
         <p className="text-base text-zinc-200">
-          {t('Todas las recetas de materiales del Craftmaster. Buscá un material o un ingrediente: por ejemplo "savia" muestra todo lo que lleva Savia de árbol. Tocá un ingrediente que también se craftea para ir a su receta.')}
+          {t('Recetas de materiales del Craftmaster. Buscá un material o un ingrediente entre todas: por ejemplo "savia" muestra todo lo que lleva Savia de árbol. Tocá un ingrediente que también se craftea para ir a su receta.')}
         </p>
         <div className="mt-3 relative">
           <input
             ref={inputRef}
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => onQuery(e.target.value)}
             placeholder={t('Buscar material o ingrediente…')}
             className="w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-base text-zinc-100 placeholder:text-zinc-500 focus:border-amber-600 focus:outline-none"
             aria-label={t('Buscar material o ingrediente')}
@@ -59,7 +64,7 @@ export function Materials({ t }: { t: TFunction }) {
       {list.length === 0 ? (
         <p className="text-base text-zinc-400">{t('Nada coincide con esa búsqueda.')}</p>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:items-start">
           {list.map((r) => <MaterialCard key={r.name} r={r} t={t} onPick={pick} highlight={q} />)}
         </div>
       )}

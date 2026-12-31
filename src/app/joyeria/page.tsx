@@ -156,7 +156,7 @@ export default function JoyeriaPage() {
         {allCustomItems.length > 0 && (
           <section>
             <div className="flex items-center gap-3 mb-4 border-b border-amber-800/40 pb-2">
-              <h2 className="text-lg font-bold text-amber-300">{t("Mis joyas")}</h2>
+              <h2 className="text-xl font-bold text-amber-300">{t("Mis joyas")}</h2>
               <Badge variant="damage">{customCount}</Badge>
             </div>
             <JewelryBySlot
@@ -174,7 +174,7 @@ export default function JoyeriaPage() {
         {allBaseItems.length > 0 && (
           <section>
             <div className="flex items-center gap-3 mb-4 border-b border-zinc-700/60 pb-2">
-              <h2 className="text-lg font-bold text-zinc-300">{t("Joyas base")}</h2>
+              <h2 className="text-xl font-bold text-zinc-300">{t("Joyas base")}</h2>
               <Badge variant="info">{baseCount}</Badge>
             </div>
             <JewelryCategoryFilter items={allBaseItems} value={activeCategory} onChange={setCategory} />
@@ -200,7 +200,7 @@ export default function JoyeriaPage() {
                 </span>
               ))}
             </div>
-            <h2 className="text-lg font-semibold text-zinc-100">{t("Todavía no guardaste joyas")}</h2>
+            <h2 className="text-xl font-semibold text-zinc-100">{t("Todavía no guardaste joyas")}</h2>
             <p className="mt-1 text-base text-zinc-300">
               {t('Guardá tus anillos y amuletos acá para precargarlos en el Build con un clic, o compartilos con un código.')}
             </p>

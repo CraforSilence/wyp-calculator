@@ -203,7 +203,7 @@ export default function ArmaduraPage() {
       {selectedSets.length >= 2 && (
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-4 border-b border-cyan-800/40 pb-2">
-            <h2 className="text-lg font-bold text-cyan-400">{t('Comparación')}</h2>
+            <h2 className="text-xl font-bold text-cyan-400">{t('Comparación')}</h2>
             <Badge variant="info">{selectedSets.length} sets</Badge>
           </div>
           <ArmorComparison sets={selectedSets} armorClass={(set) => ARMOR_CLASSES[set.subclase as Subclase]} />
@@ -221,7 +221,7 @@ export default function ArmaduraPage() {
         {customGroups.length > 0 && (
           <section>
             <div className="flex items-center gap-3 mb-4 border-b border-amber-800/40 pb-2">
-              <h2 className="text-lg font-bold text-amber-300">{t("Mis sets")}</h2>
+              <h2 className="text-xl font-bold text-amber-300">{t("Mis sets")}</h2>
               <Badge variant="damage">{customCount}</Badge>
             </div>
             <ArmorSetsBySubclass
@@ -242,7 +242,7 @@ export default function ArmaduraPage() {
         {baseGroups.length > 0 && (
           <section>
             <div className="flex items-center gap-3 mb-4 border-b border-zinc-700/60 pb-2">
-              <h2 className="text-lg font-bold text-zinc-300">{t("Sets base")}</h2>
+              <h2 className="text-xl font-bold text-zinc-300">{t("Sets base")}</h2>
               <Badge variant="info">{baseCount}</Badge>
             </div>
             <ArmorSetsBySubclass

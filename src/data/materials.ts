@@ -49,6 +49,18 @@ export const MATERIAL_RECIPES: MaterialRecipe[] = [
   m('Xymerald', 50, 9, 50, 3600, '100', [['Encantamiento', 2], ['Mineral de xymerald', 10]], { gold: 500000 }),
 ];
 
+/** Recetas por para qué sirven, para el menú de /crafteo/materiales. Una receta nueva cae en "Otros" si no entra en ninguno. */
+export const MATERIAL_GROUPS = [
+  { id: 'metales', label: 'Metales', icon: 'Lingote de acero', match: /^(Lingote|Xymerald)/ },
+  { id: 'maderas', label: 'Maderas y huesos', icon: 'Tablón de madera fina', match: /^(Tablón|Palo)/ },
+  { id: 'telas', label: 'Telas', icon: 'Tela de seda real', match: /^Tela/ },
+  { id: 'encantamientos', label: 'Encantamientos', icon: 'Encantamiento', match: /^Encantamiento/ },
+  { id: 'otros', label: 'Otros', icon: 'Resina', match: null },
+].map(({ match, ...g }, _, all) => ({
+  ...g,
+  recipes: MATERIAL_RECIPES.filter((r) => (match ? match.test(r.name) : !all.some((o) => o.match?.test(r.name)))),
+}));
+
 /** Nombre normalizado para comparar (sin tildes ni mayúsculas) */
 export const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 

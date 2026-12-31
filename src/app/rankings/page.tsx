@@ -155,13 +155,14 @@ export default function RankingsPage() {
             onClick={() => setSelectedDetail({ weapon, result })}
             className="bg-zinc-900 border border-zinc-800 rounded-lg p-3 cursor-pointer hover:border-zinc-700 transition-colors animate-fade-in-up"
           >
-            <div className="flex items-start justify-between gap-2">
+            <div className="flex items-start gap-2.5">
+              <div className="flex w-9 shrink-0 flex-col items-center gap-1">
+                <WeaponIcon subcategoria={weapon.subcategoria} icon={weapon.icon} className="w-9 h-9 object-contain" />
+                <span className="text-sm tabular-nums text-zinc-400">#{i + 1}</span>
+              </div>
               <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-sm text-zinc-400 font-mono">#{i + 1}</span>
-                  <WeaponIcon subcategoria={weapon.subcategoria} icon={weapon.icon} className={weapon.icon ? 'w-8 h-8 shrink-0' : undefined} />
-                  <span className="text-base font-semibold text-zinc-100 truncate">{result.nombre}</span>
-                </div>
+                {/* Completo, aunque ocupe dos líneas: hay armas que solo cambian en el final del nombre */}
+                <div className="text-base font-semibold leading-snug text-zinc-100 break-words">{result.nombre}</div>
                 <Badge variant={rarezaToBadgeVariant(weapon.rareza)} className="mt-1">{t(weapon.rareza)}</Badge>
               </div>
               <div className="text-right shrink-0">
@@ -172,19 +173,10 @@ export default function RankingsPage() {
             <div className="mt-2 h-1 bg-zinc-800 rounded-full overflow-hidden" aria-hidden>
               <div className="h-full bg-amber-500/80 rounded-full" style={{ width: `${(result.dpsEfectivo / maxDps) * 100}%` }} />
             </div>
-            <div className="mt-2 grid grid-cols-3 gap-2 text-sm text-center">
-              <div>
-                <div className="text-zinc-400">{t('Daño')}</div>
-                <div className="text-zinc-200">{result.danoMin}-{result.danoMax}</div>
-              </div>
-              <div>
-                <div className="text-zinc-400">{t("Crit")}</div>
-                <div className="text-zinc-200">{result.critTotalPct}%</div>
-              </div>
-              <div>
-                <div className="text-zinc-400">{t("Vel")}</div>
-                <div className="text-zinc-200">{result.velEfectiva}s</div>
-              </div>
+            <div className="mt-2 flex flex-wrap justify-between gap-x-3 text-sm text-zinc-400">
+              <span>{t('Daño')} <span className="text-zinc-200">{result.danoMin}-{result.danoMax}</span></span>
+              <span>{t("Crit")} <span className="text-zinc-200">{result.critTotalPct}%</span></span>
+              <span>{t("Vel")} <span className="text-zinc-200">{result.velEfectiva}s</span></span>
             </div>
           </div>
         ))}

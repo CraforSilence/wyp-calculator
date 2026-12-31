@@ -5,13 +5,17 @@ import { Card } from '@/components/ui/Card';
 import type { TFunction } from '@/i18n/I18nProvider';
 import { MAP_MATERIALS, MAP_SIZE } from '@/data/resource-map';
 import { usagesOf } from '@/data/materials';
-import { ItemIcon } from './ItemIcon';
 
 const MAP_SRC = '/crafteo/mapa-materiales.webp';
 
-export function ResourceMap({ t }: { t: TFunction }) {
-  const [selected, setSelected] = useState<string | null>(null);
-  const [hovered, setHovered] = useState<string | null>(null);
+export function ResourceMap({ selected, onSelect, hovered, onHover, t }: {
+  /** Material elegido en el menú o en el mapa; null: todos */
+  selected: string | null;
+  onSelect: (id: string | null) => void;
+  hovered: string | null;
+  onHover: (id: string | null) => void;
+  t: TFunction;
+}) {
   const [zoom, setZoom] = useState(false);
   const active = MAP_MATERIALS.find((m) => m.id === selected);
   // lo que se resalta: lo elegido manda; si no hay nada elegido, lo que está bajo el mouse
@@ -25,43 +29,11 @@ export function ResourceMap({ t }: { t: TFunction }) {
         </p>
       </Card>
 
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('Materiales')}>
-        {MAP_MATERIALS.map((m) => {
-          const on = selected === m.id;
-          return (
-            <button
-              key={m.id}
-              onClick={() => setSelected(on ? null : m.id)}
-              onMouseEnter={() => setHovered(m.id)}
-              onMouseLeave={() => setHovered(null)}
-              aria-pressed={on}
-              className={`inline-flex items-center gap-1.5 rounded border px-2 py-1 text-sm transition-colors cursor-pointer ${
-                on ? 'border-amber-500/70 bg-amber-900/30 text-amber-300'
-                  : selected ? 'border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200'
-                    : 'border-zinc-700 bg-zinc-900 text-zinc-200 hover:border-zinc-500'
-              }`}
-            >
-              <span className="h-3 w-3 shrink-0 rounded-sm border border-white/40" style={{ background: m.color }} aria-hidden />
-              <ItemIcon name={m.name} />
-              {t(m.name)}
-              <span className="tabular-nums text-zinc-400">{m.zones.length}</span>
-            </button>
-          );
-        })}
-        {selected && (
-          <button
-            onClick={() => setSelected(null)}
-            className="rounded border border-zinc-700 px-2 py-1 text-sm text-zinc-300 hover:text-zinc-100 cursor-pointer"
-          >
-            {t('Ver todos')}
-          </button>
-        )}
-      </div>
-
-      <Card className="overflow-hidden">
+      {/* Es cuadrado: más ancho no entraría en la pantalla */}
+      <Card className="max-w-4xl overflow-hidden">
         <div className="-m-4">
           <div className="flex items-center justify-between gap-3 border-b border-zinc-800 px-3 py-2 text-sm">
-            <span className="min-w-0 truncate text-zinc-300">
+            <span className="min-w-0 text-zinc-300">
               {active ? (
                 <>
                   <span className="font-semibold text-zinc-100">{t(active.name)}</span>
@@ -101,9 +73,9 @@ export function ResourceMap({ t }: { t: TFunction }) {
                   return (
                     <g
                       key={m.id}
-                      onMouseEnter={() => setHovered(m.id)}
-                      onMouseLeave={() => setHovered(null)}
-                      onClick={() => setSelected(selected === m.id ? null : m.id)}
+                      onMouseEnter={() => onHover(m.id)}
+                      onMouseLeave={() => onHover(null)}
+                      onClick={() => onSelect(selected === m.id ? null : m.id)}
                       className="cursor-pointer transition-opacity"
                       style={{ opacity: dim ? (selected ? 0 : 0.15) : 1 }}
                     >

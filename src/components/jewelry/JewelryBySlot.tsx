@@ -21,7 +21,7 @@ export function JewelryBySlot({ view, items, ...rest }: JewelryTableProps & { vi
         if (group.length === 0) return null;
         return (
           <div key={slot}>
-            <h3 className="mb-3 flex items-center gap-2 text-base font-semibold text-zinc-100">
+            <h3 className="mb-3 flex items-center gap-2 text-lg font-semibold text-zinc-100">
               <img src={`/icons/${slot}.svg`} alt="" className="h-6 w-6 object-contain" />
               {t(label)}
               <span className="text-sm font-normal text-zinc-400">({group.length})</span>

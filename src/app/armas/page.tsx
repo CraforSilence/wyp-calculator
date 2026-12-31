@@ -6,7 +6,9 @@ import { useWeapons } from '@/hooks/useWeapons';
 import { useShowMore } from '@/hooks/useShowMore';
 import { calcWeaponDamage } from '@/lib/engine/damage';
 import { WeaponForm } from '@/components/weapons/WeaponForm';
-import { WeaponCard } from '@/components/weapons/WeaponCard';
+import { WeaponsByClass, type WeaponItem } from '@/components/weapons/WeaponsByClass';
+import { ViewToggle } from '@/components/ui/ViewToggle';
+import { useListView } from '@/hooks/useListView';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -21,7 +23,7 @@ import { stripWeapon } from '@/lib/share';
 import { useShare } from '@/components/ui/ShareProvider';
 import { useShareImport } from '@/hooks/useShareImport';
 import type { ShareResult } from '@/lib/share';
-import type { Weapon, Subcategoria, WeaponCalcResult } from '@/types/weapon';
+import type { Weapon, Subcategoria } from '@/types/weapon';
 import type { Clase, Subclase } from '@/types/character';
 import { useT } from '@/i18n/I18nProvider';
 import { WeaponIcon } from '@/components/icons/WeaponIcon';
@@ -43,7 +45,7 @@ export default function ArmasPage() {
   const [showForm, setShowForm] = useState(false);
   const { formRef, toForm, back } = useFormScroll();
   const [editingWeapon, setEditingWeapon] = useState<Weapon | null>(null);
-  const [viewing, setViewing] = useState<{ weapon: Weapon; result: WeaponCalcResult } | null>(null);
+  const [viewing, setViewing] = useState<WeaponItem | null>(null);
   const [showHidden, setShowHidden] = useState(false);
   const [claseFilter, setClaseFilter] = useState<'Todas' | Clase>('Todas');
   const [subclaseFilter, setSubclaseFilter] = useState<'Todas' | Subclase>('Todas');
@@ -51,7 +53,7 @@ export default function ArmasPage() {
   const [showImport, setShowImport] = useState(false);
   const [query, setQuery] = useState('');
 
-  type CalcItem = { weapon: Weapon; result: ReturnType<typeof calcWeaponDamage> };
+  const { view, changeView } = useListView('regnum-weapons-view');
 
   const calcResults = useMemo(() => {
     return weapons.map((w) => ({
@@ -79,37 +81,23 @@ export default function ArmasPage() {
     if (subcatFilter !== 'Todas' && !subcatOptions.includes(subcatFilter)) setSubcatFilter('Todas');
   }, [subcatFilter, subcatOptions]);
 
-  const filterItems = (r: CalcItem) => {
+  const filterItems = (r: WeaponItem) => {
     if (!matchesClass(r.weapon)) return false;
     if (subcatFilter !== 'Todas' && r.weapon.subcategoria !== subcatFilter) return false;
     const w = r.weapon;
     return matchesSearch(query, `${w.nombre} ${t(w.clase)} ${w.subclase ? t(w.subclase) : ''} ${t(w.subcategoria)} ${w.rareza ?? ''}`);
   };
 
-  // Helper: group items by clase -> subcategoria
-  const groupByClase = (items: CalcItem[]) => {
-    const map = new Map<string, Map<string, CalcItem[]>>();
-    for (const item of items) {
-      const { clase, subcategoria } = item.weapon;
-      if (!map.has(clase)) map.set(clase, new Map());
-      const subMap = map.get(clase)!;
-      if (!subMap.has(subcategoria)) subMap.set(subcategoria, []);
-      subMap.get(subcategoria)!.push(item);
-    }
-    return map;
-  };
-
   const allBaseResults = useMemo(() => calcResults.filter((r) => r.weapon.isDefault).filter(filterItems), [calcResults, claseFilter, subclaseFilter, subcatFilter, query, t]);
   const allCustomResults = useMemo(() => calcResults.filter((r) => !r.weapon.isDefault).filter(filterItems), [calcResults, claseFilter, subclaseFilter, subcatFilter, query, t]);
 
-  const baseShowMore = useShowMore(allBaseResults);
-  const customShowMore = useShowMore(allCustomResults);
+  // En lista cada arma ocupa una línea: entran muchas más antes de "Mostrar más"
+  const pageSize = view === 'list' ? 60 : 20;
+  const baseShowMore = useShowMore(allBaseResults, pageSize);
+  const customShowMore = useShowMore(allCustomResults, pageSize);
 
   const baseResults = baseShowMore.visible;
   const customResults = customShowMore.visible;
-
-  const groupedBase = useMemo(() => groupByClase(baseResults), [baseResults]);
-  const groupedCustom = useMemo(() => groupByClase(customResults), [customResults]);
 
   const handleSave = (weaponData: Omit<Weapon, 'id' | 'createdAt'>) => {
     if (editingWeapon) {
@@ -169,6 +157,7 @@ export default function ArmasPage() {
           placeholder={t('Buscar arma por nombre, tipo, rareza...')}
           className="w-full sm:max-w-md"
         />
+        <div className="ml-auto order-last sm:order-none"><ViewToggle view={view} onChange={changeView} /></div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm text-zinc-400">{t("Clase:")}</span>
           {(['Todas', 'Guerrero', 'Arquero', 'Mago'] as const).map((c) => (
@@ -285,38 +274,19 @@ export default function ArmasPage() {
         {allCustomResults.length > 0 && (
           <section>
             <div className="flex items-center gap-3 mb-4 border-b border-amber-800/40 pb-2">
-              <h2 className="text-lg font-bold text-amber-300">{t("Mis armas")}</h2>
+              <h2 className="text-xl font-bold text-amber-300">{t("Mis armas")}</h2>
               <Badge variant="damage">{allCustomResults.length}</Badge>
             </div>
-            <div className="space-y-6">
-              {Array.from(groupedCustom.entries()).map(([clase, subMap]) => (
-                <div key={clase}>
-                  <h3 className="text-xl font-bold text-zinc-100 mb-3">{clase}</h3>
-                  {Array.from(subMap.entries()).map(([subcat, items]) => (
-                    <div key={subcat} className="mb-4">
-                      <h4 className="text-base font-medium text-zinc-300 mb-2 flex items-center gap-1.5"><WeaponIcon subcategoria={subcat} className="w-5 h-5" /> {t(subcat)} ({items.length})</h4>
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        {items
-                          .sort((a, b) => b.result.dpsEfectivo - a.result.dpsEfectivo)
-                          .map(({ weapon, result }) => (
-                            <WeaponCard
-                              key={weapon.id}
-                              weapon={weapon}
-                              calcResult={result}
-                              onView={() => setViewing({ weapon, result })}
-                              onEdit={() => handleEdit(weapon)}
-                              onDelete={() => { const undo = deleteWeapon(weapon.id); toast(t("Arma eliminada"), 'info', { label: t('Deshacer'), onClick: undo }); }}
-                              onDuplicate={() => { duplicateAsTemp(weapon.id); toast(t("Arma duplicada"), 'success'); }}
-                              onShare={() => handleShare(weapon)}
-                              isModified={false}
-                            />
-                          ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
+            <WeaponsByClass
+              view={view}
+              items={customResults}
+              onView={setViewing}
+              onEdit={handleEdit}
+              onDuplicate={(w) => { duplicateAsTemp(w.id); toast(t("Arma duplicada"), 'success'); }}
+              onShare={handleShare}
+              onDelete={(w) => { const undo = deleteWeapon(w.id); toast(t("Arma eliminada"), 'info', { label: t('Deshacer'), onClick: undo }); }}
+              isModified={() => false}
+            />
             {customShowMore.hasMore && (
               <button
                 onClick={customShowMore.showMore}
@@ -332,39 +302,20 @@ export default function ArmasPage() {
         {allBaseResults.length > 0 && (
           <section>
             <div className="flex items-center gap-3 mb-4 border-b border-zinc-700/60 pb-2">
-              <h2 className="text-lg font-bold text-zinc-300">{t("Armas base")}</h2>
+              <h2 className="text-xl font-bold text-zinc-300">{t("Armas base")}</h2>
               <Badge variant="info">{allBaseResults.length}</Badge>
             </div>
-            <div className="space-y-6">
-              {Array.from(groupedBase.entries()).map(([clase, subMap]) => (
-                <div key={clase}>
-                  <h3 className="text-xl font-bold text-zinc-100 mb-3">{clase}</h3>
-                  {Array.from(subMap.entries()).map(([subcat, items]) => (
-                    <div key={subcat} className="mb-4">
-                      <h4 className="text-base font-medium text-zinc-300 mb-2 flex items-center gap-1.5"><WeaponIcon subcategoria={subcat} className="w-5 h-5" /> {t(subcat)} ({items.length})</h4>
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        {items
-                          .sort((a, b) => b.result.dpsEfectivo - a.result.dpsEfectivo)
-                          .map(({ weapon, result }) => (
-                            <WeaponCard
-                              key={weapon.id}
-                              weapon={weapon}
-                              calcResult={result}
-                              onView={() => setViewing({ weapon, result })}
-                              onEdit={() => handleEdit(weapon)}
-                              onDelete={() => { hideWeapon(weapon.id); toast(t("Arma oculta"), 'info', { label: t('Deshacer'), onClick: () => showWeapon(weapon.id) }); }}
-                              onDuplicate={() => { duplicateAsTemp(weapon.id); toast(t("Arma duplicada"), 'success'); }}
-                              onShare={() => handleShare(weapon)}
-                              onReset={isModified(weapon.id) ? () => { const undo = resetWeapon(weapon.id); toast(t("El arma volvió a su versión original"), 'info', { label: t('Deshacer'), onClick: undo }); } : undefined}
-                              isModified={isModified(weapon.id)}
-                            />
-                          ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
+            <WeaponsByClass
+              view={view}
+              items={baseResults}
+              onView={setViewing}
+              onEdit={handleEdit}
+              onDuplicate={(w) => { duplicateAsTemp(w.id); toast(t("Arma duplicada"), 'success'); }}
+              onShare={handleShare}
+              onDelete={(w) => { hideWeapon(w.id); toast(t("Arma oculta"), 'info', { label: t('Deshacer'), onClick: () => showWeapon(w.id) }); }}
+              onReset={(w) => { const undo = resetWeapon(w.id); toast(t("El arma volvió a su versión original"), 'info', { label: t('Deshacer'), onClick: undo }); }}
+              isModified={isModified}
+            />
             {baseShowMore.hasMore && (
               <button
                 onClick={baseShowMore.showMore}

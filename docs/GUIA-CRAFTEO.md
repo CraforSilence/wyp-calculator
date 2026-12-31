@@ -6,15 +6,16 @@ El menú **Crafteo** tiene cuatro páginas:
 |---|---|---|
 | `/crafteo` | Armas · Arcos · Báculos | Tabla de daño (+X) por material, calidad y rareza ([CRAFTEO.md](CRAFTEO.md)) |
 | `/crafteo/armas-y-armaduras` | Armas · Armaduras · Joyería, con índice por jefe | Equipo que se craftea, con stats y receta |
-| `/crafteo/materiales` | Materiales · Mapa de materiales │ Mejoras · Simular mejora | Recetas de materiales, dónde se recolectan, mejoras de material y simulador |
+| `/crafteo/materiales` | Materiales · Mapa · Mejoras · Simular | Recetas de materiales, dónde se recolectan, mejoras de material y simulador |
 | `/crafteo/items` | Artefacto de Transmutación | Ítems especiales que modifican el equipo; una pestaña por ítem |
 
-`/crafteo/armas-y-armaduras` tiene su propia navegación (abajo). Las otras dos usan el mismo componente de página con pestañas, `src/components/crafting-guide/GuidePage.tsx`.
-Cada pestaña es una entrada de `MATERIAL_TOPICS` o `ITEM_TOPICS` en `src/components/crafting-guide/topics.tsx`.
+`materiales` se arma en `MaterialsGuide.tsx` y `armas-y-armaduras` en `GearGuide.tsx`, dentro de `src/components/crafting-guide/`. `items` usa
+`GuidePage.tsx`, y cada pestaña es una entrada de `ITEM_TOPICS` en `topics.tsx`.
 
-- El `id` de cada pestaña va en la URL (`/crafteo/materiales#mapa`) para compartirla.
-- `newGroup: true` dibuja una línea separadora antes de esa pestaña.
-- Para sumar una pestaña: un componente en `src/components/crafting-guide/`, una línea en la lista que corresponda y
+- Lo elegido va en la URL (`/crafteo/materiales#mapa/iron`) para compartirlo. Los links viejos (`#mapa`) siguen andando.
+- La navegación de `materiales` y `armas-y-armaduras` es la misma: `CraftNav` (pestañas arriba, índice al costado, desplegable en
+  celular). Los grupos de recetas están en `MATERIAL_GROUPS` (`src/data/materials.ts`).
+- Para sumar una pestaña: un componente en esa carpeta, una entrada en `KINDS`, `GEAR` o `ITEM_TOPICS` y
   sus textos en `src/i18n/en.ts`.
 
 ## Armas, armaduras y joyería

@@ -29,15 +29,29 @@ export function JewelryTable({ items, onEdit, onDelete, onDuplicate, onShare, on
   // Las propias no tienen categoría: sin ninguna precargada, la columna no va
   const withCategory = items.some((it) => it.isDefault);
 
+  const bonusList = (item: JewelryItem) => (
+    <div className="flex flex-wrap gap-x-3 gap-y-0.5">
+      {item.bonuses.map((b, i) => (
+        <span key={i} className="text-sm">
+          <span className="text-zinc-300"><BonusIcon bonus={b.type} /> {bonusName(t(JEWELRY_BONUS_LABELS[b.type]))}</span>{' '}
+          <span className="text-amber-300 font-medium">{bonusValue(JEWELRY_BONUS_LABELS[b.type], b.value)}</span>
+        </span>
+      ))}
+      {item.bonuses.length === 0 && (
+        <span className="text-sm text-zinc-500">{t('Sin bonus')}</span>
+      )}
+    </div>
+  );
+
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-zinc-800 text-left">
             <th className="py-2 px-3 text-sm font-semibold text-zinc-400">{t("Nombre")}</th>
-            <th className="py-2 px-3 text-sm font-semibold text-zinc-400">{t("Tipo")}</th>
-            {withCategory && <th className="py-2 px-3 text-sm font-semibold text-zinc-400">{t('Categoría')}</th>}
-            <th className="py-2 px-3 text-sm font-semibold text-zinc-400">{t('Bonus')}</th>
+            <th className="hidden sm:table-cell py-2 px-3 text-sm font-semibold text-zinc-400">{t("Tipo")}</th>
+            {withCategory && <th className="hidden sm:table-cell py-2 px-3 text-sm font-semibold text-zinc-400">{t('Categoría')}</th>}
+            <th className="hidden sm:table-cell py-2 px-3 text-sm font-semibold text-zinc-400">{t('Bonus')}</th>
             <th className="py-2 px-3 text-sm font-semibold text-zinc-400 w-10"></th>
           </tr>
         </thead>
@@ -57,25 +71,17 @@ export function JewelryTable({ items, onEdit, onDelete, onDuplicate, onShare, on
                     <div className="min-w-0">
                       <span className="text-base text-zinc-100 font-semibold">{item.nombre}</span>
                       {item.notas && (
-                        <span className="block text-sm text-zinc-400 mt-0.5">{item.notas}</span>
+                        <span className="hidden sm:block text-sm text-zinc-400 mt-0.5">{item.notas}</span>
                       )}
+                      {/* En celular los bonus van debajo del nombre: la tabla entra sin deslizar */}
+                      <div className="mt-0.5 sm:hidden">{bonusList(item)}</div>
                     </div>
                   </div>
                 </td>
-                <td className="py-2 px-3 text-zinc-300">{t(SLOT_LABELS[item.slot])}</td>
-                {withCategory && <td className="py-2 px-3"><JewelryCategoryTag id={item.id} /></td>}
-                <td className="py-2 px-3">
-                  <div className="flex flex-wrap gap-x-3 gap-y-0.5">
-                    {item.bonuses.map((b, i) => (
-                      <span key={i} className="text-sm">
-                        <span className="text-zinc-300"><BonusIcon bonus={b.type} /> {bonusName(t(JEWELRY_BONUS_LABELS[b.type]))}</span>{' '}
-                        <span className="text-amber-300 font-medium">{bonusValue(JEWELRY_BONUS_LABELS[b.type], b.value)}</span>
-                      </span>
-                    ))}
-                    {item.bonuses.length === 0 && (
-                      <span className="text-sm text-zinc-500">{t('Sin bonus')}</span>
-                    )}
-                  </div>
+                <td className="hidden sm:table-cell py-2 px-3 text-zinc-300">{t(SLOT_LABELS[item.slot])}</td>
+                {withCategory && <td className="hidden sm:table-cell py-2 px-3"><JewelryCategoryTag id={item.id} /></td>}
+                <td className="hidden sm:table-cell py-2 px-3">
+                  {bonusList(item)}
                 </td>
                 <td className="py-2 px-3">
                   <div className="flex items-center gap-1">

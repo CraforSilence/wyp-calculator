@@ -36,7 +36,7 @@ export function ArmorSetCards({
         return (
           <div
             key={set.id}
-            className={`min-w-0 bg-zinc-900 border rounded-lg p-4 transition-colors ${
+            className={`min-w-0 bg-zinc-900 border rounded-lg p-3 sm:p-4 transition-colors ${
               isSelected ? 'border-amber-500/70 ring-1 ring-amber-500/30'
                 : !set.isDefault ? 'border-amber-800/50 hover:border-amber-700/60'
                 : modified ? 'border-yellow-800/50 hover:border-yellow-700/60'
@@ -44,7 +44,7 @@ export function ArmorSetCards({
             }`}
           >
             {/* Encabezado: ícono del set, nombre con la fila de piezas, y la barra de acciones */}
-            <div className="flex flex-wrap items-start gap-3 mb-3">
+            <div className="flex flex-wrap items-start gap-2 sm:gap-3 mb-2 sm:mb-3">
               {setIcon ? (
                 <img src={setIcon} alt="" className="shrink-0 w-10 h-10 rounded-md object-cover" loading="lazy" />
               ) : (
@@ -52,7 +52,7 @@ export function ArmorSetCards({
                   <img src={set.clase === 'Mago' ? '/icons/tunica.svg' : '/icons/pechera.svg'} alt="" className="w-full h-full object-contain" />
                 </span>
               )}
-              <div className="min-w-[12rem] flex-1">
+              <div className="min-w-[11rem] flex-1 sm:min-w-[12rem]">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h4 className="text-base font-semibold text-zinc-100 leading-tight" title={set.nombre}>{set.nombre}</h4>
                   {!set.isDefault && <Badge variant="info">{t("Propio")}</Badge>}
@@ -61,8 +61,8 @@ export function ArmorSetCards({
                 <div className="text-sm text-zinc-400 mt-0.5">
                   {t(set.clase)}{set.subclase && <> &middot; {t(set.subclase)}</>} &middot; {t('{n} piezas', { n: pieceCount })}
                 </div>
-                {/* Una miniatura por pieza, en el orden de la clase */}
-                <div className="mt-1.5 flex flex-wrap gap-1">
+                {/* Una miniatura por pieza, en el orden de la clase. En celular alcanza con la cantidad de piezas. */}
+                <div className="mt-1.5 hidden sm:flex flex-wrap gap-1">
                   {ARMOR_SLOTS_POR_CLASE[set.clase as Clase].filter((slot) => pieces[slot]).map((slot) => {
                     const label = t(ARMOR_SLOT_LABEL_OVERRIDES[set.clase as Clase]?.[slot] ?? ARMOR_SLOT_LABELS[slot]);
                     const icon = armorPieceIcon(set.id, slot);
@@ -91,16 +91,16 @@ export function ArmorSetCards({
             </div>
 
             {/* Protección por tipo + total */}
-            <div className="grid grid-cols-4 sm:grid-cols-7 gap-2 text-center">
+            <div className="grid grid-cols-4 sm:grid-cols-7 gap-x-2 gap-y-1 sm:gap-2 text-center">
               {ALL_DAMAGE_TYPES.map((dt) => (
-                <div key={dt} title={t(DAMAGE_TYPE_LABELS[dt])}>
+                <div key={dt} title={t(DAMAGE_TYPE_LABELS[dt])} className="flex items-center justify-center gap-1.5 sm:block">
                   <div className="text-sm text-zinc-400 flex items-center justify-center gap-0.5">
-                    <DamageIcon type={dt} /> <span className="truncate">{t(DAMAGE_TYPE_LABELS[dt]).slice(0, 4)}</span>
+                    <DamageIcon type={dt} /> <span className="hidden sm:inline">{t(DAMAGE_TYPE_LABELS[dt]).slice(0, 4)}</span>
                   </div>
                   <div className="text-base font-semibold text-zinc-100 tabular-nums">{Math.round(prot.perType[dt] || 0)}</div>
                 </div>
               ))}
-              <div>
+              <div className="flex items-center justify-center gap-1.5 sm:block">
                 <div className="text-sm text-zinc-400">{t("Total")}</div>
                 <div className="text-base font-bold text-amber-300 tabular-nums">{Math.round(totalProt)}</div>
               </div>

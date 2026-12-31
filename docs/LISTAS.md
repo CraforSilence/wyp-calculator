@@ -1,6 +1,6 @@
-# Páginas de lista: Joyería y Armaduras
+# Páginas de lista: Armas, Joyería y Armaduras
 
-Cómo están armadas `/joyeria` y `/armadura`, y qué reusar si otra página necesita tarjetas y lista.
+Cómo están armadas `/armas`, `/joyeria` y `/armadura`, y qué reusar si otra página necesita tarjetas y lista.
 
 ## Piezas compartidas
 
@@ -16,9 +16,17 @@ const { view, changeView } = useListView('regnum-jewelry-view');
 ```
 
 - **Tarjetas es la vista principal.** Lo guardado solo cambia algo si dice `list`.
-- Claves en uso: `regnum-jewelry-view` y `regnum-armor-view`. No renombrarlas: se pierde lo que eligió cada usuario.
+- Claves en uso: `regnum-weapons-view`, `regnum-jewelry-view` y `regnum-armor-view`. No renombrarlas: se pierde lo que eligió cada usuario.
 - La tabla va dentro de un recuadro; las tarjetas ya traen el suyo.
-- Ninguna de las dos tiene "Mostrar más": las joyas y los sets propios tienen un tope de 50. `/armas` sí lo usa (`useShowMore`).
+- **En celular** las tarjetas van compactas: `CardActions` deja "Ver detalle" y un "⋯" con el resto. Las listas muestran lo
+  justo para entrar sin deslizar, y tocar el nombre abre la ficha (en Joyería, que no tiene, los bonus van debajo del nombre).
+- Joyería y Armaduras no tienen "Mostrar más": las joyas y los sets propios tienen un tope de 50. `/armas` sí (`useShowMore`): de a 20 en
+  tarjetas y de a 60 en lista.
+
+## Armas
+
+`WeaponsByClass` separa por clase y tipo, y dibuja cada grupo con `WeaponCard` o `WeaponTable`. Se usa igual en "Mis armas" y en
+"Armas base".
 
 ## Joyería
 
@@ -49,5 +57,6 @@ El cálculo está en [ARMADURA.md](ARMADURA.md).
 
 ## Pruebas
 
+- `e2e/celular.spec.ts`: las tres listas a 360px, acciones detrás de "⋯" y vista recordada en Armas.
 - `e2e/joyeria.spec.ts`: vista principal, grupos, vista recordada, compartir, duplicar y filtro por categoría.
 - `e2e/search-filters.spec.ts`: búsqueda, filtros por subclase, sets de toda la clase y clase de armadura al comparar.

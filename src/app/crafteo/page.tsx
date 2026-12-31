@@ -18,7 +18,7 @@ export default function CrafteoPage() {
   const variants = CRAFT_FAMILIES.filter((f) => f.label === family.label && f.variant);
 
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-4xl xl:max-w-none">
       <PageHeader
         title={t('Crafteo')}
         description={t('Bonus (+X) que sale en el tooltip de un arma o armadura crafteada, según material, calidad y rareza.')}
@@ -67,11 +67,14 @@ export default function CrafteoPage() {
         </nav>
       )}
 
-      <div key={family.id} className="space-y-2">
+      <div key={family.id} className="space-y-2 xl:space-y-4">
         <FormulaCard family={family} t={t} />
-        {family.materials.map((m) => (
-          <MaterialTable key={m.name} family={family} material={m} t={t} />
-        ))}
+        {/* En pantallas grandes, de a dos por fila */}
+        <div className="space-y-2 xl:grid xl:grid-cols-2 xl:gap-4 xl:space-y-0">
+          {family.materials.map((m) => (
+            <MaterialTable key={m.name} family={family} material={m} t={t} />
+          ))}
+        </div>
       </div>
 
       {family.estimatedQualities.length > 0 && (
@@ -215,19 +218,20 @@ function MaterialTable({ family, material, t }: { family: CraftFamily; material:
         </div>
 
         <div className="flex-1 overflow-x-auto">
-          {/* table-fixed + anchos iguales: las columnas quedan alineadas entre todas las tablas */}
-          <table className="w-full min-w-[34rem] table-fixed text-lg tabular-nums" onMouseLeave={() => setHover(null)}>
+          {/* table-fixed + anchos iguales: las columnas quedan alineadas entre todas las tablas.
+              En celular cada columna mide lo que su título, para que entren las cinco calidades. */}
+          <table className="w-full sm:min-w-[34rem] sm:table-fixed text-base sm:text-lg tabular-nums" onMouseLeave={() => setHover(null)}>
             <colgroup>
-              <col className="w-32" />
+              <col className="sm:w-32" />
               {quals.map((q) => <col key={q.name} />)}
             </colgroup>
             <thead>
-              <tr className="bg-zinc-950/60 text-xs sm:text-sm uppercase tracking-normal sm:tracking-wider">
-                <th className="py-2 px-3 text-left font-medium text-zinc-500">{t('Rareza')}</th>
+              <tr className="bg-zinc-950/60 text-[12px] sm:text-sm sm:uppercase tracking-tight sm:tracking-wider xl:tracking-normal">
+                <th className="py-2 pl-2 pr-0 sm:px-3 text-left font-medium text-zinc-500">{t('Rareza')}</th>
                 {quals.map((q, qi) => (
                   <th
                     key={q.name}
-                    className={`py-2 px-2 text-center font-medium transition-colors ${hover?.q === qi ? 'text-amber-300' : 'text-sky-300/80'}`}
+                    className={`py-2 px-0.5 sm:px-2 text-center font-medium transition-colors ${hover?.q === qi ? 'text-amber-300' : 'text-sky-300/80'}`}
                   >
                     {t(q.name)}
                     {family.estimatedQualities.includes(q.name) && '*'}
@@ -240,7 +244,7 @@ function MaterialTable({ family, material, t }: { family: CraftFamily; material:
                 const style = RARITY_THEME[r.name];
                 return (
                   <tr key={r.name} className={`${style.row} border-t border-black/30`}>
-                    <td className={`py-3 px-3 font-bold uppercase tracking-wide text-base ${style.label}`}>{t(r.name)}</td>
+                    <td className={`py-3 pl-2 pr-0 sm:px-3 font-bold sm:uppercase sm:tracking-wide text-xs sm:text-base ${style.label}`}>{t(r.name)}</td>
                     {quals.map((q, qi) => {
                       const estimated = material.estimated || family.estimatedQualities.includes(q.name);
                       const isCell = hover?.r === ri && hover?.q === qi;
@@ -249,7 +253,7 @@ function MaterialTable({ family, material, t }: { family: CraftFamily; material:
                         <td
                           key={q.name}
                           onMouseEnter={() => setHover({ r: ri, q: qi })}
-                          className={`py-3 px-2 text-center transition-colors ${
+                          className={`py-3 px-0 sm:px-2 text-center transition-colors ${
                             isCell
                               ? 'bg-amber-400/20 text-amber-200 font-semibold'
                               : `${inLine ? 'bg-white/5' : ''} ${estimated ? 'text-zinc-400 italic' : 'text-zinc-100'}`
@@ -269,7 +273,7 @@ function MaterialTable({ family, material, t }: { family: CraftFamily; material:
 
       {/* Flecha al material siguiente (la tabla se lee de arriba hacia abajo) */}
       {!isLast && (
-        <div className="flex justify-center -mb-1 pt-1 text-red-700" aria-hidden>
+        <div className="flex xl:hidden justify-center -mb-1 pt-1 text-red-700" aria-hidden>
           <svg width="22" height="14" viewBox="0 0 22 14" fill="currentColor"><path d="M0 0h22L11 14z" /></svg>
         </div>
       )}
