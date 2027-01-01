@@ -62,13 +62,13 @@ interface WithSidePanelProps {
 
 /**
  * Contenido del paso a la izquierda y un panel de resultado a la derecha que queda fijo al
- * bajar. En pantallas chicas el panel va al final, debajo del contenido.
+ * bajar (dentro de una ventana, pegado a su borde: ahí no está la barra). En pantallas chicas el panel va al final.
  */
 export function WithSidePanel({ children, panel }: WithSidePanelProps) {
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
       <div className="space-y-4 min-w-0">{children}</div>
-      <aside className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">{panel}</aside>
+      <aside className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:[dialog_&]:top-0">{panel}</aside>
     </div>
   );
 }

@@ -313,11 +313,14 @@ export function ArmorSetForm({ onSave, editingSet, onCancel, inModal }: ArmorSet
           <div className="space-y-2">
             {bonusRows.map((row, i) => (
               <div key={i} className="flex gap-2 items-end">
-                <Select
-                  value={row.tipo}
-                  onChange={(e) => { const next = [...bonusRows]; next[i].tipo = e.target.value as ArmorBonusType; setBonusRows(next); }}
-                  options={ARMOR_BONUS_TYPES.map((dt) => ({ value: dt, label: ARMOR_BONUS_LABELS[dt] }))}
-                />
+                <div className="min-w-0 flex-1 sm:flex-none">
+                  <Select
+                    className="w-full"
+                    value={row.tipo}
+                    onChange={(e) => { const next = [...bonusRows]; next[i].tipo = e.target.value as ArmorBonusType; setBonusRows(next); }}
+                    options={ARMOR_BONUS_TYPES.map((dt) => ({ value: dt, label: ARMOR_BONUS_LABELS[dt] }))}
+                  />
+                </div>
                 <Input
                   type="number" placeholder={t("Valor")}
                   value={row.valor || ''} className="w-24"
