@@ -193,7 +193,8 @@ export function IconSelect({ value, onChange, options, renderIcon, label, toolti
         >
           {items}
         </ul>,
-        document.body,
+        // Un <dialog> abierto va por encima de toda la página: adentro de uno, la lista tiene que ser parte de él
+        buttonRef.current?.closest('dialog') ?? document.body,
       )}
     </div>
   );

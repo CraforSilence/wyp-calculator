@@ -27,4 +27,10 @@ paths:
   `CompareParts` y `bestFlags`: se corrige en un solo lugar.
 - En celular (desde 360px) nada se desliza al costado ni corta nombres: `e2e/celular.spec.ts`. Las acciones secundarias de una
   tarjeta van detrás de "⋯" (`CardActions`).
+- `Modal` es un `<dialog>` nativo: queda por encima de toda la página, sin importar el `z-index`. Lo que se abre desde adentro
+  (listas, avisos flotantes) se dibuja dentro del `<dialog>`, no en `document.body`: así lo hace `IconSelect`. Un formulario que
+  también se usa en una ventana se prueba ahí: `e2e/comparar-editar.spec.ts`.
+- Una grilla que en celular es de una columna lleva `grid-cols-1`: sin eso, un contenido ancho la saca de la pantalla.
+- Un item del menú puede llevar a una parte de otra página (`/crafteo/materiales#mapa`): `Navbar` lo marca según el "#". Quien
+  cambie el "#" a mano tiene que avisar con el evento `hashchange`, como `useCraftPlace`.
 - Una página nueva lleva su `layout.tsx` con título y descripción.
