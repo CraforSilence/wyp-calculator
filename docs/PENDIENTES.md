@@ -1,8 +1,8 @@
 # Pendientes
 
-Lo que falta, para retomar. Al terminar algo se borra de acá. Última actualización: 2026-12-31.
+Lo que falta, para retomar. Al terminar algo se borra de acá. Última actualización: 2027-01-01.
 
-**Publicado en Vercel:** `6163faa` (2026-12-31), igual que `master` (PR #4). Lo posterior está solo en `dev`.
+**Publicado en Vercel:** `3825968` (2027-01-01), igual que `master` (PR #5). Lo posterior está solo en `dev`.
 
 ## Datos por confirmar con capturas
 
